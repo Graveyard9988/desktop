@@ -22,7 +22,7 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -369,6 +369,7 @@ void Application::run() {
+@@ -375,6 +375,7 @@ void Application::run() {
  	Ui::InitTextOptions();
  	Ui::StartCachedCorners();
  	Ui::Emoji::Init();

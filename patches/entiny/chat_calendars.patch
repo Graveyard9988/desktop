@@ -16,7 +16,7 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -367,6 +367,7 @@ void Application::run() {
+@@ -373,6 +373,7 @@ void Application::run() {
  
  	style::StartManager(cScale());
  	::Entiny::Config::ReadStartupChatTextSize();

@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  #include "platform/platform_specific.h"
  #include "platform/platform_integration.h"
  #include "history/history.h"
-@@ -336,6 +337,7 @@ void Application::run() {
+@@ -342,6 +343,7 @@ void Application::run() {
  		font.setFamily(families.front());
  		QGuiApplication::setFont(font);
  	}

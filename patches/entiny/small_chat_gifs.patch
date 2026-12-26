@@ -22,7 +22,7 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -339,6 +339,7 @@ void Application::run() {
+@@ -345,6 +345,7 @@ void Application::run() {
  	style::internal::StartFonts();
  
  	Test::ApplyStartupOverrides();

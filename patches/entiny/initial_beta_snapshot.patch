@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Oleksii Kulinich <entaytion@gmail.com>
 Date: Sun, 6 Dec 2026 22:29:59 +0200
-Subject: capture the initial beta desktop snapshot and center unread counts using the font ink bounds.
+Subject: capture the initial beta desktop snapshot and center unread counts using the font ink bounds. load bundled fonts through the text shaper so pango can open them.
 
 ---
  Telegram/CMakeLists.txt                       |  38 +++++
@@ -23,7 +23,7 @@ Subject: capture the initial beta desktop snapshot and center unread counts usin
  .../chat_helpers/emoji_list_widget.cpp        |  10 +-
  .../chat_helpers/gifs_list_widget.cpp         |   2 +-
  .../chat_helpers/tabbed_selector.cpp          |   5 +-
- Telegram/SourceFiles/core/application.cpp     |  16 +-
+ Telegram/SourceFiles/core/application.cpp     |  22 ++-
  .../SourceFiles/core/phone_click_handler.cpp  |   7 +
  .../core/proxy_rotation_manager.cpp           |  63 +++++++-
  .../SourceFiles/core/proxy_rotation_manager.h |   3 +
@@ -91,7 +91,7 @@ Subject: capture the initial beta desktop snapshot and center unread counts usin
  .../SourceFiles/storage/storage_domain.cpp    |   4 +-
  .../SourceFiles/ui/unread_badge_paint.cpp     |  18 ++-
  .../SourceFiles/window/window_peer_menu.cpp   |  31 ++++
- 87 files changed, 1275 insertions(+), 278 deletions(-)
+ 87 files changed, 1281 insertions(+), 278 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
@@ -1131,7 +1131,15 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -111,6 +111,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -80,6 +80,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/widgets/tooltip.h"
+ #include "ui/gl/gl_detection.h"
+ #include "ui/text/text_options.h"
++#include "ui/text/text_shaper.h"
+ #include "ui/effects/spoiler_mess.h"
+ #include "ui/cached_round_corners.h"
+ #include "ui/power_saving.h"
+@@ -111,6 +112,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  #include <QtCore/QStandardPaths>
  #include <QtCore/QMimeDatabase>
@@ -1140,19 +1148,24 @@ index 0000000..0000000 100644
  #include <QtGui/QGuiApplication>
  #include <QtGui/QScreen>
  
-@@ -320,7 +322,19 @@ void Application::run() {
+@@ -320,7 +323,24 @@ void Application::run() {
  
  	startLocalStorage();
  
 -	style::SetCustomFont(settings().customFontFamily());
-+	const auto fontBase = u":/entiny/fonts/OverusedGrotesk-"_q;
-+	const auto regularId = QFontDatabase::addApplicationFont(
-+		fontBase + u"Regular.ttf"_q);
-+	const auto families = QFontDatabase::applicationFontFamilies(regularId);
++	const auto addFont = [](const QString &file) {
++		const auto path = Ui::Text::FontPath(
++			u":/entiny/fonts/OverusedGrotesk-"_q + file);
++		return path.isEmpty() ? -1 : QFontDatabase::addApplicationFont(path);
++	};
++	const auto regularId = addFont(u"Regular.ttf"_q);
++	const auto families = (regularId >= 0)
++		? QFontDatabase::applicationFontFamilies(regularId)
++		: QStringList();
 +	if (!families.isEmpty()) {
-+		QFontDatabase::addApplicationFont(fontBase + u"Medium.ttf"_q);
-+		QFontDatabase::addApplicationFont(fontBase + u"SemiBold.ttf"_q);
-+		QFontDatabase::addApplicationFont(fontBase + u"Bold.ttf"_q);
++		addFont(u"Medium.ttf"_q);
++		addFont(u"SemiBold.ttf"_q);
++		addFont(u"Bold.ttf"_q);
 +		style::SetCustomFont(families.front());
 +		auto font = QGuiApplication::font();
 +		font.setFamily(families.front());

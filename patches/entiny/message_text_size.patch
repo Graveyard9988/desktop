@@ -48,7 +48,7 @@ index 0000000..0000000 100644
  
  #include "data/data_abstract_structure.h"
  #include "data/data_channel.h"
-@@ -362,6 +363,7 @@ void Application::run() {
+@@ -368,6 +369,7 @@ void Application::run() {
  	QCoreApplication::instance()->installTranslator(_translator.get());
  
  	style::StartManager(cScale());
