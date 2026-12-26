@@ -1,0 +1,79 @@
+name: Check Linux fonts on Arch
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Desktop build run ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        fonts: [dependencies, ttf-dejavu]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: entinygram-linux-x64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Install runtime and capture tools
+        run: |
+          pacman -Syu --needed --noconfirm dbus gtk3 mesa libpulse libxkbcommon-x11 \
+            xcb-util-cursor xcb-util-wm xcb-util-keysyms pango cairo fontconfig \
+            freetype2 harfbuzz glib2 xorg-server-xvfb scrot
+          if [[ '${{ matrix.fonts }}' == ttf-dejavu ]]; then
+            pacman -S --needed --noconfirm ttf-dejavu
+          fi
+          dbus-uuidgen --ensure
+
+      - name: Capture intro screen and font diagnostics
+        run: |
+          home=$(mktemp -d)
+          chown nobody "$home"
+          install -d -o nobody report
+          pacman -Q pango cairo fontconfig freetype2 harfbuzz glib2 > report/packages.txt
+          runuser -u nobody -- env -i HOME="$home" PATH=/usr/bin LANG=C.UTF-8 QT_QPA_PLATFORM=xcb \
+            dbus-run-session -- xvfb-run -a -s '-screen 0 1280x900x24' bash -euo pipefail <<'BASH'
+          report="$PWD/report"
+          tar -xzf entinygram-linux-x64.tar.gz -C "$HOME" entinygram TelegramDesktop/TelegramWidgetHelper
+          cd "$HOME"
+          mkdir profile
+          fc-list | sort > "$report/system-fonts.txt"
+          ldd ./entinygram > "$report/libraries.txt"
+          timeout -k 3s 25s ./entinygram -noupdate -workdir "$HOME/profile" \
+            > "$report/stdout.txt" 2> "$report/stderr.txt" &
+          pid=$!
+          sleep 15
+          scrot "$report/screenshot.png" || echo "Screenshot failed" >&2
+          ls -la profile/tdata/fonts > "$report/fonts.txt" 2>&1 || true
+          status=0
+          wait "$pid" || status=$?
+          echo "$status" > "$report/exit-status.txt"
+          for log in profile/log.txt profile/log_start*.txt; do
+            if [[ -f "$log" ]]; then cp "$log" "$report/"; fi
+          done
+          test -s "$report/screenshot.png"
+          BASH
+
+      - name: Upload diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-smoke-${{ inputs.run_id }}-${{ matrix.fonts }}
+          path: report/
+          if-no-files-found: error
