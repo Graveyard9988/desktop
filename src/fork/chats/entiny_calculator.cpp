@@ -106,6 +106,10 @@ private:
 
 	Operand power() {
 		auto value = primary();
+		if (!std::isfinite(value)) {
+			_valid = false;
+			return {};
+		}
 		if (!take(u"%").isNull()) {
 			_operation = true;
 			return { value / 100., true };
