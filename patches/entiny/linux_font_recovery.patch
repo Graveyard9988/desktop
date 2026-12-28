@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Graveyard9988 <116078041+Graveyard9988@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 00:15:19 +0330
+Subject: verify bundled font files on linux and fall back to an installed family if loading fails.
+
+---
+ Telegram/SourceFiles/core/application.cpp | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/core/application.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/application.cpp
++++ b/Telegram/SourceFiles/core/application.cpp
+@@ -41,6 +41,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/base_platform_process.h"
+ #include "entiny/crash/entiny_crash.h"
+ #include "entiny/fonts/entiny_fonts.h"
++#ifdef Q_OS_LINUX
++#include "entiny/fonts/entiny_linux_fonts.h"
++#endif
+ #include "platform/platform_specific.h"
+ #include "platform/platform_integration.h"
+ #include "history/history.h"
+@@ -325,6 +328,9 @@ void Application::run() {
+ 
+ 	startLocalStorage();
+ 
++#ifdef Q_OS_LINUX
++	const auto family = ::Entiny::Fonts::LinuxStartupFamily(&Ui::Text::FontPath);
++#else
+ 	const auto addFont = [](const QString &file) {
+ 		const auto path = Ui::Text::FontPath(
+ 			u":/entiny/fonts/OverusedGrotesk-"_q + file);
+@@ -338,9 +344,13 @@ void Application::run() {
+ 		addFont(u"Medium.ttf"_q);
+ 		addFont(u"SemiBold.ttf"_q);
+ 		addFont(u"Bold.ttf"_q);
+-		style::SetCustomFont(families.front());
++	}
++	const auto family = families.value(0);
++#endif
++	if (!family.isEmpty()) {
++		style::SetCustomFont(family);
+ 		auto font = QGuiApplication::font();
+-		font.setFamily(families.front());
++		font.setFamily(family);
+ 		QGuiApplication::setFont(font);
+ 	}
+ 	::Entiny::Fonts::ApplyStartupFonts();
