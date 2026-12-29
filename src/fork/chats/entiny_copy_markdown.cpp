@@ -51,18 +51,25 @@ QString MarkdownText(const TextWithEntities &source) {
 		case EntityType::Code: {
 			literal = true;
 			const auto block = (entity.type() == EntityType::Pre);
-			auto fence = QString(block ? 3 : 1, u'`');
 			const auto body = QStringView(text).mid(start, end - start);
-			while (body.contains(fence)) {
-				fence += u'`';
+			auto longest = 0;
+			auto run = 0;
+			for (const auto ch : body) {
+				run = (ch == u'`') ? run + 1 : 0;
+				longest = std::max(longest, run);
 			}
+			const auto fence = QString(std::max(block ? 3 : 1, longest + 1), u'`');
 			if (block) {
 				const auto lang = entity.data();
-				open = fence + ((lang.contains(u'`') || lang.contains(u'\n')
+				const auto before = start && text[start - 1] != u'\n';
+				const auto after = end < text.size() && text[end] != u'\n';
+				open = (before ? u"\n"_q : QString()) + fence + ((lang.contains(u'`') || lang.contains(u'\n')
 					|| lang.contains(u'\r')) ? QString() : lang) + u'\n';
-				close = (body.endsWith(u'\n') ? QString() : u"\n"_q) + fence;
+				close = (body.endsWith(u'\n') ? QString() : u"\n"_q)
+					+ fence + (after ? u"\n"_q : QString());
 			} else {
-				const auto pad = (body.startsWith(u'`') || body.endsWith(u'`'))
+				const auto pad = (body.startsWith(u'`') || body.endsWith(u'`')
+					|| (body.startsWith(u' ') && body.endsWith(u' ') && !body.trimmed().isEmpty()))
 					? u" "_q : QString();
 				open = fence + pad;
 				close = pad + fence;
@@ -84,6 +91,7 @@ QString MarkdownText(const TextWithEntities &source) {
 	auto stack = std::vector<const Span*>();
 	auto next = spans.begin();
 	auto quotes = 0;
+	auto lineStart = true;
 	for (auto i = 0; i <= text.size(); ++i) {
 		while (!stack.empty() && stack.back()->end == i) {
 			result += stack.back()->close;
@@ -104,11 +112,18 @@ QString MarkdownText(const TextWithEntities &source) {
 			stack.push_back(span);
 		}
 		const auto ch = text[i];
+		const auto marker = lineStart && (ch == u'#' || ch == u'-' || ch == u'+'
+			|| ch == u'=');
 		if ((stack.empty() || !stack.back()->literal)
-			&& u"\\`*_[]~<>"_q.contains(ch)) {
+			&& (marker || u"\\`*_[]~<>"_q.contains(ch))) {
 			result += u'\\';
 		}
 		result += ch;
+		if (ch == u'\n') {
+			lineStart = true;
+		} else if (!ch.isSpace()) {
+			lineStart = false;
+		}
 	}
 	return result;
 }
