@@ -1872,6 +1872,7 @@ void ImportArchive(not_null<Window::SessionController*> controller) {
 				auto files = base::flat_map<QString, QByteArray>();
 				auto parsed = false;
 				auto sqlite = false;
+					#ifdef Q_OS_WIN
 				if (LooksLikeSqlite(path)) {
 					auto object = QJsonObject();
 					parsed = ReadAyuDatabase(path, userId, object, files);
@@ -1879,7 +1880,9 @@ void ImportArchive(not_null<Window::SessionController*> controller) {
 					if (parsed) {
 						json = QJsonDocument(object).toJson(QJsonDocument::Compact);
 					}
-				} else if (path.endsWith(u".zip"_q, Qt::CaseInsensitive)) {
+				} else
+					#endif // Q_OS_WIN
+					if (path.endsWith(u".zip"_q, Qt::CaseInsensitive)) {
 					if (const auto zip = ReadZip(path)) {
 						files = *zip;
 						const auto i = files.find(u"archive.json"_q);
@@ -1922,6 +1925,7 @@ void ImportArchive(not_null<Window::SessionController*> controller) {
 							? tr::lng_entiny_archive_import_done(tr::now)
 							: tr::lng_entiny_archive_import_failed(tr::now));
 					};
+					#ifdef Q_OS_WIN
 					if (sqlite && parsed) {
 						const auto object = QJsonDocument::fromJson(json).object();
 						if (AyuMediaMissing(object)) {
@@ -1971,6 +1975,7 @@ void ImportArchive(not_null<Window::SessionController*> controller) {
 							return;
 						}
 					}
+					#endif // Q_OS_WIN
 					finish(std::move(json), std::move(files), parsed);
 				});
 			});

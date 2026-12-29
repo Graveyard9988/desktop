@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1145,6 +1145,10 @@ PRIVATE
+@@ -1148,6 +1148,10 @@ PRIVATE
      entiny/translate/entiny_draft_translation.h
      entiny/plugins/entiny_plugins.cpp
      entiny/plugins/entiny_plugins.h
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
      entiny/translate/entiny_glossary.cpp
      entiny/translate/entiny_glossary.h
      entiny/translate/entiny_glossary_plugin.cpp
-@@ -3325,6 +3329,12 @@ else()
+@@ -3326,6 +3330,12 @@ else()
  endif()
  
  set_target_properties(Telegram PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${output_folder})

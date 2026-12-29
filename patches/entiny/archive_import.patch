@@ -4,15 +4,15 @@ Date: Tue, 29 Dec 2026 11:28:32 +0200
 Subject: enable sqlite archive import and export.
 
 ---
- Telegram/CMakeLists.txt               | 15 +++++++++++++++
+ Telegram/CMakeLists.txt               | 16 ++++++++++++++++
  Telegram/Resources/langs/lang.strings |  5 +++++
- 2 files changed, 20 insertions(+)
+ 2 files changed, 21 insertions(+)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -129,6 +129,19 @@ endif()
+@@ -129,6 +129,22 @@ endif()
  
  target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${src_loc}/stdafx.h>)
  
@@ -27,20 +27,14 @@ index 0000000..0000000 100644
 +        SQLITE_THREADSAFE=1
 +        SQLITE_OMIT_LOAD_EXTENSION
 +        SQLITE_DEFAULT_MEMSTATUS=0)
++    target_sources(Telegram PRIVATE
++        "${src_loc}/entiny/deleted/entiny_archive_sqlite.cpp"
++        "${src_loc}/entiny/deleted/entiny_archive_sqlite.h")
 +endif()
 +
  get_filename_component(entiny_changelogs "${CMAKE_CURRENT_SOURCE_DIR}/../../changelogs" ABSOLUTE)
  file(GLOB entiny_release_files CONFIGURE_DEPENDS "${entiny_changelogs}/*.md")
  set(entiny_release_entries "")
-@@ -1142,6 +1155,8 @@ PRIVATE
-     entiny/datacenter/entiny_datacenter.h
-     entiny/deleted/entiny_archive.cpp
-     entiny/deleted/entiny_archive.h
-+    entiny/deleted/entiny_archive_sqlite.cpp
-+    entiny/deleted/entiny_archive_sqlite.h
-     entiny/deleted/entiny_archive_rules.cpp
-     entiny/deleted/entiny_archive_rules.h
-     entiny/deleted/entiny_deleted.cpp
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

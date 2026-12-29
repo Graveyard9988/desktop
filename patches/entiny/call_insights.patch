@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -578,6 +578,8 @@ PRIVATE
+@@ -581,6 +581,8 @@ PRIVATE
      calls/calls_call.h
      calls/calls_emoji_fingerprint.cpp
      calls/calls_emoji_fingerprint.h

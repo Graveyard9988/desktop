@@ -64,10 +64,6 @@ void BuildGhost(SectionBuilder &builder) {
 			.id = u"entiny/ghost-live-fallback"_q,
 			.title = tr::lng_entiny_ghost_live_fallback(),
 			.st = &st::settingsButtonNoIcon,
-			.shown = rpl::combine(
-				Config::GhostMode.value(),
-				Config::GhostLiveAnonymous.value(),
-				rpl::mappers::_1 && rpl::mappers::_2),
 			.onClick = [=] {
 				controller->show(Box([](not_null<Ui::GenericBox*> box) {
 					using Mode = Config::GhostLiveFallback;
@@ -94,6 +90,10 @@ void BuildGhost(SectionBuilder &builder) {
 					});
 				}));
 			},
+			.shown = rpl::combine(
+				Config::GhostMode.value(),
+				Config::GhostLiveAnonymous.value(),
+				rpl::mappers::_1 && rpl::mappers::_2),
 		});
 	}
 	AddEntinyToggle(
