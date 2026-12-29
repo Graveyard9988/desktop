@@ -169,29 +169,11 @@ void BuildSections(SectionBuilder &builder) {
 	});
 	AddCard(builder, [](SectionBuilder &card) {
 		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_appearance(),
-			.description = EntinyRowDescription(u"entiny/section-appearance"_q),
+			.title = tr::lng_entiny_interface(),
+			.description = EntinyRowDescription(u"entiny/section-interface"_q),
 			.icon = &st::entinyIconAppearance,
-			.keywords = { u"theme"_q, u"background"_q, u"wallpaper"_q },
-		}, EntinyAppearanceId());
-		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_home(),
-			.description = EntinyRowDescription(u"entiny/section-home"_q),
-			.icon = &st::entinyIconHome,
-			.keywords = { u"unread"_q, u"folders"_q, u"avatar"_q, u"online"_q, u"menu"_q },
-		}, EntinyHomeId());
-		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_profile_accounts(),
-			.description = EntinyRowDescription(u"entiny/section-profile"_q),
-			.icon = &st::entinyIconProfile,
-			.keywords = { u"profile"_q, u"account"_q, u"id"_q, u"wallet"_q },
-		}, EntinyProfileId());
-		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_hide_clutter(),
-			.description = EntinyRowDescription(u"entiny/section-hide-clutter"_q),
-			.icon = &st::entinyIconHideClutter,
-			.keywords = { u"ads"_q, u"stories"_q, u"premium"_q, u"gifts"_q, u"bot"_q, u"hashtags"_q, u"call"_q, u"animation"_q },
-		}, EntinyHideClutterId());
+			.keywords = { u"theme"_q, u"background"_q, u"wallpaper"_q, u"unread"_q, u"folders"_q, u"system folders"_q, u"administrator"_q, u"avatar"_q, u"online"_q, u"menu"_q, u"profile"_q, u"account"_q, u"id"_q, u"wallet"_q, u"ads"_q, u"stories"_q, u"premium"_q, u"gifts"_q, u"bot"_q, u"hashtags"_q, u"call"_q, u"animation"_q },
+		}, EntinyInterfaceId());
 	});
 	AddCard(builder, [](SectionBuilder &card) {
 		AddEntinySectionRow(card, {
@@ -215,43 +197,31 @@ void BuildSections(SectionBuilder &builder) {
 	});
 	AddCard(builder, [](SectionBuilder &card) {
 		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_privacy_freedom(),
+			.title = tr::lng_entiny_privacy(),
 			.description = EntinyRowDescription(u"entiny/section-privacy"_q),
 			.icon = &st::entinyIconPrivacy,
-			.keywords = { u"drafts"_q, u"tracking"_q, u"streamer"_q, u"archive"_q, u"deleted"_q, u"edit history"_q, u"last seen"_q },
+			.keywords = { u"ghost"_q, u"drafts"_q, u"tracking"_q, u"streamer"_q, u"archive"_q, u"deleted"_q, u"edit history"_q, u"last seen"_q, u"phone"_q, u"read"_q, u"typing"_q, u"online"_q },
 		}, EntinyPrivacyId());
 		AddEntinySectionRow(card, {
 			.title = tr::lng_entiny_protected(),
 			.description = EntinyRowDescription(u"entiny/section-protected"_q),
-			.icon = &st::entinyIconGhost,
+			.icon = &st::entinyIconLock,
 			.keywords = { u"copy"_q, u"save"_q, u"screenshot"_q, u"sensitive"_q, u"translation"_q },
 		}, EntinyProtectedContentId());
 	});
 	AddCard(builder, [](SectionBuilder &card) {
 		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_network_notifications(),
-			.description = EntinyRowDescription(u"entiny/section-network"_q),
-			.icon = &st::entinyIconNetwork,
-			.keywords = { u"notifications"_q, u"proxy"_q, u"connection"_q },
-		}, EntinyNetworkId());
-		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_proxy_page(),
-			.description = EntinyRowDescription(u"entiny/section-proxy"_q),
-			.icon = &st::entinyIconProxy,
-			.keywords = { u"proxy"_q, u"rotation"_q },
-		}, EntinyProxyId());
+			.title = tr::lng_entiny_system(),
+			.description = EntinyRowDescription(u"entiny/section-system-hub"_q),
+			.icon = &st::entinyIconSystem,
+			.keywords = { u"notifications"_q, u"proxy"_q, u"connection"_q, u"rotation"_q, u"crash"_q, u"report"_q, u"restart"_q },
+		}, EntinySystemHubId());
 		AddEntinySectionRow(card, {
 			.title = tr::lng_entiny_plugins(),
 			.description = EntinyRowDescription(u"entiny/section-plugins"_q),
 			.icon = &st::entinyIconPlugins,
 			.keywords = { u"plugin"_q, u"inugram"_q, u"extera"_q, u"script"_q },
 		}, EntinyPluginsId());
-		AddEntinySectionRow(card, {
-			.title = tr::lng_entiny_app_management(),
-			.description = EntinyRowDescription(u"entiny/section-system"_q),
-			.icon = &st::entinyIconSystem,
-			.keywords = { u"crash"_q, u"report"_q, u"restart"_q },
-		}, EntinySystemId());
 		AddEntinySectionRow(card, {
 			.title = tr::lng_entiny_about(),
 			.description = EntinyRowDescription(u"entiny/section-about"_q),

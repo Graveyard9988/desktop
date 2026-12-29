@@ -2,12 +2,15 @@
 
 #include "entiny/config/entiny_config.h"
 #include "entiny/fonts/entiny_fonts_settings.h"
+#include "entiny/settings/entiny_chats_settings.h"
+#include "entiny/settings/entiny_row_descriptions.h"
 #include "entiny/settings/entiny_toggle_row.h"
 #include "lang/lang_keys.h"
 #include "settings/settings_builder.h"
 #include "ui/layers/generic_box.h"
 #include "ui/widgets/fields/input_field.h"
 #include "window/window_session_controller.h"
+#include "styles/style_entiny_settings.h"
 #include "styles/style_settings.h"
 #include "styles/style_widgets.h"
 
@@ -44,6 +47,29 @@ void DeviceInfoBox(not_null<Ui::GenericBox*> box) {
 
 } // namespace
 
+void BuildSystemHub(SectionBuilder &builder) {
+	builder.addSkip();
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_network_notifications(),
+		.description = EntinyRowDescription(u"entiny/section-network"_q),
+		.icon = &st::entinyIconNetwork,
+		.keywords = { u"notifications"_q, u"proxy"_q, u"connection"_q },
+	}, EntinyNetworkId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_proxy_page(),
+		.description = EntinyRowDescription(u"entiny/section-proxy"_q),
+		.icon = &st::entinyIconProxy,
+		.keywords = { u"proxy"_q, u"rotation"_q },
+	}, EntinyProxyId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_app_management(),
+		.description = EntinyRowDescription(u"entiny/section-system"_q),
+		.icon = &st::entinyIconSystem,
+		.keywords = { u"crash"_q, u"report"_q, u"restart"_q },
+	}, EntinySystemId());
+	builder.addSkip();
+}
+
 void BuildNetwork(SectionBuilder &builder) {
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_notifications_section());
@@ -52,6 +78,11 @@ void BuildNetwork(SectionBuilder &builder) {
 		u"entiny/instant-notifications"_q,
 		tr::lng_entiny_instant_notifications(),
 		Config::InstantNotifications);
+	AddEntinyToggle(
+		builder,
+		u"entiny/strict-downloads"_q,
+		tr::lng_entiny_strict_downloads(),
+		Config::StrictDownloads);
 	builder.addSkip();
 }
 
@@ -94,6 +125,16 @@ void BuildAppearance(SectionBuilder &builder) {
 		u"entiny/disable-chat-themes"_q,
 		tr::lng_entiny_disable_chat_themes(),
 		Config::DisableChatThemes);
+	AddEntinyToggle(
+		builder,
+		u"entiny/chat-snowflakes"_q,
+		tr::lng_entiny_chat_snowflakes(),
+		Config::ChatSnowflakes);
+	AddEntinyToggle(
+		builder,
+		u"entiny/action-bar-snowflakes"_q,
+		tr::lng_entiny_action_bar_snowflakes(),
+		Config::ActionBarSnowflakes);
 	builder.addSkip();
 	::Entiny::Fonts::BuildFontsSettings(builder);
 }

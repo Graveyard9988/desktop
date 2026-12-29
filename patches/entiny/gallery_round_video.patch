@@ -1,0 +1,145 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:46 +0200
+Subject: send a gallery video as a round message.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  2 ++
+ Telegram/SourceFiles/apiwrap.cpp              |  7 +++-
+ .../SourceFiles/storage/localimageloader.cpp  | 35 +++++++++++++++++--
+ 4 files changed, 42 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1167,6 +1167,8 @@ PRIVATE
+     entiny/media/entiny_voice_enhance.h
+     entiny/media/entiny_media_metadata.cpp
+     entiny/media/entiny_media_metadata.h
++    entiny/media/entiny_round_video.cpp
++    entiny/media/entiny_round_video.h
+     entiny/menu/entiny_menu_order.cpp
+     entiny/menu/entiny_menu_order.h
+     entiny/previews/entiny_previews.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9926,6 +9926,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_resend_view_once" = "Send a copy";
+ "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
++"lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
+ "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
+ "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
+ "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
+@@ -10105,6 +10106,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_fast_file_upload" = "Uses a larger upload window to speed up sending files.";
+ "lng_entiny_desc_force_wallet" = "Shows the Telegram Wallet even when the app configuration marks it unavailable.";
+ "lng_entiny_desc_free_translation" = "Translate entire chats without a Telegram Premium subscription.";
++"lng_entiny_desc_gallery_round_video" = "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.";
+ "lng_entiny_desc_ghost_chat_indicators" = "Shows an indicator in the chat list and chat header whenever Ghost Mode affects a chat.";
+ "lng_entiny_desc_ghost_chat_overrides" = "Override read receipts and typing per chat from the chat or profile menu.";
+ "lng_entiny_desc_ghost_menu" = "Adds a quick toggle for Ghost Mode to the main menu.";
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ 
+ #include "entiny/premium/entiny_local_premium.h"
++#include "entiny/media/entiny_round_video.h"
+ 
+ #include "api/api_authorizations.h"
+ #include "api/api_attached_stickers.h"
+@@ -4470,6 +4471,10 @@ void ApiWrap::sendFiles(
+ 			: SendMediaType::File;
+ 		const auto forceFile = (type == SendMediaType::File)
+ 			&& (file.type == Ui::PreparedFile::Type::Video);
++		const auto asRound = Entiny::ShouldSendGalleryVideoAsRound(
++			file,
++			album != nullptr || list.files.size() != 1,
++			forceFile);
+ 		auto fileTo = to;
+ 		if (file.ttlSeconds && !fileTo.options.scheduled) {
+ 			fileTo.options.ttlSeconds = file.ttlSeconds;
+@@ -4480,7 +4485,7 @@ void ApiWrap::sendFiles(
+ 			.content = file.content,
+ 			.information = std::move(file.information),
+ 			.videoCover = PrepareVideoCoverTask(&session(), file, to),
+-			.type = uploadWithType,
++			.type = asRound ? SendMediaType::Round : uploadWithType,
+ 			.to = fileTo,
+ 			.caption = std::move(file.caption),
+ 			.spoiler = file.spoiler,
+diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/localimageloader.cpp
++++ b/Telegram/SourceFiles/storage/localimageloader.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "storage/localimageloader.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/media/entiny_media_metadata.h"
++#include "entiny/media/entiny_round_video.h"
+ 
+ #include "api/api_text_entities.h"
+ #include "api/api_sending.h"
+@@ -810,7 +811,7 @@ void FileLoadTask::process(ProcessArgs &&args) {
+ 		// Voice sending is supported only from memory for now.
+ 		// Because for voice we force mime type and don't read MediaInformation.
+ 		// For a real file we always read mime type and read MediaInformation.
+-		Assert(!isVoice && !isRound);
++		Assert(!isVoice);
+ 
+ 		filesize = info.size();
+ 		filename = info.fileName();
+@@ -946,8 +947,35 @@ void FileLoadTask::process(ProcessArgs &&args) {
+ 	auto photo = MTP_photoEmpty(MTP_long(0));
+ 	auto document = MTP_documentEmpty(MTP_long(0));
+ 
++	if (isRound
++		&& !_duration
++		&& Entiny::Config::GalleryRoundVideo.current()) {
++		if (!_information
++			|| !std::get_if<Ui::PreparedFileInformation::Video>(
++				&_information->media)) {
++			_information = readMediaInformation(u"video/mp4"_q);
++		}
++		if (auto video = std::get_if<Ui::PreparedFileInformation::Video>(
++			&_information->media)) {
++			if (!_videoSource
++				&& (!_filepath.isEmpty() || !_content.isEmpty())) {
++				_videoSource = Entiny::PrepareGalleryRoundSource(
++					_filepath,
++					_content,
++					*video);
++			}
++		}
++		if (!_videoSource) {
++			isRound = false;
++			_type = SendMediaType::File;
++		}
++	}
+ 	if (isRound) {
+-		_information = readMediaInformation(u"video/mp4"_q);
++		if (!_information
++			|| !std::get_if<Ui::PreparedFileInformation::Video>(
++				&_information->media)) {
++			_information = readMediaInformation(u"video/mp4"_q);
++		}
+ 		if (auto video = std::get_if<Ui::PreparedFileInformation::Video>(
+ 			&_information->media)) {
+ 			isVideo = true;
+@@ -1001,7 +1029,8 @@ void FileLoadTask::process(ProcessArgs &&args) {
+ 			}
+ 			thumbnail = PrepareFileThumbnail(std::move(video->thumbnail));
+ 		}
+-	} else if (!isVoice) {
++	}
++	if (!isRound && !isVoice) {
+ 		if (!_information) {
+ 			_information = readMediaInformation(filemime);
+ 			filemime = _information->filemime;

@@ -1,0 +1,155 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:56 +0200
+Subject: show media conversion progress.
+
+---
+ Telegram/CMakeLists.txt                                  | 1 +
+ Telegram/Resources/langs/lang.strings                    | 3 +++
+ Telegram/SourceFiles/data/data_document.cpp              | 5 ++++-
+ .../history/view/media/history_view_document.cpp         | 3 +++
+ .../SourceFiles/history/view/media/history_view_gif.cpp  | 9 +++++++++
+ .../history/view/media/history_view_photo.cpp            | 5 +++++
+ 6 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1147,6 +1147,7 @@ PRIVATE
+     entiny/chats/entiny_input_actions.h
+     entiny/chats/entiny_message_details.cpp
+     entiny/chats/entiny_message_details.h
++    entiny/chats/entiny_conversion_progress.h
+     entiny/chats/entiny_mutual_contact.cpp
+     entiny/chats/entiny_mutual_contact.h
+     entiny/chats/entiny_pinned_return.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -677,6 +677,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_local_folders" = "Local folders";
+ "lng_entiny_local_folders_info" = "Create folders beyond Telegram's limit. Extra folders stay on this device.";
+ "lng_entiny_local_folders_manage" = "Manage local folders";
++"lng_entiny_conversion_progress" = "Conversion progress";
++"lng_entiny_conversion_progress_value" = "{percent}%";
+ "lng_entiny_hide_hashtags" = "Hashtag suggestions";
+ "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
+ "lng_entiny_free_translation" = "Translate whole chats without Premium";
+@@ -10195,6 +10197,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_confirm_stickers" = "Asks for confirmation before sending a sticker.";
+ "lng_entiny_desc_confirm_voice" = "Releasing the record button opens the preview instead of sending voice or video messages at once.";
+ "lng_entiny_desc_contact_presence_enabled" = "Records observed online and offline changes for chosen contacts in an encrypted local log.";
++"lng_entiny_desc_conversion_progress" = "Show conversion percentage on outgoing media while it is being prepared.";
+ "lng_entiny_desc_crash_report" = "Show a window with the crash log to copy or open after an unexpected exit.";
+ "lng_entiny_desc_crash_restart" = "Automatically restart the app if it closes unexpectedly.";
+ "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
+diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_document.cpp
++++ b/Telegram/SourceFiles/data/data_document.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "data/data_document_resolver.h"
+ #include "data/data_session.h"
++#include "entiny/config/entiny_config.h"
+ #include "entiny/saving/entiny_saving.h"
+ #include "data/data_streaming.h"
+ #include "data/data_document_media.h"
+@@ -1128,7 +1129,9 @@ bool DocumentData::displayLoading() const {
+ float64 DocumentData::progress() const {
+ 	if (uploading()) {
+ 		if (uploadingData->preparing) {
+-			return 0.;
++			return ::Entiny::Config::ConversionProgress.current()
++				? std::clamp(uploadingData->prepareProgress, 0., 1.)
++				: 0.;
+ 		}
+ 		if (uploadingData->size > 0) {
+ 			const auto result = float64(uploadingData->offset)
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/media/history_view_document.h"
+ 
+ #include "base/random.h"
++#include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_media_status.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+@@ -812,6 +813,8 @@ void Document::draw(
+ 			if (radial) {
+ 				QRect rinner(inner.marginsRemoved(QMargins(st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine)));
+ 				_animation->radial.draw(p, rinner, st::msgFileRadialLine, sti->historyFileThumbRadialFg);
++				::Entiny::Chats::PaintMediaConversionProgress(
++					p, context, _parent->context(), _realParent, _data, rthumb, inner);
+ 			}
+ 		}
+ 
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_transcribes.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_transfer_progress.h"
+ #include "entiny/chats/entiny_local_hide.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+@@ -911,6 +912,10 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+ 					::Entiny::Chats::PaintMediaTransferProgress(
+ 						p, context, _parent->context(), _realParent, _data, rthumb, inner);
+ 				}
++				if (!needCornerStatusDisplay()) {
++					::Entiny::Chats::PaintMediaConversionProgress(
++						p, context, _parent->context(), _realParent, _data, rthumb, inner);
++				}
+ 			}
+ 		}
+ 		p.setOpacity(1.);
+@@ -2035,6 +2040,10 @@ void Gif::drawGrouped(
+ 					::Entiny::Chats::PaintMediaTransferProgress(
+ 						p, context, _parent->context(), _realParent, _data, geometry, inner);
+ 				}
++				if (_smallGroupPart || !needCornerStatusDisplay()) {
++					::Entiny::Chats::PaintMediaConversionProgress(
++						p, context, _parent->context(), _realParent, _data, geometry, inner);
++				}
+ 			}
+ 		}
+ 		p.setOpacity(1.);
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "boxes/send_credits_box.h"
+ #include "entiny/chats/entiny_chats.h"
++#include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_transfer_progress.h"
+ #include "entiny/chats/entiny_local_hide.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+@@ -560,6 +561,8 @@ void Photo::draw(Painter &p, const PaintContext &context) const {
+ 			_animation->radial.draw(p, rinner, st::msgFileRadialLine, sti->historyFileThumbRadialFg);
+ 			::Entiny::Chats::PaintMediaTransferProgress(
+ 				p, context, _parent->context(), _realParent, _data, rthumb, inner);
++			::Entiny::Chats::PaintMediaConversionProgress(
++				p, context, _parent->context(), _realParent, _data, rthumb, inner);
+ 		} else if (ttlCovered && !_data->loading()) {
+ 			paintTtlCountdown(
+ 				p,
+@@ -1058,6 +1061,8 @@ void Photo::drawGrouped(
+ 			_animation->radial.draw(p, rinner, line, sti->historyFileThumbRadialFg);
+ 			::Entiny::Chats::PaintMediaTransferProgress(
+ 				p, context, _parent->context(), _realParent, _data, geometry, inner);
++			::Entiny::Chats::PaintMediaConversionProgress(
++				p, context, _parent->context(), _realParent, _data, geometry, inner);
+ 		} else if (ttlIdle) {
+ 			paintTtlCountdown(
+ 				p,

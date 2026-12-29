@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:28 +0200
+Subject: hide the chat header avatar.
+
+---
+ Telegram/Resources/langs/lang.strings                     | 2 ++
+ .../history/view/history_view_top_bar_widget.cpp          | 8 +++++++-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -812,6 +812,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_mention_sep_custom" = "Custom…";
+ "lng_entiny_mention_sep_hint" = "Separator text";
+ "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
++"lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
+ "lng_entiny_linked_channel" = "Linked channel in group profiles";
+ "lng_entiny_open_by_id" = "Find chats by numeric ID";
+ "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
+@@ -10281,6 +10282,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_hide_call_rating" = "Skips the \"rate this call\" prompt after a voice or video call ends.";
+ "lng_entiny_desc_hide_caption_limit_upsell" = "Hides the Premium upgrade prompt in the media caption length limit dialog.";
+ "lng_entiny_desc_hide_channel_bottom_bar" = "Hides the Join and Mute bar at the bottom of channels; use the three-dot menu instead.";
++"lng_entiny_desc_hide_chat_header_avatar" = "Removes the avatar from the chat header and keeps the three-dot menu. Tap the title to open the profile.";
+ "lng_entiny_desc_hide_dialogs_menu" = "Hides the three-dot menu button above the chat list.";
+ "lng_entiny_desc_hide_emoji_premium_upsell" = "Hides Premium unlock buttons on custom emoji packs in the emoji picker.";
+ "lng_entiny_desc_hide_folder_counters" = "Hides unread message counters on chat folder tabs.";
+diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
+@@ -149,6 +149,10 @@ TopBarWidget::TopBarWidget(
+ 	::Entiny::Config::SelectionNoQuoteButton.changes() | rpl::on_next([=] {
+ 		updateControlsGeometry();
+ 	}, lifetime());
++	::Entiny::Config::HideChatHeaderAvatar.changes() | rpl::on_next([=] {
++		updateInfoButtonVisibility();
++		updateControlsGeometry();
++	}, lifetime());
+ 	_sendNow->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
+ 	_delete->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
+ 
+@@ -1177,7 +1181,9 @@ void TopBarWidget::updateInfoButtonVisibility() {
+ 	const auto shown = (communityChatsListBar() && !rootChatsListBar())
+ 		? communityUserpicShown()
+ 		: (_controller->adaptive().isOneColumn() || !_primaryWindow);
+-	_info->setVisible(!_chooseForReportReason && shown);
++	_info->setVisible(!_chooseForReportReason
++		&& shown
++		&& !::Entiny::Config::HideChatHeaderAvatar.current());
+ }
+ 
+ void TopBarWidget::updateControlsGeometry() {

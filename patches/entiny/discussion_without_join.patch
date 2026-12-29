@@ -1,0 +1,79 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:59 +0200
+Subject: allow replies in discussions without joining.
+
+---
+ Telegram/Resources/langs/lang.strings                 |  2 ++
+ Telegram/SourceFiles/history/history_widget.cpp       |  8 ++++++++
+ .../view/controls/history_view_bottom_controls.cpp    | 11 ++++++++++-
+ 3 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -613,6 +613,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_skip_deleted_bots" = "Hide deleted bot messages in chats";
+ "lng_entiny_keep_reply_position" = "Stay in place after replying";
+ "lng_entiny_markdown_links" = "Inline Markdown links";
++"lng_entiny_send_to_discuss_without_join" = "Write in discussion groups without joining";
+ "lng_entiny_delete_rule" = "Deleted messages";
+ "lng_entiny_edit_rule" = "Edit history";
+ "lng_entiny_archive_default" = "Default";
+@@ -10282,6 +10283,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_selection_no_quote_button" = "Adds a no-quote forward button next to Forward when selecting messages.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+ "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
++"lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";
+ "lng_entiny_desc_shadow_ban" = "Hides messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram.";
+ "lng_entiny_desc_short_media_position" = "Saves where you stopped in audio and video files longer than 10 seconds.";
+ "lng_entiny_desc_show_edit_history_diff" = "Underlines added words and strikes out removed ones in edit history.";
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -869,6 +869,14 @@ HistoryWidget::HistoryWidget(
+ 		}
+ 	}, lifetime());
+ 
++	::Entiny::Config::SendToDiscussWithoutJoin.changes(
++	) | rpl::on_next([=] {
++		if (_peer && _peer->isChannel() && !_peer->isBroadcast()) {
++			updateControlsVisibility();
++			updateControlsGeometry();
++		}
++	}, lifetime());
++
+ 	::Entiny::Config::HideBotMenu.changes(
+ 	) | rpl::on_next([=] {
+ 		if (updateCmdStartShown()) {
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
+@@ -443,6 +443,13 @@ void BottomControls::setupPeerUpdates() {
+ 		}
+ 	}, lifetime());
+ 
++	::Entiny::Config::SendToDiscussWithoutJoin.changes(
++	) | rpl::on_next([=] {
++		if (_peer && _peer->isChannel() && !_peer->isBroadcast()) {
++			refreshJoinGroupText();
++			updateControlsVisibility();
++		}
++	}, lifetime());
+ }
+ 
+ void BottomControls::refreshJoinChannelText() {
+@@ -588,7 +595,9 @@ bool BottomControls::isJoinGroup() const {
+ 	const auto canSend = !channel->isForum()
+ 		? Data::CanSendAnything(channel)
+ 		: (_topic && Data::CanSendAnything(_topic));
+-	return !channel->amIn() && !canSend;
++	return !channel->amIn()
++		&& !::Entiny::Chats::CanWriteWithoutJoin(channel)
++		&& !canSend;
+ }
+ 
+ bool BottomControls::isMuteUnmute() const {

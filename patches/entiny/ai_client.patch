@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:50 +0200
+Subject: share the ai client across tasks.
+
+---
+ Telegram/CMakeLists.txt               | 2 ++
+ Telegram/Resources/langs/lang.strings | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1094,6 +1094,8 @@ PRIVATE
+     entiny/deleted/entiny_archive_media.h
+     entiny/chats/entiny_text_cleaner.cpp
+     entiny/chats/entiny_text_cleaner.h
++    entiny/translate/entiny_ai_client.cpp
++    entiny/translate/entiny_ai_client.h
+     entiny/translate/entiny_ai_profiles.cpp
+     entiny/translate/entiny_ai_profiles.h
+     entiny/translate/entiny_draft_translation.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9928,6 +9928,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
+ "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
++"lng_entiny_ai_allow_insecure" = "Allow insecure AI endpoints";
+ "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
+ "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
+ "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
+@@ -10065,6 +10066,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_link_mismatch_title" = "Check the link destination";
+ "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
+ "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
++"lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
+ "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
+ "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
+ "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";

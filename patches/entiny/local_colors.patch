@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:45 +0200
+Subject: preserve local profile colors.
+
+---
+ .../boxes/peers/edit_peer_color_box.cpp            | 14 ++++++++++++--
+ Telegram/SourceFiles/data/data_peer.cpp            |  6 ++++++
+ Telegram/SourceFiles/main/main_session.cpp         |  2 ++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp b/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp
++++ b/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp
+@@ -47,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lottie/lottie_icon.h"
+ #include "lottie/lottie_single_player.h"
+ #include "main/main_session.h"
++#include "entiny/premium/entiny_local_premium.h"
+ #include "settings/settings_common.h"
+ #include "settings/sections/settings_premium.h"
+ #include "ui/boxes/boost_box.h"
+@@ -569,7 +570,14 @@ void Set(
+ 			std::move(request)
+ 		).done(done).fail(fail).send();
+ 	};
+-	if (peer->isSelf()) {
++	if (peer->isSelf()
++		&& ::Entiny::LocalPremium::StoreLocalColors(
++			peer,
++			values.colorIndex,
++			values.backgroundEmojiId,
++			values.forProfile)) {
++		done();
++	} else if (peer->isSelf()) {
+ 		using Flag = MTPaccount_UpdateColor::Flag;
+ 		using ColorFlag = MTPDpeerColor::Flag;
+ 		send(MTPaccount_UpdateColor(
+@@ -624,7 +632,9 @@ void Set(
+ bool ShowPremiumPreview(
+ 		std::shared_ptr<ChatHelpers::Show> show,
+ 		not_null<PeerData*> peer) {
+-	if (!peer->isSelf() || show->session().premium()) {
++	if (!peer->isSelf()
++		|| show->session().premium()
++		|| ::Entiny::LocalPremium::AllowsLocalColors(&show->session())) {
+ 		return false;
+ 	}
+ 	if (const auto controller = show->resolveWindow()) {
+diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_peer.cpp
++++ b/Telegram/SourceFiles/data/data_peer.cpp
+@@ -1126,6 +1126,9 @@ bool PeerData::changeColorCollectible(
+ 
+ bool PeerData::changeColor(
+ 		const tl::conditional<MTPPeerColor> &cloudColor) {
++	if (::Entiny::LocalPremium::KeepLocalColors(this, false)) {
++		return true;
++	}
+ 	const auto maybeColorIndex = Data::ColorIndexFromColor(cloudColor);
+ 	const auto changed1 = maybeColorIndex
+ 		? changeColorIndex(*maybeColorIndex)
+@@ -1138,6 +1141,9 @@ bool PeerData::changeColor(
+ 
+ bool PeerData::changeColorProfile(
+ 		const tl::conditional<MTPPeerColor> &cloudColor) {
++	if (::Entiny::LocalPremium::KeepLocalColors(this, true)) {
++		return true;
++	}
+ 	const auto maybeColorIndex = Data::ColorIndexFromColor(cloudColor);
+ 	const auto changed1 = maybeColorIndex
+ 		? changeColorProfileIndex(*maybeColorIndex)
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/deleted/entiny_archive.h"
+ #include "entiny/chats/entiny_currency_lens.h"
++#include "entiny/premium/entiny_local_premium.h"
+ #include "entiny/folders/entiny_folder_groups.h"
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
+@@ -212,6 +213,7 @@ Session::Session(
+ 	::Entiny::FolderGroups::Start(this);
+ 	::Entiny::LocalFolders::Start(this);
+ 	::Entiny::CurrencyLens::Start(this);
++	::Entiny::LocalPremium::Start(this);
+ 	::Entiny::ChannelPreview::Start(this);
+ 
+ 	_api->requestTermsUpdate();

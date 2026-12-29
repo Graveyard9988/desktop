@@ -471,6 +471,43 @@ bool Has(not_null<Main::Session*> session, FullMsgId id, bool removed) {
 	return Enabled(removed) && Files(session, removed).contains(id);
 }
 
+QByteArray Bytes(
+		not_null<Main::Session*> session,
+		FullMsgId id,
+		bool removed) {
+	if (!Has(session, id, removed)) {
+		return {};
+	}
+	return Vault::Read(session->local(), Key(id, removed));
+}
+
+QString Name(
+		not_null<Main::Session*> session,
+		FullMsgId id,
+		bool removed) {
+	const auto &files = Files(session, removed);
+	const auto i = files.find(id);
+	return (i == end(files)) ? QString() : i->second.name;
+}
+
+void Restore(
+		not_null<Main::Session*> session,
+		FullMsgId id,
+		bool removed,
+		const QString &name,
+		const QByteArray &bytes) {
+	if (!Enabled(removed) || !IndexValid(session, removed) || bytes.isEmpty()) {
+		return;
+	}
+	Vault::Write(session->local(), Key(id, removed), bytes);
+	Files(session, removed)[id] = Attachment{
+		name.isEmpty() ? u"media"_q : name,
+		bytes.size() + 128,
+		NextUse(session),
+	};
+	Changed(session, removed);
+}
+
 void Save(
 		not_null<QWidget*> parent,
 		not_null<Main::Session*> session,

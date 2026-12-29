@@ -46,7 +46,6 @@ base::flat_map<const Main::Session*, std::pair<PeerData*, MsgId>> ActivePeers;
 		&& !peer->asBot()
 		&& !peer->isBroadcast()
 		&& (!peer->isForum() || key.topic())
-		&& !peer->isMonoforum()
 		&& Data::CanSendTexts(thread)
 		&& !Ghost::Hides(Ghost::Kind::Typing, peer);
 }

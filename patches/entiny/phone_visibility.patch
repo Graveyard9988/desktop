@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:17 +0200
+Subject: hide phone numbers in profiles and settings.
+
+---
+ Telegram/Resources/langs/lang.strings               |  4 ++++
+ .../info/profile/info_profile_values.cpp            | 12 ++++++++++--
+ .../SourceFiles/settings/sections/settings_main.cpp | 13 +++++++++++--
+ 3 files changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -481,6 +481,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_privacy" = "Privacy";
+ "lng_entiny_system" = "System";
+ "lng_entiny_anonymity" = "Anonymity";
++"lng_entiny_hide_my_phone" = "Hide my phone number";
++"lng_entiny_hide_other_phones" = "Hide other users' phone numbers";
+ "lng_entiny_network_notifications" = "Network and notifications";
+ "lng_entiny_appearance" = "Design";
+ "lng_entiny_app_management" = "App management";
+@@ -10361,7 +10363,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_hide_hashtags" = "Disables the hashtag suggestion popup while typing in the message field.";
+ "lng_entiny_desc_hide_live_buttons" = "Hides buttons to start or schedule video chats and live streams; joining stays available.";
+ "lng_entiny_desc_hide_message_summary" = "Hides the summarize button beside long posts.";
++"lng_entiny_desc_hide_my_phone" = "Hides your phone number in your own profile and in the side menu.";
+ "lng_entiny_desc_hide_online_dots" = "Hides green online status dots on avatars in the chat list and frequent chats.";
++"lng_entiny_desc_hide_other_phones" = "Hides other users' phone numbers in their profiles.";
+ "lng_entiny_desc_hide_paid_reaction" = "Hides the empty paid Star button under posts and the Star reaction in the reaction picker.";
+ "lng_entiny_desc_hide_pinned_forever" = "Lets you hide a chat's pinned message bar until you choose to show it again.";
+ "lng_entiny_desc_hide_premium_badge" = "Hides Telegram Premium stars and custom emoji statuses next to names.";
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_values.cpp b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_values.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
+@@ -133,9 +133,17 @@ rpl::producer<TextWithEntities> PhoneValue(not_null<UserData*> user) {
+ 		Countries::Instance().updated(),
+ 		user->session().changes().peerFlagsValue(
+ 			user,
+-			UpdateFlag::PhoneNumber) | rpl::to_empty
++			UpdateFlag::PhoneNumber) | rpl::to_empty,
++		(user->isSelf()
++			? ::Entiny::Config::HideMyPhoneNumber.changes()
++			: ::Entiny::Config::HideOtherPhoneNumbers.changes())
+ 	) | rpl::map([=] {
+-		return tr::marked(Ui::FormatPhone(user->phone()));
++		const auto hidden = user->isSelf()
++			? ::Entiny::Config::HideMyPhoneNumber.current()
++			: ::Entiny::Config::HideOtherPhoneNumbers.current();
++		return hidden
++			? tr::marked(tr::lng_info_mobile_hidden(tr::now))
++			: tr::marked(Ui::FormatPhone(user->phone()));
+ 	});
+ }
+ 
+diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram/SourceFiles/settings/sections/settings_main.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "settings/sections/settings_main.h"
+ 
+ #include "settings/settings_common_session.h"
++#include "entiny/config/entiny_config.h"
+ #include "entiny/hide/entiny_hide.h"
+ #include "entiny/menu/entiny_menu_order.h"
+ #include "entiny/settings/entiny_settings.h"
+@@ -276,6 +277,11 @@ void Cover::initViewers() {
+ 		updatePhoneText();
+ 	}, lifetime());
+ 
++	::Entiny::Config::HideMyPhoneNumber.changes(
++	) | rpl::on_next([=] {
++		updatePhoneText();
++	}, lifetime());
++
+ 	Info::Profile::UsernameValue(
+ 		_user
+ 	) | rpl::on_next([=](const TextWithEntities &value) {
+@@ -326,7 +332,9 @@ void Cover::refreshNameGeometry(int newWidth) {
+ }
+ 
+ void Cover::updatePhoneText() {
+-	if (_user->session().settings().phoneNumberHidden()) {
++	if (::Entiny::Config::HideMyPhoneNumber.current()) {
++		_phone->setText(tr::lng_info_mobile_hidden(tr::now));
++	} else if (_user->session().settings().phoneNumberHidden()) {
+ 		_phone->setMarkedText(
+ 			Ui::Text::Wrapped({ _phoneText }, EntityType::Spoiler));
+ 	} else {
+@@ -894,7 +902,8 @@ void SetupValidatePhoneNumberSuggestion(
+ 		not_null<Window::SessionController*> controller,
+ 		not_null<Ui::VerticalLayout*> container,
+ 		Fn<void(Type)> showOther) {
+-	if (!controller->session().promoSuggestions().current(
++	if (::Entiny::Config::HideMyPhoneNumber.current()
++		|| !controller->session().promoSuggestions().current(
+ 			kSugValidatePhone.utf8())) {
+ 		return;
+ 	}

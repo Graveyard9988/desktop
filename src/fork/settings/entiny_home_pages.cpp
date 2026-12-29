@@ -2,8 +2,14 @@
 
 #include "dialogs/dialogs_entry.h"
 #include "entiny/config/entiny_config.h"
+#include "entiny/profile/entiny_local_names.h"
+#include "entiny/folders/entiny_folder_groups.h"
+#include "entiny/folders/entiny_local_folders.h"
+#include "entiny/folders/entiny_system_folders.h"
 #include "entiny/menu/entiny_menu_order.h"
 #include "entiny/settings/entiny_chats_settings.h"
+#include "entiny/settings/entiny_hide_clutter.h"
+#include "entiny/settings/entiny_row_descriptions.h"
 #include "entiny/settings/entiny_toggle_row.h"
 #include "info/profile/info_profile_actions.h"
 #include "lang/lang_keys.h"
@@ -20,6 +26,35 @@ using Builder::SectionBuilder;
 
 namespace Config = ::Entiny::Config;
 
+void BuildInterface(SectionBuilder &builder) {
+	builder.addSkip();
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_home(),
+		.description = EntinyRowDescription(u"entiny/section-home"_q),
+		.icon = &st::entinyIconHome,
+		.keywords = { u"unread"_q, u"folders"_q, u"avatar"_q, u"online"_q, u"menu"_q },
+	}, EntinyHomeId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_profile_accounts(),
+		.description = EntinyRowDescription(u"entiny/section-profile"_q),
+		.icon = &st::entinyIconProfile,
+		.keywords = { u"profile"_q, u"account"_q, u"id"_q, u"wallet"_q },
+	}, EntinyProfileId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_appearance(),
+		.description = EntinyRowDescription(u"entiny/section-appearance"_q),
+		.icon = &st::entinyIconAppearance,
+		.keywords = { u"theme"_q, u"background"_q, u"wallpaper"_q },
+	}, EntinyAppearanceId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_hide_clutter(),
+		.description = EntinyRowDescription(u"entiny/section-hide-clutter"_q),
+		.icon = &st::entinyIconHideClutter,
+		.keywords = { u"ads"_q, u"stories"_q, u"premium"_q, u"gifts"_q, u"bot"_q, u"hashtags"_q, u"call"_q, u"animation"_q },
+	}, EntinyHideClutterId());
+	builder.addSkip();
+}
+
 void BuildDialogs(SectionBuilder &builder) {
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_folders());
@@ -28,11 +63,19 @@ void BuildDialogs(SectionBuilder &builder) {
 		u"entiny/hide-folder-counters"_q,
 		tr::lng_entiny_hide_folder_counters(),
 		Config::HideFolderCounters);
+	::Entiny::SystemFolders::AddSettingsRows(builder);
+	::Entiny::FolderGroups::AddSettingsRows(builder);
+	::Entiny::LocalFolders::AddSettingsRows(builder);
 	AddEntinyToggle(
 		builder,
 		u"entiny/unlimited-pinned-chats"_q,
 		tr::lng_entiny_unlimited_pinned_chats(),
 		Config::UnlimitedPinnedChats);
+	AddEntinyToggle(
+		builder,
+		u"entiny/unlimited-folder-chats"_q,
+		tr::lng_entiny_unlimited_folder_chats(),
+		Config::UnlimitedFolderChats);
 	AddEntinyToggle(
 		builder,
 		u"entiny/unread-chats-first"_q,
@@ -127,6 +170,11 @@ void BuildHome(SectionBuilder &builder) {
 	builder.addDivider();
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_menus());
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-dialogs-menu"_q,
+		tr::lng_entiny_hide_dialogs_menu(),
+		Config::HideDialogsMenu);
 	builder.addButton({
 		.id = u"entiny/main-menu-order"_q,
 		.title = tr::lng_entiny_side_menu(),
@@ -167,11 +215,6 @@ void BuildProfile(SectionBuilder &builder) {
 		Config::ShowDatacenter);
 	AddEntinyToggle(
 		builder,
-		u"entiny/show-mutual-contacts"_q,
-		tr::lng_entiny_show_mutual_contacts(),
-		Config::ShowMutualContacts);
-	AddEntinyToggle(
-		builder,
 		u"entiny/registration-date"_q,
 		tr::lng_entiny_registration_date(),
 		Config::ShowRegistrationDate);
@@ -187,14 +230,65 @@ void BuildProfile(SectionBuilder &builder) {
 		Config::LinkedChannelInProfile);
 	AddEntinyToggle(
 		builder,
+		u"entiny/prefer-media-tab"_q,
+		tr::lng_entiny_prefer_media_tab(),
+		Config::PreferMediaTab);
+	AddEntinyToggle(
+		builder,
 		u"entiny/open-by-id"_q,
 		tr::lng_entiny_open_by_id(),
 		Config::OpenById);
 	AddEntinyToggle(
 		builder,
+		u"entiny/deeplink-in-search"_q,
+		tr::lng_entiny_deeplink_in_search(),
+		Config::DeeplinkInSearch);
+	AddEntinyToggle(
+		builder,
+		u"entiny/keep-search-peer-select"_q,
+		tr::lng_entiny_keep_search_peer_select(),
+		Config::KeepSearchPeerSelect);
+	AddEntinyToggle(
+		builder,
+		u"entiny/advanced-chat-search"_q,
+		tr::lng_entiny_advanced_chat_search(),
+		Config::AdvancedChatSearch);
+	AddEntinyToggle(
+		builder,
+		u"entiny/search-only-matches"_q,
+		tr::lng_entiny_search_only_matches(),
+		Config::SearchOnlyMatches);
+	AddEntinyToggle(
+		builder,
+		u"entiny/search-regex"_q,
+		tr::lng_entiny_search_regex(),
+		Config::SearchRegex,
+		Config::AdvancedChatSearch.value());
+	AddEntinyToggle(
+		builder,
+		u"entiny/search-case-sensitive"_q,
+		tr::lng_entiny_search_case_sensitive(),
+		Config::SearchCaseSensitive,
+		Config::AdvancedChatSearch.value());
+	AddEntinyToggle(
+		builder,
 		u"entiny/local-names"_q,
 		tr::lng_entiny_local_names(),
 		Config::LocalNames);
+	if (controller) {
+		::Entiny::LocalNames::AddSettingsRows(controller, [&](
+				const QString &id,
+				rpl::producer<QString> title,
+				Fn<void()> click) {
+			builder.addButton({
+				.id = id,
+				.title = std::move(title),
+				.st = &st::settingsButtonNoIcon,
+				.onClick = std::move(click),
+				.shown = Config::LocalNames.value(),
+			});
+		});
+	}
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();

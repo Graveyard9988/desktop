@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:50 +0200
+Subject: reject incomplete file downloads.
+
+---
+ Telegram/Resources/langs/lang.strings          | 2 ++
+ Telegram/SourceFiles/storage/file_download.cpp | 9 +++++++++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -717,6 +717,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_streamer_mode" = "Streamer mode";
+ "lng_entiny_streamer_about" = "Hides main windows, the media viewer and in-app notifications from screen capture. Calls, picture-in-picture and system notifications are not covered.";
+ "lng_entiny_instant_notifications" = "Notify without delay";
++"lng_entiny_strict_downloads" = "Strict download completion checks";
+ "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
+ "lng_entiny_save_article_to_cloud" = "Save this article draft to Telegram’s cloud?";
+ "lng_entiny_close_article_without_save" = "Close without saving";
+@@ -10583,6 +10584,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_stop_song_autoplay_next" = "Stop when a music track ends instead of starting the next one.";
+ "lng_entiny_desc_stop_voice_autoplay_next" = "Stop after a voice or round video message finishes instead of playing the next one.";
+ "lng_entiny_desc_streamer_mode" = "Hides main windows, the media viewer and in-app notifications from screen capture.";
++"lng_entiny_desc_strict_downloads" = "Reject a download that finishes with fewer bytes than requested.";
+ "lng_entiny_desc_strip_tracking" = "Strips known tracking parameters like utm, fbclid and gclid from web links when you open them.";
+ "lng_entiny_desc_system_folder_administrator" = "Shows a local folder with groups and channels you administer.";
+ "lng_entiny_desc_system_folder_bots" = "Shows a local folder with bot chats.";
+diff --git a/Telegram/SourceFiles/storage/file_download.cpp b/Telegram/SourceFiles/storage/file_download.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/file_download.cpp
++++ b/Telegram/SourceFiles/storage/file_download.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "storage/file_download.h"
+ 
++#include "entiny/config/entiny_config.h"
+ #include "data/data_document.h"
+ #include "data/data_session.h"
+ #include "data/data_file_origin.h"
+@@ -444,6 +445,14 @@ bool FileLoader::finalizeResult() {
+ 		cancel(FailureReason::OtherFailure);
+ 		return false;
+ 	}
++	if (::Entiny::Config::StrictDownloads.current()) {
++		const auto have = _fileIsOpen ? _file.size() : int64(_data.size());
++		const auto expected = _loadSize ? _loadSize : _fullSize;
++		if (expected > 0 && have < expected) {
++			cancel(FailureReason::OtherFailure);
++			return false;
++		}
++	}
+ 	if (!_filename.isEmpty() && (_toCache == LoadToCacheAsWell)) {
+ 		if (!_fileIsOpen) {
+ 			_fileIsOpen = _file.open(QIODevice::WriteOnly);

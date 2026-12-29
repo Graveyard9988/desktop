@@ -4,10 +4,60 @@
 		"uk": "Приховує лічильники непрочитаних повідомлень на вкладках папок чатів.",
 		"ru": "Скрывает счётчики непрочитанных сообщений на вкладках папок чатов."
 	},
+	"entiny/system-folder-administrator": {
+		"en": "Shows a local folder with groups and channels you administer.",
+		"uk": "Показує локальну папку з групами та каналами, якими ви керуєте.",
+		"ru": "Показывает локальную папку с группами и каналами, которыми вы управляете."
+	},
+	"entiny/system-folder-bots": {
+		"en": "Shows a local folder with bot chats.",
+		"uk": "Показує локальну папку з чатами ботів.",
+		"ru": "Показывает локальную папку с чатами ботов."
+	},
+	"entiny/system-folder-unread": {
+		"en": "Shows a local folder with unread chats.",
+		"uk": "Показує локальну папку з непрочитаними чатами.",
+		"ru": "Показывает локальную папку с непрочитанными чатами."
+	},
+	"entiny/system-folder-groups": {
+		"en": "Shows a local folder with groups.",
+		"uk": "Показує локальну папку з групами.",
+		"ru": "Показывает локальную папку с группами."
+	},
+	"entiny/system-folder-channels": {
+		"en": "Shows a local folder with channels.",
+		"uk": "Показує локальну папку з каналами.",
+		"ru": "Показывает локальную папку с каналами."
+	},
+	"entiny/folder-groups": {
+		"en": "Combine folders in one tab on this device. Switch between folders or see all their chats together.",
+		"uk": "Об'єднує папки в одну вкладку на пристрої — з перемиканням між папками або спільним списком чатів.",
+		"ru": "Объединяет папки в одну вкладку на устройстве — с переключением между папками или общим списком чатов."
+	},
+	"entiny/folder-groups-manage": {
+		"en": "Create, edit or remove folder groups stored on this device.",
+		"uk": "Створює, змінює або видаляє групи папок, збережені на цьому пристрої.",
+		"ru": "Создаёт, изменяет или удаляет группы папок, сохранённые на этом устройстве."
+	},
+	"entiny/local-folders": {
+		"en": "Create folders beyond Telegram's limit. Extra folders stay on this device.",
+		"uk": "Дозволяє створювати папки понад ліміт Telegram. Зайві папки залишаються на цьому пристрої.",
+		"ru": "Позволяет создавать папки сверх лимита Telegram. Лишние папки остаются на этом устройстве."
+	},
+	"entiny/local-folders-manage": {
+		"en": "Create, edit or remove local folders stored on this device.",
+		"uk": "Створює, змінює або видаляє локальні папки, збережені на цьому пристрої.",
+		"ru": "Создаёт, изменяет или удаляет локальные папки, сохранённые на этом устройстве."
+	},
 	"entiny/unlimited-pinned-chats": {
 		"en": "Pin more chats than Telegram allows. Extra pins stay on this device.",
 		"uk": "Закріплюйте більше чатів, ніж дозволяє Telegram. Зайві закріплення залишаються на цьому пристрої.",
 		"ru": "Закрепляйте больше чатов, чем позволяет Telegram. Лишние закрепы остаются на этом устройстве."
+	},
+	"entiny/unlimited-folder-chats": {
+		"en": "Add more chats to a folder than Telegram allows. Extra chats stay on this device.",
+		"uk": "Додавайте в папку більше чатів, ніж дозволяє Telegram. Зайві чати залишаються на цьому пристрої.",
+		"ru": "Добавляйте в папку больше чатов, чем позволяет Telegram. Лишние чаты остаются на этом устройстве."
 	},
 	"entiny/unread-chats-first": {
 		"en": "Keeps all unread chats above read chats, including muted ones.",
@@ -70,9 +120,9 @@
 		"ru": "Размещает значок взаимного контакта слева от аватарки."
 	},
 	"entiny/developer-badges": {
-		"en": "Shows optional developer badges on profiles listed in the bundled entinyGram registry.",
-		"uk": "Показує значки розробників у профілях зі вбудованого реєстру entinyGram.",
-		"ru": "Показывает значки разработчиков в профилях из встроенного реестра entinyGram."
+		"en": "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.",
+		"uk": "Показує значки entinyGram у людей і чатів із живого реєстру. Серверний значок верифікації лишається попереду.",
+		"ru": "Показывает значки entinyGram у людей и чатов из живого реестра. Серверный значок верификации остаётся первым."
 	},
 	"entiny/phone-country": {
 		"en": "Displays the country name under visible phone numbers when Telegram's data identifies it.",
@@ -89,11 +139,6 @@
 		"uk": "Показує номер датацентру поруч з ID у профілях на основі фото профілю.",
 		"ru": "Показывает номер датацентра рядом с ID в профилях на основе фото профиля."
 	},
-	"entiny/show-mutual-contacts": {
-		"en": "Indicates in a user's profile status line when you are mutual contacts.",
-		"uk": "Показує в рядку статусу профілю, що ви є взаємними контактами.",
-		"ru": "Показывает в строке статуса профиля, что вы являетесь взаимными контактами."
-	},
 	"entiny/registration-date": {
 		"en": "Shows an estimated account registration month in user profiles based on the user ID.",
 		"uk": "Показує приблизний місяць реєстрації в профілях користувачів за їхнім ID.",
@@ -104,20 +149,55 @@
 		"uk": "Показує рядок у профілі, якщо голосові чи дзвінки заборонені, для листування потрібен Premium чи зірки, або час прочитання приховано.",
 		"ru": "Показывает строку в профиле, если голосовые или звонки запрещены, для переписки нужен Premium или звёзды, либо время прочтения скрыто."
 	},
+	"entiny/prefer-media-tab": {
+		"en": "Opens a profile on the Media tab when that tab is available, instead of stories or gifts.",
+		"uk": "Відкриває профіль на вкладці «Медіа», якщо вона є, замість історій чи подарунків.",
+		"ru": "Открывает профиль на вкладке «Медиа», если она есть, вместо историй или подарков."
+	},
 	"entiny/linked-channel": {
-		"en": "Shows the linked broadcast channel in a discussion group's profile.",
-		"uk": "Показує пов’язаний канал у профілі групи обговорення.",
-		"ru": "Показывает связанный канал в профиле группы обсуждения."
+		"en": "Shows the linked broadcast channel and its last post in a discussion group's profile.",
+		"uk": "Показує пов’язаний канал і його останній допис у профілі групи обговорення.",
+		"ru": "Показывает связанный канал и его последний пост в профиле группы обсуждения."
 	},
 	"entiny/open-by-id": {
-		"en": "Lets you find known users or chats by typing their numeric ID into chat search.",
-		"uk": "Дозволяє знаходити відомих користувачів або чати за їхнім числовим ID у пошуку.",
-		"ru": "Позволяет находить известных пользователей или чаты по их числовому ID в поиске."
+		"en": "Lets you find users or chats by typing their numeric ID into chat search, including users this account has not seen yet.",
+		"uk": "Дозволяє знаходити користувачів або чати за їхнім числовим ID у пошуку, зокрема користувачів, яких цей акаунт ще не бачив.",
+		"ru": "Позволяет находить пользователей или чаты по их числовому ID в поиске, включая пользователей, которых этот аккаунт ещё не видел."
+	},
+	"entiny/deeplink-in-search": {
+		"en": "Shows an Open row in chat search when the query is a Telegram link or username deeplink.",
+		"uk": "Показує рядок відкриття в пошуку чатів, коли запит є посиланням Telegram або діплінком.",
+		"ru": "Показывает строку открытия в поиске чатов, когда запрос является ссылкой Telegram или диплинком."
+	},
+	"entiny/keep-search-peer-select": {
+		"en": "Keeps the search text after picking someone in a contact or member picker.",
+		"uk": "Залишає текст пошуку після вибору людини в списку контактів або учасників.",
+		"ru": "Оставляет текст поиска после выбора человека в списке контактов или участников."
+	},
+	"entiny/advanced-chat-search": {
+		"en": "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.",
+		"uk": "Розуміє в пошуку чату from:, type:, ext:, after: і before:, а також фрази в лапках і виключення з мінусом.",
+		"ru": "Понимает в поиске чата from:, type:, ext:, after: и before:, а также фразы в кавычках и исключения с минусом."
+	},
+	"entiny/search-only-matches": {
+		"en": "Hides messages that did not match while chat search is open.",
+		"uk": "Ховає повідомлення, які не збіглися, поки відкритий пошук у чаті.",
+		"ru": "Скрывает сообщения, которые не совпали, пока открыт поиск в чате."
+	},
+	"entiny/search-regex": {
+		"en": "Treats the chat search query as a regular expression.",
+		"uk": "Сприймає запит пошуку в чаті як регулярний вираз.",
+		"ru": "Воспринимает запрос поиска в чате как регулярное выражение."
+	},
+	"entiny/search-case-sensitive": {
+		"en": "Matches chat search results with the exact letter case.",
+		"uk": "Зіставляє результати пошуку в чаті з точним регістром літер.",
+		"ru": "Сопоставляет результаты поиска в чате с точным регистром букв."
 	},
 	"entiny/local-names": {
-		"en": "Set local names, bios and emoji badges for people, groups and channels on this device.",
-		"uk": "Дозволяє задавати локальні імена, описи та емодзі-значки для чатів лише на цьому пристрої.",
-		"ru": "Позволяет задавать локальные имена, описания и эмодзи-значки для чатов только на этом устройстве."
+		"en": "Set local names, usernames, photos, bios and emoji badges for people, groups and channels on this device.",
+		"uk": "Дозволяє задавати локальні імена, юзернейми, фото, описи та емодзі-значки для чатів лише на цьому пристрої.",
+		"ru": "Позволяет задавать локальные имена, юзернеймы, фото, описания и эмодзи-значки для чатов только на этом устройстве."
 	},
 	"entiny/profile-info-order": {
 		"en": "Reorder or hide phone, bio, username and other info rows on your own profile.",
@@ -138,5 +218,10 @@
 		"en": "Shows the Telegram Wallet even when the app configuration marks it unavailable.",
 		"uk": "Показує Telegram Wallet, навіть якщо конфігурація застосунку позначає його недоступним.",
 		"ru": "Показывает Telegram Wallet, даже если конфигурация приложения помечает его недоступным."
+	},
+	"entiny/hide-dialogs-menu": {
+		"en": "Hides the three-dot menu button above the chat list.",
+		"uk": "Приховує кнопку меню з трьома крапками над списком чатів.",
+		"ru": "Скрывает кнопку меню с тремя точками над списком чатов."
 	}
 }

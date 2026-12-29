@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:23 +0200
+Subject: hide chat bubble tails.
+
+---
+ Telegram/Resources/langs/lang.strings                 |  2 ++
+ .../SourceFiles/history/view/history_view_message.cpp | 11 ++++++++++-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -800,6 +800,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_show_edit_time" = "Show edit time instead of send time";
+ "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
+ "lng_entiny_forward_comment_after" = "Send comment after forwarded messages";
++"lng_entiny_hide_bubble_tails" = "Bubble tails";
+ "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
+ "lng_entiny_mention_separator" = "Append a separator after mentions";
+ "lng_entiny_mention_separator_picker" = "Separator after mention";
+@@ -10273,6 +10274,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_hide_blocked_messages" = "Hides messages sent by users you have blocked in group chats.";
+ "lng_entiny_desc_hide_blocked_spoiler" = "Covers blocked users' messages in groups with a spoiler instead of hiding them completely.";
+ "lng_entiny_desc_hide_bot_menu" = "Hides the bot command menu button inside the message input field.";
++"lng_entiny_desc_hide_bubble_tails" = "Draws message bubbles without the small tail at the bottom corner.";
+ "lng_entiny_desc_hide_business_bot" = "Hides the business bot panel above the chat; start or stop the bot from the chat menu.";
+ "lng_entiny_desc_hide_call_action" = "Hides the call button in the header of one-to-one chats.";
+ "lng_entiny_desc_hide_call_rating" = "Skips the \"rate this call\" prompt after a voice or video call ends.";
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -6670,7 +6670,7 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+ 		|| isCommentsRootView();
+ 	const auto right = hasRightLayout();
+ 	using Corner = Ui::BubbleCornerRounding;
+-	return Ui::BubbleRounding{
++	auto rounding = Ui::BubbleRounding{
+ 		.topLeft = (smallTop && !right) ? Corner::Small : Corner::Large,
+ 		.topRight = (smallTop && right) ? Corner::Small : Corner::Large,
+ 		.bottomLeft = ((smallBottom && !right)
+@@ -6684,6 +6684,15 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+ 			? Corner::Tail
+ 			: Corner::Large),
+ 	};
++	if (::Entiny::Config::HideBubbleTails.current()) {
++		if (rounding.bottomLeft == Corner::Tail) {
++			rounding.bottomLeft = Corner::Large;
++		}
++		if (rounding.bottomRight == Corner::Tail) {
++			rounding.bottomRight = Corner::Large;
++		}
++	}
++	return rounding;
+ }
+ 
+ Ui::BubbleRounding Message::countBubbleRounding(

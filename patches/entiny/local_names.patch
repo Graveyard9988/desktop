@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:47 +0200
+Subject: use local usernames and profile photos.
+
+---
+ Telegram/Resources/langs/lang.strings   | 10 +++++++++-
+ Telegram/SourceFiles/data/data_peer.cpp | 19 +++++++++++++++++++
+ 2 files changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -536,6 +536,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_chats_unread_top" = "Keep unmuted unread chats on top";
+ "lng_entiny_chats_peer_id" = "Show IDs in profiles";
+ "lng_entiny_local_names" = "Local names";
++"lng_entiny_local_names_export" = "Export local names";
++"lng_entiny_local_names_import" = "Import local names";
++"lng_entiny_local_names_imported#one" = "Imported {count} local name";
++"lng_entiny_local_names_imported#other" = "Imported {count} local names";
++"lng_entiny_local_names_import_failed" = "No valid local names to import.";
+ "lng_entiny_save_user_info" = "Save user info";
+ "lng_entiny_save_user_info_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them";
+ "lng_entiny_save_contact_photos" = "Keep previous contact photos";
+@@ -554,6 +559,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_local_name_about" = "About";
+ "lng_entiny_local_name_saved" = "Local name saved";
+ "lng_entiny_local_name_removed" = "Local name removed";
++"lng_entiny_local_name_photo" = "Set a local photo";
++"lng_entiny_local_name_photo_remove" = "Remove the local photo";
++"lng_entiny_local_name_username" = "Username";
+ "lng_entiny_hide_reactions" = "Reactions on messages";
+ "lng_entiny_hide_reaction_badges" = "Reaction badges";
+ "lng_entiny_chats_show_spoilers" = "Show spoilers directly";
+@@ -10362,7 +10370,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_local_folders_manage" = "Create, edit or remove local folders stored on this device.";
+ "lng_entiny_desc_local_hide_message" = "Adds a message menu option to hide a message locally until you leave the chat.";
+ "lng_entiny_desc_local_message_edit" = "Adds an option to edit any message's text locally. Changes stay on this device and the original text is kept.";
+-"lng_entiny_desc_local_names" = "Set local names, bios and emoji badges for people, groups and channels on this device.";
++"lng_entiny_desc_local_names" = "Set local names, usernames, photos, bios and emoji badges for people, groups and channels on this device.";
+ "lng_entiny_desc_local_premium" = "Unlocks client-side Premium perks, but server-side ones (uploads, cloud limits) still need an official subscription.";
+ "lng_entiny_desc_local_reactions" = "Lets you put up to 3 reactions on a message without Premium. Extra ones are kept on this device and nobody else sees them.";
+ "lng_entiny_desc_many_accounts_warning" = "Shows a confirmation warning before adding a ninth or later account.";
+diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_peer.cpp
++++ b/Telegram/SourceFiles/data/data_peer.cpp
+@@ -463,6 +463,9 @@ void PeerData::paintUserpic(
+ 		broadcast->paintUserpic(p, view, context);
+ 		return;
+ 	}
++	if (::Entiny::LocalNames::PaintUserpic(*this, p, view, context)) {
++		return;
++	}
+ 	const auto size = context.size;
+ 	const auto cloud = userpicCloudImage(view);
+ 	const auto ratio = style::DevicePixelRatio();
+@@ -507,6 +510,9 @@ InMemoryKey PeerData::userpicUniqueKey(Ui::PeerUserpicView &view) const {
+ 	if (const auto broadcast = monoforumBroadcast()) {
+ 		return broadcast->userpicUniqueKey(view);
+ 	}
++	if (const auto key = ::Entiny::LocalNames::PhotoKey(*this)) {
++		return *key;
++	}
+ 	return useEmptyUserpic(view)
+ 		? ensureEmptyUserpic()->uniqueKey()
+ 		: inMemoryKey(_userpic.location());
+@@ -517,6 +523,10 @@ QImage PeerData::GenerateUserpicImage(
+ 		Ui::PeerUserpicView &view,
+ 		int size,
+ 		std::optional<int> radius) {
++	if (auto local = ::Entiny::LocalNames::MakeUserpic(peer, size, radius);
++		!local.isNull()) {
++		return local;
++	}
+ 	if (const auto userpic = peer->userpicCloudImage(view)) {
+ 		auto image = userpic->scaled(
+ 			{ size, size },
+@@ -1175,6 +1185,9 @@ void PeerData::fillNames() {
+ 			appendToIndex(user->nameOrPhone);
+ 		}
+ 		appendToIndex(user->username());
++		if (const auto local = ::Entiny::LocalNames::Username(*this)) {
++			appendToIndex(*local);
++		}
+ 		if (isSelf()) {
+ 			const auto english = u"Saved messages"_q;
+ 			const auto localized = tr::lng_saved_messages(tr::now);
+@@ -1199,6 +1212,9 @@ void PeerData::fillNames() {
+ 		}
+ 	} else if (const auto channel = asChannel()) {
+ 		appendToIndex(channel->username());
++		if (const auto local = ::Entiny::LocalNames::Username(*this)) {
++			appendToIndex(*local);
++		}
+ 	}
+ 	auto toIndex = toIndexList.join(' ');
+ 	toIndex += ' ' + rusKeyboardLayoutSwitch(toIndex);
+@@ -1446,6 +1462,9 @@ const QString &PeerData::shortName() const {
+ }
+ 
+ QString PeerData::username() const {
++	if (const auto local = ::Entiny::LocalNames::Username(*this)) {
++		return *local;
++	}
+ 	if (const auto user = asUser()) {
+ 		return user->username();
+ 	} else if (const auto channel = asChannel()) {

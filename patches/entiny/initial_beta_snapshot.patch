@@ -50,7 +50,7 @@ Subject: capture the initial beta desktop snapshot and center unread counts usin
  .../dialogs/dialogs_inner_widget.cpp          |  21 ++-
  Telegram/SourceFiles/dialogs/dialogs_list.cpp |  27 ++--
  Telegram/SourceFiles/dialogs/dialogs_row.cpp  |  10 +-
- .../dialogs/ui/top_peers_strip.cpp            |   9 +-
+ .../dialogs/ui/dialogs_suggestions.cpp        |  14 +-
  .../history/history_inner_widget.cpp          |   9 +-
  .../history/history_inner_widget.h            |   2 +-
  Telegram/SourceFiles/history/history_item.cpp |  24 ++-
@@ -91,7 +91,7 @@ Subject: capture the initial beta desktop snapshot and center unread counts usin
  .../SourceFiles/storage/storage_domain.cpp    |   4 +-
  .../SourceFiles/ui/unread_badge_paint.cpp     |  18 ++-
  .../SourceFiles/window/window_peer_menu.cpp   |  31 ++++
- 87 files changed, 1281 insertions(+), 278 deletions(-)
+ 87 files changed, 1286 insertions(+), 278 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
@@ -2314,40 +2314,45 @@ index 0000000..0000000 100644
  		_cornerBadgeUserpic->hidden = hidden ? 1 : 0;
  		_cornerBadgeUserpic->storiesCount = storiesCount;
  		_cornerBadgeUserpic->storiesUnreadCount = storiesUnreadCount;
-diff --git a/Telegram/SourceFiles/dialogs/ui/top_peers_strip.cpp b/Telegram/SourceFiles/dialogs/ui/top_peers_strip.cpp
+diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_suggestions.cpp b/Telegram/SourceFiles/dialogs/ui/dialogs_suggestions.cpp
 index 0000000..0000000 100644
---- a/Telegram/SourceFiles/dialogs/ui/top_peers_strip.cpp
-+++ b/Telegram/SourceFiles/dialogs/ui/top_peers_strip.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/top_peers_strip.h"
- 
- #include "base/event_filter.h"
+--- a/Telegram/SourceFiles/dialogs/ui/dialogs_suggestions.cpp
++++ b/Telegram/SourceFiles/dialogs/ui/dialogs_suggestions.cpp
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_peer_values.h"
+ #include "data/data_search_controller.h"
+ #include "data/data_session.h"
 +#include "entiny/config/entiny_config.h"
- #include "lang/lang_keys.h"
- #include "ui/effects/ripple_animation.h"
- #include "ui/text/text.h"
-@@ -61,6 +62,10 @@ TopPeersStrip::TopPeersStrip(
- 	setupHeader();
- 	setupStrip();
+ #include "data/data_user.h"
+ #include "dialogs/ui/chat_search_empty.h"
+ #include "dialogs/ui/chat_search_in.h"
+@@ -3733,7 +3734,15 @@ rpl::producer<TopPeersList> TopPeersContent(
+ 				return;
+ 			}
+ 			state->scheduled = false;
+-			consumer.put_next_copy(state->data);
++			if (Entiny::Config::HideOnlineDots.current()) {
++				auto hidden = state->data;
++				for (auto &entry : hidden.entries) {
++					entry.online = false;
++				}
++				consumer.put_next(std::move(hidden));
++			} else {
++				consumer.put_next_copy(state->data);
++			}
+ 		};
+ 		const auto schedule = [=] {
+ 			if (state->scheduled) {
+@@ -3743,6 +3752,9 @@ rpl::producer<TopPeersList> TopPeersContent(
+ 			crl::on_main(&state->guard, push);
+ 		};
  
-+	::Entiny::Config::HideOnlineDots.changes() | rpl::on_next([=] {
-+		_strip.update();
-+	}, lifetime());
++		Entiny::Config::HideOnlineDots.changes(
++		) | rpl::on_next(schedule, lifetime);
 +
- 	std::move(content) | rpl::on_next([=](const TopPeersList &list) {
- 		apply(list);
- 	}, lifetime());
-@@ -799,7 +804,9 @@ void TopPeersStrip::paintUserpic(
- 	const auto size = st.photo;
- 	const auto rect = QRect(x + st.photoLeft, y + st.photoTop, size, size);
- 
--	const auto online = entry.onlineShown.value(entry.online ? 1. : 0.);
-+	const auto online = ::Entiny::Config::HideOnlineDots.current()
-+		? 0.
-+		: entry.onlineShown.value(entry.online ? 1. : 0.);
- 	const auto useFrame = !entry.userpicFrame.isNull()
- 		&& !entry.userpicFrameDirty
- 		&& (entry.userpicFrameOnline == online);
+ 		using Flag = Data::PeerUpdate::Flag;
+ 		session->changes().peerUpdates(
+ 			Flag::Name
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp

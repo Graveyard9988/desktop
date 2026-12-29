@@ -4,6 +4,11 @@
 		"uk": "Нотатки до випусків entinyGram Desktop.",
 		"ru": "Заметки к выпускам entinyGram Desktop."
 	},
+	"entiny/section-interface": {
+		"en": "Chat list, profile, design and hide clutter.",
+		"uk": "Список чатів, профіль, дизайн і приховування зайвого.",
+		"ru": "Список чатов, профиль, дизайн и скрытие лишнего."
+	},
 	"entiny/section-appearance": {
 		"en": "Themes, chat background and fonts.",
 		"uk": "Теми, фон чату та шрифти.",
@@ -40,14 +45,19 @@
 		"ru": "Переводчик, AI-провайдеры и глоссарий."
 	},
 	"entiny/section-privacy": {
-		"en": "Ghost mode, deleted messages, edit history and saved data.",
-		"uk": "Режим примари, видалені повідомлення, історія редагувань і збережені дані.",
-		"ru": "Режим призрака, удалённые сообщения, история правок и сохранённые данные."
+		"en": "Ghost mode, deleted messages and anonymity.",
+		"uk": "Режим примари, видалені повідомлення й анонімність.",
+		"ru": "Режим призрака, удалённые сообщения и анонимность."
 	},
 	"entiny/section-protected": {
 		"en": "Copy, save and forward from protected chats.",
 		"uk": "Копіювання, збереження й пересилання із захищених чатів.",
 		"ru": "Копирование, сохранение и пересылка из защищённых чатов."
+	},
+	"entiny/section-system-hub": {
+		"en": "Network, proxy and app management.",
+		"uk": "Мережа, проксі та керування застосунком.",
+		"ru": "Сеть, прокси и управление приложением."
 	},
 	"entiny/section-network": {
 		"en": "Notifications and connection options.",

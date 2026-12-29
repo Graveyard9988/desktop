@@ -1,0 +1,262 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:11 +0200
+Subject: handle anonymous live stream joins.
+
+---
+ Telegram/Resources/langs/lang.strings         | 19 ++++++-
+ Telegram/SourceFiles/calls/calls_instance.cpp | 25 ++++++++-
+ .../calls/group/calls_choose_join_as.cpp      | 56 ++++++++++++++++++-
+ .../calls/group/calls_group_call.cpp          | 11 ++++
+ .../calls/group/calls_group_call.h            |  3 +
+ .../media/view/media_view_overlay_widget.cpp  | 15 +++++
+ 6 files changed, 122 insertions(+), 7 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -564,6 +564,21 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_confirm_gif_text" = "Send this GIF?";
+ "lng_entiny_ghost_silent" = "Send messages without sound";
+ "lng_entiny_ghost_schedule_send" = "Send as scheduled";
++"lng_entiny_ghost_live_anonymous" = "View live anonymously";
++"lng_entiny_ghost_live_fallback" = "When you can't stay hidden";
++"lng_entiny_ghost_live_fallback_ask" = "Ask every time";
++"lng_entiny_ghost_live_fallback_join" = "Join as me";
++"lng_entiny_ghost_live_fallback_skip" = "Don't join";
++"lng_entiny_ghost_live_alert_title" = "You will be visible";
++"lng_entiny_ghost_live_alert_chat" = "Telegram shows everyone in this video chat in its participant list, and there is no channel you can join as here. Join as yourself anyway?";
++"lng_entiny_ghost_live_alert_rejected" = "Telegram did not allow joining this video chat or live stream as a channel. Join as yourself anyway?";
++"lng_entiny_ghost_live_alert_story" = "The host of a live story sees everyone who watches it, and Telegram does not allow watching as a channel. Watch anyway?";
++"lng_entiny_ghost_live_alert_link" = "Join this video chat as {name}?";
++"lng_entiny_ghost_live_join_anyway" = "Join anyway";
++"lng_entiny_ghost_live_joined_as" = "Joined as {name}";
++"lng_entiny_ghost_live_listeners_hidden" = "This video chat hides its listener list. Joined muted as yourself";
++"lng_entiny_ghost_live_skipped" = "Not joined: Telegram would show you as a viewer";
++"lng_entiny_ghost_override_live" = "Live streams";
+ "lng_entiny_silent_signup" = "Don't notify contacts on sign up";
+ "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
+ "lng_entiny_hide_business_bot" = "Business bot panel";
+@@ -10232,7 +10247,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_free_translation" = "Translate entire chats without a Telegram Premium subscription.";
+ "lng_entiny_desc_gallery_round_video" = "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.";
+ "lng_entiny_desc_ghost_chat_indicators" = "Shows an indicator in the chat list and chat header whenever Ghost Mode affects a chat.";
+-"lng_entiny_desc_ghost_chat_overrides" = "Override read receipts and typing per chat from the chat or profile menu.";
++"lng_entiny_desc_ghost_chat_overrides" = "Override read receipts, typing and anonymous live joins per chat from the chat or profile menu.";
++"lng_entiny_desc_ghost_live_anonymous" = "Join a live stream or voice chat as an available channel or group identity instead of yourself.";
++"lng_entiny_desc_ghost_live_fallback" = "Choose what to do when a live stream or voice chat cannot hide your identity: ask, join as yourself, or skip.";
+ "lng_entiny_desc_ghost_menu" = "Adds a quick toggle for Ghost Mode to the main menu.";
+ "lng_entiny_desc_ghost_mode" = "Hide read receipts, online status, typing and story views.";
+ "lng_entiny_desc_ghost_read_on_send" = "Mark a chat as read for the other side when you send a message there.";
+diff --git a/Telegram/SourceFiles/calls/calls_instance.cpp b/Telegram/SourceFiles/calls/calls_instance.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/calls_instance.cpp
++++ b/Telegram/SourceFiles/calls/calls_instance.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "calls/calls_instance.h"
+ 
++#include "entiny/ghost/entiny_ghost.h"
+ #include "calls/calls_call.h"
+ #include "calls/group/calls_group_common.h"
+ #include "calls/group/calls_choose_join_as.h"
+@@ -244,9 +245,27 @@ void Instance::startOrJoinGroupCall(
+ 			if (call) {
+ 				info.rtmp = call->rtmp();
+ 			}
+-			createGroupCall(
+-				std::move(info),
+-				call ? call->input() : MTP_inputGroupCall({}, {}));
++			const auto join = [=](Group::JoinInfo info) {
++				const auto current = info.peer->groupCall();
++				createGroupCall(
++					std::move(info),
++					current ? current->input() : MTP_inputGroupCall({}, {}));
++			};
++			if (!args.joinHash.isEmpty()
++				&& info.joinAs != info.peer->session().user()
++				&& ::Entiny::Ghost::HidesLive(info.peer)) {
++				show->showBox(Ui::MakeConfirmBox({
++					.text = tr::lng_entiny_ghost_live_alert_link(
++						tr::now,
++						lt_name,
++						info.joinAs->name()),
++					.confirmed = [=] { join(info); },
++					.confirmText = tr::lng_group_call_join(),
++					.title = tr::lng_entiny_ghost_live_anonymous(),
++				}));
++				return;
++			}
++			join(std::move(info));
+ 		});
+ 	});
+ }
+diff --git a/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp b/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "calls/group/calls_choose_join_as.h"
+ 
+ #include "entiny/config/entiny_config.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "calls/group/calls_group_common.h"
+ #include "calls/group/calls_group_menu.h"
+ #include "data/data_peer.h"
+@@ -388,9 +389,29 @@ void ChooseJoinAsProcess::requestList() {
+ 		};
+ 		if (_request->context == Context::CreateScheduled) {
+ 			showScheduleBox(std::move(info));
+-		} else {
+-			finish(std::move(info));
++			return;
++		}
++		const auto joinContext = (_request->context == Context::Join)
++			|| (_request->context == Context::JoinWithConfirm);
++		if (joinContext && ::Entiny::Ghost::HidesLive(_request->peer)) {
++			const auto self = info.joinAs;
++			const auto guard = base::make_weak(&_request->guard);
++			if (::Entiny::Ghost::HandleGroupCallJoin(
++					_request->peer,
++					{},
++					_request->show,
++					::Entiny::Ghost::LiveJoinRejected(_request->peer),
++					crl::guard(guard, [=](not_null<PeerData*> as) {
++						auto next = info;
++						next.joinAs = as;
++						finish(std::move(next));
++					}),
++					crl::guard(guard, [=] { _request = nullptr; }))) {
++				return;
++			}
++			info.joinAs = self;
+ 		}
++		finish(std::move(info));
+ 	}).send();
+ }
+ 
+@@ -436,6 +457,33 @@ void ChooseJoinAsProcess::processList(
+ 			: list.front();
+ 	}();
+ 	info.possibleJoinAs = std::move(list);
++	const auto joinContext = (_request->context == Context::Join)
++		|| (_request->context == Context::JoinWithConfirm);
++	if (!_request->changingJoinAsFrom
++		&& joinContext
++		&& ::Entiny::Ghost::HidesLive(peer)) {
++		const auto guard = base::make_weak(&_request->guard);
++		if (::Entiny::Ghost::HandleGroupCallJoin(
++				peer,
++				info.possibleJoinAs,
++				_request->show,
++				::Entiny::Ghost::LiveJoinRejected(peer),
++				crl::guard(guard, [=](not_null<PeerData*> as) {
++					auto next = info;
++					next.joinAs = as;
++					finish(std::move(next));
++				}),
++				crl::guard(guard, [=] { _request = nullptr; }))) {
++			return;
++		}
++	}
++	const auto liveJoinFallback = (!_request->changingJoinAsFrom
++		&& joinContext
++		&& ::Entiny::Ghost::HidesLive(peer));
++	PeerData *anonymousJoinAs = nullptr;
++	if (liveJoinFallback) {
++		info.joinAs = self;
++	}
+ 
+ 	if (_request->context == Context::CreateScheduled) {
+ 		showScheduleBox(std::move(info));
+@@ -451,10 +499,12 @@ void ChooseJoinAsProcess::processList(
+ 		&& (peer->groupCall() != nullptr);
+ 
+ 	const auto askIdentity = ::Entiny::Config::AskVoiceChatIdentity.current()
++		&& !anonymousJoinAs
++		&& !liveJoinFallback
+ 		&& (_request->context == Context::Join
+ 			|| _request->context == Context::JoinWithConfirm);
+ 	if (!_request->changingJoinAsFrom
+-		&& (onlyByMe || byAlreadyUsed)
++		&& (onlyByMe || byAlreadyUsed || anonymousJoinAs)
+ 		&& !askIdentity) {
+ 		auto confirmation = CreateOrJoinConfirmation(
+ 			peer,
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_call.cpp b/Telegram/SourceFiles/calls/group/calls_group_call.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_call.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_group_call.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "calls/group/calls_group_call.h"
+ 
++#include "entiny/ghost/entiny_ghost.h"
+ #include "calls/group/calls_group_common.h"
+ #include "calls/group/calls_group_messages.h"
+ #include "calls/calls_instance.h"
+@@ -1878,6 +1879,16 @@ void GroupCall::joinFail(const QString &error) {
+ 		rejoin();
+ 		return;
+ 	}
++	if (error == u"JOIN_AS_PEER_INVALID"_q
++		&& !joinAs()->isSelf()
++		&& ::Entiny::Ghost::HidesLive(_peer)) {
++		::Entiny::Ghost::NoteLiveJoinRejected(_peer);
++		const auto peer = _peer;
++		const auto hash = _joinHash;
++		hangup();
++		::Entiny::Ghost::RetryLiveJoin(peer, hash);
++		return;
++	}
+ 
+ 	hangup();
+ 	Ui::Toast::Show((error == u"GROUPCALL_FORBIDDEN"_q
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_call.h b/Telegram/SourceFiles/calls/group/calls_group_call.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_call.h
++++ b/Telegram/SourceFiles/calls/group/calls_group_call.h
+@@ -243,6 +243,9 @@ public:
+ 	[[nodiscard]] not_null<PeerData*> joinAs() const {
+ 		return _joinAs.current();
+ 	}
++	[[nodiscard]] QString joinHash() const {
++		return _joinHash;
++	}
+ 	[[nodiscard]] rpl::producer<not_null<PeerData*>> joinAsValue() const {
+ 		return _joinAs.value();
+ 	}
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/qt/qt_common_adapters.h"
+ #include "base/timer_rpl.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+@@ -5075,6 +5076,20 @@ void OverlayWidget::displayDocument(
+ void OverlayWidget::displayVideoStream(
+ 		const std::shared_ptr<Data::GroupCall> &call,
+ 		anim::activation activation) {
++	if (call) {
++		const auto decision = ::Entiny::Ghost::CheckLiveStoryJoin(
++			_widget,
++			call->peer(),
++			crl::guard(_widget, [=] {
++				displayVideoStream(call, activation);
++			}));
++		if (decision == ::Entiny::Ghost::LiveStoryJoin::Wait) {
++			return;
++		} else if (decision == ::Entiny::Ghost::LiveStoryJoin::Deny) {
++			close();
++			return;
++		}
++	}
+ 	_fullScreenVideo = false;
+ 	_staticContent = QImage();
+ 	clearStreaming(true);

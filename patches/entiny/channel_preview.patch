@@ -1,0 +1,231 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:48 +0200
+Subject: preview private channels before joining.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  2 ++
+ Telegram/SourceFiles/api/api_chat_invite.cpp  | 11 ++++++++++
+ .../SourceFiles/history/history_widget.cpp    | 20 ++++++++++++++++++-
+ .../controls/history_view_bottom_controls.cpp |  9 ++++++++-
+ .../view/history_view_chat_section.cpp        |  9 +++++++++
+ Telegram/SourceFiles/main/main_session.cpp    |  2 ++
+ 7 files changed, 53 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1066,6 +1066,8 @@ PRIVATE
+     entiny/chats/entiny_chats.h
+     entiny/chats/entiny_channel_discuss.cpp
+     entiny/chats/entiny_channel_discuss.h
++    entiny/chats/entiny_channel_preview.cpp
++    entiny/chats/entiny_channel_preview.h
+     entiny/chats/entiny_attach_saved.cpp
+     entiny/chats/entiny_attach_saved.h
+     entiny/chats/entiny_merge_messages.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10025,6 +10025,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_translation_in_progress" = "A translation is already in progress";
+ "lng_entiny_keep_removed_chat_media" = "Keep cached attachments from removed chats";
+ "lng_entiny_contact_presence_enabled" = "Enable the presence log for selected contacts";
++"lng_entiny_preview_private_channels" = "Preview private channels";
+ "lng_entiny_contact_presence" = "Contact presence log";
+ "lng_entiny_presence_online" = "Online observed";
+ "lng_entiny_presence_offline" = "Offline observed";
+@@ -10320,6 +10321,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
+ "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
+ "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
++"lng_entiny_desc_preview_private_channels" = "An invite link opens the channel at once and leaves it when you close it. Admins can see you join and leave.";
+ "lng_entiny_desc_profile_info_order" = "Reorder or hide phone, bio, username and other info rows on your own profile.";
+ "lng_entiny_desc_profile_restrictions" = "Shows a profile row when voice messages or calls are blocked, writing needs Premium or Stars, or read time is hidden.";
+ "lng_entiny_desc_protected_copy" = "Allow copying text and saving media in chats where saving content is restricted.";
+diff --git a/Telegram/SourceFiles/api/api_chat_invite.cpp b/Telegram/SourceFiles/api/api_chat_invite.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_chat_invite.cpp
++++ b/Telegram/SourceFiles/api/api_chat_invite.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "api/api_chat_invite.h"
+ 
++#include "entiny/chats/entiny_channel_preview.h"
++
+ #include "apiwrap.h"
+ #include "api/api_credits.h"
+ #include "boxes/premium_limits_box.h"
+@@ -690,6 +692,15 @@ void CheckChatInvite(
+ 			}
+ 		};
+ 		result.match([=](const MTPDchatInvite &data) {
++			if (::Entiny::ChannelPreview::Offer(
++					strong,
++					hash,
++					data.is_broadcast(),
++					data.is_megagroup(),
++					data.is_request_needed(),
++					!!data.vsubscription_pricing())) {
++				return;
++			}
+ 			const auto isGroup = !data.is_broadcast();
+ 			const auto hasPricing = !!data.vsubscription_pricing();
+ 			const auto canRefulfill = data.is_can_refulfill_subscription();
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/random.h"
+ #include "boxes/compose_ai_box.h"
+ #include "entiny/chats/entiny_channel_discuss.h"
++#include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/chats/entiny_merge_messages.h"
+@@ -3563,6 +3564,8 @@ void HistoryWidget::showHistory(
+ 
+ 		setHistory(nullptr);
+ 		_list = nullptr;
++		::Entiny::ChannelPreview::LeaveIfPreview(
++			_peer ? _peer->asChannel() : nullptr);
+ 		_peer = nullptr;
+ 		_suggestOptions = nullptr;
+ 		_sendPayment.clear();
+@@ -3884,6 +3887,9 @@ void HistoryWidget::setHistory(History *history) {
+ 	if (_history == history) {
+ 		return;
+ 	}
++	if (_history) {
++		::Entiny::ChannelPreview::LeaveIfPreview(_history->peer->asChannel());
++	}
+ 	_pullToNext->setHistory(history);
+ 
+ 	const auto was = _attachBotsMenu && _history && _history->peer->isUser();
+@@ -6491,6 +6497,12 @@ void HistoryWidget::joinChannel() {
+ 		updateControlsVisibility();
+ 		return;
+ 	}
++	if (const auto channel = _peer->asChannel()
++		; ::Entiny::ChannelPreview::IsPreview(channel)) {
++		::Entiny::ChannelPreview::Keep(channel);
++		updateControlsVisibility();
++		return;
++	}
+ 	session().api().joinChannel(_peer->asChannel());
+ }
+ 
+@@ -7167,7 +7179,10 @@ bool HistoryWidget::isBlocked() const {
+ 
+ bool HistoryWidget::isJoinChannel() const {
+ 	if (const auto channel = _peer ? _peer->asChannel() : nullptr) {
+-		return !channel->amIn() && !channel->isMonoforum();
++		return (!channel->amIn()
++				|| ::Entiny::ChannelPreview::IsPreview(channel))
++			&& !channel->isMonoforum()
++			&& !::Entiny::Chats::CanWriteWithoutJoin(channel);
+ 	}
+ 	return false;
+ }
+@@ -7177,6 +7192,9 @@ bool HistoryWidget::isChoosingTheme() const {
+ }
+ 
+ bool HistoryWidget::isMuteUnmute() const {
++	if (_peer && ::Entiny::ChannelPreview::IsPreview(_peer->asChannel())) {
++		return false;
++	}
+ 	return _peer
+ 		&& ((_peer->isBroadcast() && !_peer->asChannel()->canPostMessages())
+ 			|| (_peer->isGigagroup() && !Data::CanSendAnything(_peer))
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/notify/data_notify_settings.h"
+ #include "entiny/chats/entiny_channel_discuss.h"
++#include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/config/entiny_config.h"
+ #include "history/history.h"
+ #include "history/history_item_helpers.h"
+@@ -579,7 +580,10 @@ bool BottomControls::isJoinChannel() const {
+ 		return false;
+ 	}
+ 	if (const auto channel = _peer->asChannel()) {
+-		return !channel->amIn() && !channel->isMonoforum();
++		return (!channel->amIn()
++				|| ::Entiny::ChannelPreview::IsPreview(channel))
++			&& !channel->isMonoforum()
++			&& !::Entiny::Chats::CanWriteWithoutJoin(channel);
+ 	}
+ 	return false;
+ }
+@@ -604,6 +608,9 @@ bool BottomControls::isMuteUnmute() const {
+ 	if (_mode != BottomControlsMode::History) {
+ 		return false;
+ 	}
++	if (::Entiny::ChannelPreview::IsPreview(_peer->asChannel())) {
++		return false;
++	}
+ 	return (_peer->isBroadcast() && !_peer->asChannel()->canPostMessages())
+ 		|| (_peer->isGigagroup() && !Data::CanSendAnything(_peer))
+ 		|| _peer->isRepliesChat()
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_calculator.h"
+ #include "entiny/chats/entiny_merge_messages.h"
+ #include "entiny/chats/entiny_channel_discuss.h"
++#include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/translate/entiny_draft_translation.h"
+@@ -1093,6 +1094,9 @@ ChatWidget::ChatWidget(
+ }
+ 
+ ChatWidget::~ChatWidget() {
++	if (controller()->activeChatCurrent().peer() != _peer) {
++		::Entiny::ChannelPreview::LeaveIfPreview(_peer->asChannel());
++	}
+ 	// Closing a preview restores composer text, so close before members die.
+ 	if (const auto box = _sendFilesBox.data()) {
+ 		box->closeBox();
+@@ -3127,6 +3131,11 @@ void ChatWidget::checkMaybeSendBotStart() {
+ 
+ void ChatWidget::joinChannelAction() {
+ 	if (const auto channel = _peer->asChannel()) {
++		if (::Entiny::ChannelPreview::IsPreview(channel)) {
++			::Entiny::ChannelPreview::Keep(channel);
++			updateControlsVisibility();
++			return;
++		}
+ 		session().api().joinChannel(channel);
+ 	} else {
+ 		updateControlsVisibility();
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/folders/entiny_folder_groups.h"
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
++#include "entiny/chats/entiny_channel_preview.h"
+ 
+ #include "apiwrap.h"
+ #include "api/api_peer_colors.h"
+@@ -207,6 +208,7 @@ Session::Session(
+ 	::Entiny::SystemFolders::Start(this);
+ 	::Entiny::FolderGroups::Start(this);
+ 	::Entiny::LocalFolders::Start(this);
++	::Entiny::ChannelPreview::Start(this);
+ 
+ 	_api->requestTermsUpdate();
+ 	_api->requestFullPeer(_user);

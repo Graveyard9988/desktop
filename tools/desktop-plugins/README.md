@@ -226,7 +226,7 @@ values must be synchronous strings of at most 8,192 UTF-8 bytes without NUL
 or unpaired surrogates. No application bindings or module loader are supplied.
 Never use the worker directly as the parent enforces the deadline.
 
-The Desktop settings builder stages up to eight packages per account in Vault.
-The switch starts off. Saving a replacement resets selection. Selection never
-authorizes execution. To remove a package, open it, check Remove and save.
-Python packages, Android manifests and all other grants are rejected.
+The standalone preview tool keeps its original JSON-only contract. The
+[Desktop client](../../docs/desktop-plugin-plan.md) also imports local
+inuGram and exteraGram scripts. Saving and execution are separate decisions.
+The switch defaults off and old preview selections never start code.

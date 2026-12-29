@@ -3,6 +3,7 @@
 #include "base/basic_types.h"
 #include "ui/text/text_entity.h"
 
+class History;
 class HistoryItem;
 
 namespace Main {
@@ -33,7 +34,12 @@ void ShowFromSelected(
 
 [[nodiscard]] TextWithEntities Clean(
 	const HistoryItem &item,
-	TextWithEntities text);
+	TextWithEntities text,
+	bool skipZalgo = false);
+[[nodiscard]] QString Plain(QString text);
+[[nodiscard]] TextWithEntities Filter(TextWithEntities text);
+[[nodiscard]] bool Hides(not_null<const HistoryItem*> item);
+[[nodiscard]] HistoryItem *ChatListPreview(not_null<History*> history);
 void PatternsBox(not_null<Ui::GenericBox*> box, not_null<Main::Session*> session);
 
 }

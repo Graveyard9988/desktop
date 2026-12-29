@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
  "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
  "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
-@@ -10240,4 +10242,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10239,4 +10241,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_unread_chats_alphabetical" = "Sort unread chats by name while read chats keep the usual order.";
  "lng_entiny_desc_unread_chats_first" = "Keeps all unread chats above read chats, including muted ones.";
  "lng_entiny_desc_voice_enhance" = "Applies adaptive gain to boost quiet voice messages while recording.";

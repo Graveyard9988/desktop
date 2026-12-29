@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:44 +0200
+Subject: remove selected messages locally.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  5 +++++
+ Telegram/SourceFiles/data/data_histories.cpp  | 20 +++++++++++++++++--
+ Telegram/SourceFiles/data/data_session.cpp    |  6 +++++-
+ .../view/history_view_context_menu.cpp        |  5 +++++
+ 5 files changed, 35 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1163,6 +1163,8 @@ PRIVATE
+     entiny/deleted/entiny_archive_sqlite.h
+     entiny/deleted/entiny_archive_rules.cpp
+     entiny/deleted/entiny_archive_rules.h
++    entiny/deleted/entiny_burn.cpp
++    entiny/deleted/entiny_burn.h
+     entiny/deleted/entiny_deleted.cpp
+     entiny/deleted/entiny_deleted.h
+     entiny/edits/entiny_edits.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -629,6 +629,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_archive_never" = "Never save";
+ "lng_entiny_archive_always" = "Always save";
+ "lng_entiny_keep_deleted" = "Keep deleted messages";
++"lng_entiny_burn_message" = "Burn message";
++"lng_entiny_burn_confirm" = "This deletes the message for everyone in the chat. Only you keep a copy.";
++"lng_entiny_burn_do" = "Burn";
++"lng_entiny_burn_done" = "Message burned";
+ "lng_entiny_keep_edit_history" = "Keep edit history";
+ "lng_entiny_edit_history" = "Edit history";
+ "lng_entiny_edit_history_no_text" = "No text";
+@@ -10145,6 +10149,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_avatar_skips_stories" = "Clicking an avatar with active stories opens the chat, profile or photo instead of stories.";
+ "lng_entiny_desc_bell_in_chat_menu" = "Removes the silent broadcast bell from channel input fields and moves it to the chat menu.";
+ "lng_entiny_desc_bookmarks_enabled" = "Lets you bookmark messages in an encrypted per-account list.";
++"lng_entiny_desc_burn_message" = "Adds Burn to your messages: deletes them for the other side while keeping your copy in the chat.";
+ "lng_entiny_desc_bypass_gif_restrictions" = "Send a cached GIF as a regular video when a group restricts GIFs.";
+ "lng_entiny_desc_channel_bottom_discuss" = "In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications.";
+ "lng_entiny_desc_chat_list_sender_avatar" = "Shows a small avatar of the last sender before the message text in group chats.";
+diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_histories.cpp
++++ b/Telegram/SourceFiles/data/data_histories.cpp
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_user.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/deleted/entiny_burn.h"
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "base/unixtime.h"
+@@ -1097,10 +1098,25 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
+ 	}
+ 
+ 	if (!remove.empty()) {
++		auto destroy = std::vector<not_null<HistoryItem*>>();
++		auto keep = std::vector<not_null<HistoryItem*>>();
++		destroy.reserve(remove.size());
+ 		for (const auto &item : remove) {
+-			::Entiny::Deleted::ArchiveBeforeLocalDelete(item);
++			if (::Entiny::Burn::KeepsLocally(item)) {
++				keep.push_back(item);
++			} else {
++				::Entiny::Deleted::ArchiveBeforeLocalDelete(item);
++				destroy.push_back(item);
++			}
++		}
++		if (!keep.empty()) {
++			::Entiny::Deleted::Keep(keep);
++			destroy.insert(destroy.end(), keep.begin(), keep.end());
++		}
++		if (!destroy.empty()) {
++			_owner->notifyItemsAboutToBeDestroyed(destroy);
+ 		}
+-		_owner->notifyItemsAboutToBeDestroyed(remove);
++		remove = std::move(destroy);
+ 	}
+ 	for (const auto &item : remove) {
+ 		const auto history = item->history();
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/privacy/entiny_shadow_ban.h"
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/deleted/entiny_archive.h"
++#include "entiny/deleted/entiny_burn.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+ #include "main/main_app_config.h"
+@@ -3524,7 +3525,10 @@ void Session::processMessagesDeleted(
+ 	Tgw::ClearMessagesStorage(_session, peerId, data);
+ 	const auto list = messagesList(peerId);
+ 	const auto affected = historyLoaded(peerId);
+-	if (!list && !affected && !::Entiny::Config::KeepDeletedMessages.current()) {
++	if (!list
++		&& !affected
++		&& !::Entiny::Config::KeepDeletedMessages.current()
++		&& !::Entiny::Burn::HasAny(_session)) {
+ 		return;
+ 	}
+ 
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_message_details.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_deleted.h"
++#include "entiny/deleted/entiny_burn.h"
+ #include "entiny/edits/entiny_edits.h"
+ #include "entiny/edits/entiny_local_edit.h"
+ #include "entiny/restrictions/entiny_protected_quote.h"
+@@ -1998,6 +1999,10 @@ void FillContextMenuItems(
+ 			result,
+ 			list->controller(),
+ 			request.item);
++		::Entiny::Burn::AddAction(
++			result,
++			list->controller(),
++			request.item);
+ 		::Entiny::ShadowBan::AddMessageAction(
+ 			result,
+ 			list->controller(),

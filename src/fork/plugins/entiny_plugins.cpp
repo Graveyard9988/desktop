@@ -1,5 +1,7 @@
 #include "entiny/plugins/entiny_plugins.h"
+#include "entiny/plugins/entiny_runtime.h"
 
+#include "base/weak_ptr.h"
 #include "core/application.h"
 #include "core/file_utilities.h"
 #include "entiny/config/entiny_config.h"
@@ -17,12 +19,16 @@
 #include "styles/style_settings.h"
 #include "styles/style_widgets.h"
 
+#include <QtCore/QCryptographicHash>
 #include <QtCore/QDir>
 #include <QtCore/QFile>
 #include <QtCore/QFileInfo>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
+#include <QtCore/QMap>
 #include <QtCore/QRegularExpression>
+#include <optional>
+#include <vector>
 
 namespace Settings::EntinyPages {
 namespace {
@@ -42,12 +48,7 @@ struct Owner {
 	}
 };
 
-struct Package {
-	QString id;
-	QString version;
-	QByteArray bytes;
-	bool selected = false;
-};
+using Package = ::Entiny::Plugins::Script;
 
 struct Registry {
 	QByteArray original;
@@ -76,7 +77,7 @@ bool ValidEnvelope(const QByteArray &bytes) {
 	return !quoted;
 }
 
-std::optional<Package> Parse(const QByteArray &bytes, bool &python) {
+std::optional<Package> ParseEnvelope(const QByteArray &bytes) {
 	if (!ValidEnvelope(bytes)) {
 		return std::nullopt;
 	}
@@ -99,11 +100,135 @@ std::optional<Package> Parse(const QByteArray &bytes, bool &python) {
 		|| source.isEmpty() || !source.isValidUtf16() || source.contains(u'\0')) {
 		return std::nullopt;
 	}
-	python = (fields[2].toString() == u"exteragram-python311"_q);
-	if (fields[2].toString() != u"inugram-quickjs"_q) {
+	const auto python = (fields[2].toString() == u"exteragram-python311"_q);
+	if (!python && fields[2].toString() != u"inugram-quickjs"_q) return std::nullopt;
+	return Package{
+		.id = id,
+		.version = version,
+		.bytes = bytes,
+		.source = source,
+		.unsupported = python ? fields[2].toString() : QString(),
+		.python = python,
+		.preview = true,
+	};
+}
+
+void CheckCompatibility(Package &package) {
+	const auto &source = package.source;
+	const auto unsupported = [&](const QString &pattern) {
+		const auto match = QRegularExpression(pattern).match(source);
+		if (match.hasMatch()) {
+			package.unsupported = match.captured().simplified().left(100);
+			return true;
+		}
+		return false;
+	};
+	if (package.python) {
+		if (unsupported(uR"rx((?m)^\s*(?:from|import)\s+(?!(?:base_plugin|android_utils|client_utils|ui\.(?:settings|bulletin)|json|re|math|typing|datetime|collections|functools|string|itertools|enum|dataclasses|__future__)\b)[\w.]+)rx"_q)
+			|| unsupported(uR"rx(\b(?:hook_utils|java|jclass|jarray|jproxy|XposedHook|MethodHook|MethodReplacement|BaseHook|hook_method|hook_all_methods|find_class|invoke_method|add_file_hook|add_intent_hook|send_message|send_request|pre_request_hook|post_request_hook|on_updates_hook|get_messages_controller|get_last_fragment|SimpleSettingFactory|Custom|Slider)\b)rx"_q)
+			|| unsupported(uR"rx(__requirements__\s*=\s*(?:\[\s*['"]|['"][^'"]))rx"_q)
+			|| unsupported(uR"rx(\badd_hook\s*\(\s*['"](?!(?:TL_)?updateNew(?:Channel)?Message['"])[^'"]+)rx"_q)) {
+			return;
+		}
+		if (unsupported(uR"rx(\b(?:__import__|exec|eval|open|(?<!\.)compile|copy_to_clipboard|get_context|get_activity|create_sub_fragment|show_with_button|show_undo|show_two_line|show_simple|run_on_queue)\s*\()rx"_q)
+			|| unsupported(uR"rx(\b(?:condition|create_sub_fragment)\s*=\s*[^ \t\r\n])rx"_q)
+			|| unsupported(uR"rx(__permissions__\s*=\s*\[[^\]]{0,1000}['"](?:intents|native|network|files|messages\.send)['"])rx"_q)
+			|| unsupported(uR"rx((?m)^\s*from\s+(?:android_utils\s+import\s+(?!(?:log|run_on_ui_thread)\b)|client_utils\s+import\s+(?!(?:get_selected_account|get_hook_account)\b))[\w*]+)rx"_q)) {
+			return;
+		}
+		package.read = source.contains(u"add_hook"_q);
+		package.command = source.contains(u"add_on_send_message_hook"_q);
+	} else {
+		if (unsupported(uR"rx(\binu\s*\.\s*(?:jvm|xposed|unsafe|android|fs|http|registerTextEntity|registerTranslationProvider|filterMessages|interceptUpdate|interceptRpc|onUpdate|onMessageEdited|onMessageDeleted|onAccountsChanged|onAppVisibilityChange|routines|clipboard|canvas)\b)rx"_q)
+			|| unsupported(uR"rx(\b(?:ui\s*\.\s*(?:dialog|prompt|slider|chooser|openPage|currentScreen|pill|showPill)|invokeRpc|sendMessage|getMessages|setInterval|setTimeout|fetch|XMLHttpRequest|WebSocket|require|import)\s*\()rx"_q)) {
+			return;
+		}
+		if (unsupported(uR"rx(\binu\s*\.\s*(?!(?:ui|icons|Message|account|accounts|withCurrentAccount|onUnload|registerSettings|registerGlobalAction|registerChatAction|registerProfileAction|registerMessageAction|onNewMessage|interceptSendMessage)\b)\w+)rx"_q)
+			|| unsupported(uR"rx(\binu\s*\.\s*ui\s*\.\s*(?!(?:toast|bulletin|header|separator|check|select|button|settingsPage)\b)\w+)rx"_q)
+			|| unsupported(uR"rx((?m)^\s*(?:import|export)\s+)rx"_q)
+			|| unsupported(uR"rx(\b(?:account|inu\.account\([^)]*\))\s*\.\s*(?!(?:id|previewMessage)\b)\w+)rx"_q)) {
+			return;
+		}
+		if (!package.read && unsupported(uR"rx(\bonNewMessage\s*\()rx"_q)) return;
+		if (!package.command && unsupported(uR"rx(\binterceptSendMessage\s*\()rx"_q)) return;
+	}
+}
+
+std::optional<Package> Parse(const QByteArray &bytes) {
+	if (bytes.isEmpty() || bytes.size() > kMaxBytes
+		|| !bytes.isValidUtf8() || bytes.contains('\0') || bytes.startsWith("\xEF\xBB\xBF")) {
 		return std::nullopt;
 	}
-	return Package{ id, version, bytes };
+	auto package = Package();
+	if (bytes.trimmed().startsWith('[')) {
+		const auto preview = ParseEnvelope(bytes);
+		if (!preview) return std::nullopt;
+		package = *preview;
+	} else {
+		package.source = QString::fromUtf8(bytes);
+		package.bytes = bytes;
+		const auto &source = package.source;
+		if (source.contains(u"==InuPlugin=="_q)) {
+			const auto start = source.indexOf(u"==InuPlugin=="_q);
+			const auto end = source.indexOf(u"==/InuPlugin=="_q, start);
+			if (end < 0 || end > 16384) return std::nullopt;
+			const auto header = source.mid(start, end - start);
+			static const auto directive = QRegularExpression(
+				uR"rx((?m)^[ \t]*//[ \t]*@([\w-]+)[ \t]+([^\r\n]+))rx"_q);
+			auto matches = directive.globalMatch(header);
+			auto name = QString();
+			while (matches.hasNext()) {
+				const auto match = matches.next();
+				const auto key = match.captured(1).toLower();
+				const auto value = match.captured(2).trimmed();
+				if (key == u"name"_q) name = value;
+				if (key == u"id"_q) package.id = value;
+				if (key == u"version"_q) package.version = value;
+				if (key == u"plugin-api"_q && value != u"1"_q) {
+					package.unsupported = u"@plugin-api "_q + value.left(20);
+				}
+				if (key != u"grant"_q) continue;
+				for (const auto &part : value.split(u',')) {
+					const auto grant = part.simplified();
+					if (grant == u"onUpdate(new_message)"_q || grant == u"onUpdate"_q) {
+						package.read = true;
+					} else if (grant == u"interceptSendMessage"_q) {
+						package.command = true;
+					} else if (grant != u"none"_q && !grant.isEmpty()) {
+						package.unsupported = u"@grant "_q + grant.left(80);
+					}
+				}
+			}
+			if (name.isEmpty()) return std::nullopt;
+			if (package.id.isEmpty()) {
+				package.id = u"inu."_q + QString::fromLatin1(
+					QCryptographicHash::hash(name.toUtf8(), QCryptographicHash::Sha256).toHex().left(16));
+			}
+		} else {
+			package.python = true;
+			static const auto meta = QRegularExpression(
+				uR"rx((?m)^__(id|name|version)__[ \t]*(?::[ \t]*str[ \t]*)?=[ \t]*(['"])([^\r\n'"]+)\2)rx"_q);
+			auto matches = meta.globalMatch(source);
+			auto named = false;
+			while (matches.hasNext()) {
+				const auto match = matches.next();
+				const auto key = match.captured(1);
+				if (key == u"id"_q) package.id = match.captured(3);
+				if (key == u"version"_q) package.version = match.captured(3);
+				if (key == u"name"_q) named = true;
+			}
+			if (!named || !QRegularExpression(uR"(\A[A-Za-z][A-Za-z0-9_-]{1,31}\z)"_q)
+					.match(package.id).hasMatch()) {
+				return std::nullopt;
+			}
+		}
+		if (!QRegularExpression(uR"(\A[A-Za-z0-9_.-]{1,100}\z)"_q).match(package.id).hasMatch()
+			|| !QRegularExpression(uR"(\A[A-Za-z0-9_.+ -]{0,40}\z)"_q).match(package.version).hasMatch()) {
+			return std::nullopt;
+		}
+	}
+	CheckCompatibility(package);
+	return package;
 }
 
 QByteArray ReadPackage(const FileDialog::OpenResult &result) {
@@ -112,7 +237,7 @@ QByteArray ReadPackage(const FileDialog::OpenResult &result) {
 	}
 	const auto path = QDir::fromNativeSeparators(result.paths.front());
 	if (path.mid(1, 2) != u":/"_q || path.indexOf(u':', 2) >= 0
-		|| !path.endsWith(u".json"_q, Qt::CaseInsensitive)) {
+		|| !QRegularExpression(uR"((?i)\.(?:json|inu\.js|plugin|py)\z)"_q).match(path).hasMatch()) {
 		return {};
 	}
 	const auto info = QFileInfo(path);
@@ -145,12 +270,10 @@ std::optional<Registry> Load(not_null<Main::Session*> session) {
 		if (row.size() != 2 || !row[0].isBool() || !row[1].isString()) {
 			return std::nullopt;
 		}
-		auto python = false;
-		auto package = Parse(row[1].toString().toUtf8(), python);
+		auto package = Parse(row[1].toString().toUtf8());
 		if (!package || result.packages.contains(package->id)) {
 			return std::nullopt;
 		}
-		package->selected = row[0].toBool();
 		result.packages.insert(package->id, *package);
 	}
 	return result;
@@ -165,7 +288,7 @@ bool Save(not_null<Main::Session*> session, const Registry &registry) {
 	}
 	auto rows = QJsonArray();
 	for (const auto &package : registry.packages) {
-		rows.append(QJsonArray{ package.selected, QString::fromUtf8(package.bytes) });
+		rows.append(QJsonArray{ false, QString::fromUtf8(package.bytes) });
 	}
 	auto bytes = QByteArray();
 	if (rows.isEmpty()) {
@@ -183,8 +306,7 @@ struct ScanResult {
 	bool high = false;
 };
 
-ScanResult Scan(const QByteArray &bytes) {
-	const auto source = QJsonDocument::fromJson(bytes).array().at(6).toString();
+ScanResult Scan(const QString &source) {
 	auto result = ScanResult();
 	const auto check = [&](const QString &pattern, const QString &label, bool high) {
 		if (QRegularExpression(pattern).match(source).hasMatch()) {
@@ -214,50 +336,79 @@ ScanResult Scan(const QByteArray &bytes) {
 	return result;
 }
 
+void ShowList(not_null<Window::SessionController*> controller);
+
 void Review(
 		not_null<Ui::GenericBox*> box,
 		const Owner &owner,
 		const Registry &registry,
 		const Package &package,
 		bool importing) {
+	namespace Engine = ::Entiny::Plugins;
 	box->setTitle(tr::lng_entiny_plugins_list());
 	box->setWidth(st::boxWideWidth);
-	const auto scan = importing ? Scan(package.bytes) : ScanResult();
+	const auto scan = Scan(package.source);
+	const auto active = !importing && owner.session && Engine::Active(owner.session.get(), package);
+	auto info = package.id + u"  "_q + package.version + u"\n"_q
+		+ (package.python ? u"exteraGram · Python"_q : u"inuGram · JavaScript"_q)
+		+ u"\n\n"_q + tr::lng_entiny_plugins_about(tr::now);
+	if (package.read) info += u"\n"_q + tr::lng_entiny_plugins_read(tr::now);
+	if (package.command) info += u"\n"_q + tr::lng_entiny_plugins_command(tr::now);
+#ifndef ENTINY_PLUGIN_BUNDLE
+	const auto problem = tr::lng_entiny_plugins_unavailable(tr::now);
+#else
+	const auto problem = package.unsupported;
+#endif
+	if (!problem.isEmpty()) {
+		info += u"\n\n"_q + tr::lng_entiny_plugins_unsupported(tr::now) + u" "_q + problem;
+	}
 	const auto label = box->addRow(object_ptr<Ui::FlatLabel>(
-		box,
-		package.id + u"  "_q + package.version + u"\n\n"_q
-			+ tr::lng_entiny_plugins_about(tr::now) + scan.text,
-		st::boxLabel));
+		box, info + scan.text, st::boxLabel));
 	label->setBreakEverywhere(true);
-	const auto consent = scan.high ? box->addRow(object_ptr<Ui::Checkbox>(
+	const auto consent = (importing && scan.high) ? box->addRow(object_ptr<Ui::Checkbox>(
 		box, tr::lng_entiny_plugins_consent(tr::now), false)) : nullptr;
-	const auto selected = importing ? nullptr : box->addRow(
-		object_ptr<Ui::Checkbox>(box,
-			tr::lng_entiny_plugins_enabled(tr::now), package.selected));
+	const auto selected = (importing || !problem.isEmpty()) ? nullptr : box->addRow(
+		object_ptr<Ui::Checkbox>(box, tr::lng_entiny_plugins_enabled(tr::now), active));
 	const auto remove = importing ? nullptr : box->addRow(
 		object_ptr<Ui::Checkbox>(box, tr::lng_box_remove()));
 	box->addButton(tr::lng_settings_save(), [=] {
 		const auto strong = owner.get();
-		if (!strong || !box->isBoxShown()) {
-			return;
-		}
+		if (!strong || !box->isBoxShown()) return;
 		if (consent && !consent->checked()) {
 			strong->showToast(tr::lng_entiny_plugins_required(tr::now));
 			return;
 		}
-		auto next = registry;
-		if (remove && remove->checked()) {
-			next.packages.remove(package.id);
-		} else {
-			next.packages.insert(package.id, package);
-			next.packages[package.id].selected = selected && selected->checked();
+		const auto session = &strong->session();
+		const auto removing = remove && remove->checked();
+		if (importing || removing) {
+			auto next = registry;
+			if (removing) next.packages.remove(package.id);
+			else next.packages.insert(package.id, package);
+			if (!Save(session, next)) {
+				strong->showToast(tr::lng_entiny_plugins_error(tr::now));
+				return;
+			}
+			const auto i = registry.packages.constFind(package.id);
+			if (i != registry.packages.cend()) {
+				Engine::Stop(session, *i, removing || i->bytes != package.bytes);
+			}
+		} else if (selected && selected->checked() != active) {
+			if (::Entiny::Vault::ReadChecked(session->local(), kRegistry) != registry.original) {
+				strong->showToast(tr::lng_entiny_plugins_error(tr::now));
+				return;
+			}
+			if (selected->checked()) Engine::Run(session, package);
+			else Engine::Stop(session, package, false);
 		}
-		if (!Save(&strong->session(), next)) {
-			strong->showToast(tr::lng_entiny_plugins_error(tr::now));
-			return;
-		}
+		const auto guard = owner;
 		box->closeBox();
+		if (const auto live = guard.get()) ShowList(live);
 	});
+	if (active) {
+		box->addButton(tr::lng_entiny_plugins_controls(), [=] {
+			if (const auto strong = owner.get()) Engine::Controls(strong, package);
+		});
+	}
 	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
 }
 
@@ -272,9 +423,12 @@ void ShowList(not_null<Window::SessionController*> controller) {
 		return;
 	}
 	controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+		const auto current = owner.get();
+		if (!current) return;
 		auto options = std::vector<QString>{ tr::lng_entiny_plugins_add(tr::now) };
 		for (const auto &package : registry->packages) {
-			options.push_back((package.selected ? u"[+] "_q : QString())
+			const auto active = ::Entiny::Plugins::Active(&current->session(), package);
+			options.push_back((active ? u"[+] "_q : QString())
 				+ package.id + u"  "_q + package.version);
 		}
 		SingleChoiceBox(box, {
@@ -294,19 +448,16 @@ void ShowList(not_null<Window::SessionController*> controller) {
 				FileDialog::GetOpenPath(
 					Core::App().getFileDialogParent(),
 					tr::lng_entiny_plugins_add(tr::now),
-					u"JSON (*.json)"_q,
+					u"inuGram, exteraGram, JSON (*.inu.js *.plugin *.py *.json)"_q,
 					[=](FileDialog::OpenResult &&result) {
 						const auto live = owner.get();
 						if (!live) {
 							return;
 						}
-						auto python = false;
-						const auto package = Parse(ReadPackage(result), python);
+						const auto package = Parse(ReadPackage(result));
 						if (!package || (registry->packages.size() >= kMaxPackages
 							&& !registry->packages.contains(package->id))) {
-							live->showToast(python
-								? tr::lng_entiny_plugins_python(tr::now)
-								: tr::lng_entiny_plugins_error(tr::now));
+							live->showToast(tr::lng_entiny_plugins_error(tr::now));
 							return;
 						}
 						live->show(Box(Review, owner, *registry, *package, true));

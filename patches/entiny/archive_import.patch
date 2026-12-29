@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:32 +0200
+Subject: enable sqlite archive import and export.
+
+---
+ Telegram/CMakeLists.txt               | 15 +++++++++++++++
+ Telegram/Resources/langs/lang.strings |  5 +++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -129,6 +129,19 @@ endif()
+ 
+ target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${src_loc}/stdafx.h>)
+ 
++if (WIN32)
++    set(entiny_sqlite_dir "${CMAKE_CURRENT_SOURCE_DIR}/../../Libraries/win64/qt_6.12.0/qtbase/src/3rdparty/sqlite")
++    target_include_directories(Telegram PRIVATE "${entiny_sqlite_dir}")
++    target_sources(Telegram PRIVATE "${entiny_sqlite_dir}/sqlite3.c")
++    set_source_files_properties("${entiny_sqlite_dir}/sqlite3.c" PROPERTIES
++        LANGUAGE C
++        SKIP_PRECOMPILE_HEADERS ON)
++    set_property(SOURCE "${entiny_sqlite_dir}/sqlite3.c" APPEND PROPERTY COMPILE_DEFINITIONS
++        SQLITE_THREADSAFE=1
++        SQLITE_OMIT_LOAD_EXTENSION
++        SQLITE_DEFAULT_MEMSTATUS=0)
++endif()
++
+ get_filename_component(entiny_changelogs "${CMAKE_CURRENT_SOURCE_DIR}/../../changelogs" ABSOLUTE)
+ file(GLOB entiny_release_files CONFIGURE_DEPENDS "${entiny_changelogs}/*.md")
+ set(entiny_release_entries "")
+@@ -1142,6 +1155,8 @@ PRIVATE
+     entiny/datacenter/entiny_datacenter.h
+     entiny/deleted/entiny_archive.cpp
+     entiny/deleted/entiny_archive.h
++    entiny/deleted/entiny_archive_sqlite.cpp
++    entiny/deleted/entiny_archive_sqlite.h
+     entiny/deleted/entiny_archive_rules.cpp
+     entiny/deleted/entiny_archive_rules.h
+     entiny/deleted/entiny_deleted.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10027,8 +10027,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_archive_no_limit" = "Unlimited";
+ "lng_entiny_archive_media_limit" = "Archive attachment limit (GiB)";
+ "lng_entiny_archive_export_json" = "Export archive as JSON";
++"lng_entiny_archive_export_zip" = "Export archive as ZIP";
++"lng_entiny_archive_import" = "Import archive";
+ "lng_entiny_archive_export_done" = "Archive exported";
+ "lng_entiny_archive_export_failed" = "Could not export the archive";
++"lng_entiny_archive_import_done" = "Archive imported";
++"lng_entiny_archive_import_failed" = "Could not import the archive";
++"lng_entiny_archive_ayu_media" = "Choose the folder with AyuGram attachments";
+ "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
+ "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
+ "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";

@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:54 +0200
+Subject: offer alternate translation from message menus.
+
+---
+ Telegram/CMakeLists.txt                                   | 2 ++
+ Telegram/Resources/langs/lang.strings                     | 1 +
+ .../history/view/history_view_context_menu.cpp            | 8 ++++++++
+ 3 files changed, 11 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1147,6 +1147,8 @@ PRIVATE
+     entiny/translate/entiny_http_translate.h
+     entiny/translate/entiny_llm_translate.cpp
+     entiny/translate/entiny_llm_translate.h
++    entiny/translate/entiny_translate_menu.cpp
++    entiny/translate/entiny_translate_menu.h
+     entiny/translate/entiny_draft_translation.cpp
+     entiny/translate/entiny_draft_translation.h
+     entiny/plugins/entiny_plugins.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -798,6 +798,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_translate_custom" = "Custom";
+ "lng_entiny_translate_llm_prompt" = "System prompt (optional)";
+ "lng_entiny_translate_fallback" = "Switch provider when blocked";
++"lng_entiny_translate_another" = "Translate with another provider";
+ "lng_entiny_libre_translate_url" = "LibreTranslate server URL";
+ "lng_entiny_libre_translate_key" = "LibreTranslate API key (optional)";
+ "lng_entiny_google_cloud_translate_key" = "Google Cloud Translation API key";
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/chats/entiny_media_share.h"
+ #include "entiny/chats/entiny_message_shot.h"
++#include "entiny/translate/entiny_translate_menu.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+@@ -1981,6 +1982,13 @@ void FillContextMenuItems(
+ 							Entiny::Restrictions::IsCopyRestricted(item)));
+ 					}
+ 				}, &st::menuIconTranslate);
++				::Entiny::TranslateMenu::AddAction(
++					result,
++					list->controller(),
++					view->data(),
++					translate,
++					list->hasCopyRestriction(view->data()),
++					Entiny::Restrictions::IsCopyRestricted(view->data()));
+ 			}
+ 		}
+ 		Tgw::AddLogAction(result, view, list->controller()->uiShow());

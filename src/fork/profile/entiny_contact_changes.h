@@ -28,7 +28,9 @@ void Record(
 	not_null<UserData*> user,
 	Field field,
 	const QString &before,
-	const QString &after);
+	const QString &after,
+	QByteArray photo = {});
+[[nodiscard]] QByteArray CapturePhoto(not_null<UserData*> user);
 void RememberInfo(not_null<PeerData*> peer, Info incoming);
 [[nodiscard]] Info SavedInfo(const PeerData &peer);
 void AddAction(

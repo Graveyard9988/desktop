@@ -1,0 +1,254 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:55 +0200
+Subject: send caption overflow as replies.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  2 +
+ Telegram/SourceFiles/api/api_sending.cpp      |  5 ++
+ Telegram/SourceFiles/boxes/send_files_box.cpp | 51 ++++++++++++++++---
+ .../boxes/send_gif_with_caption_box.cpp       | 19 +++++--
+ Telegram/SourceFiles/data/data_session.cpp    |  4 ++
+ 6 files changed, 74 insertions(+), 9 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1151,6 +1151,8 @@ PRIVATE
+     entiny/chats/entiny_input_actions.h
+     entiny/chats/entiny_message_details.cpp
+     entiny/chats/entiny_message_details.h
++    entiny/chats/entiny_long_captions.cpp
++    entiny/chats/entiny_long_captions.h
+     entiny/chats/entiny_forward_comment.cpp
+     entiny/chats/entiny_forward_comment.h
+     entiny/chats/entiny_currency_lens.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -431,6 +431,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_chat_list" = "In the chat list";
+ "lng_entiny_hide_premium" = "Telegram Premium";
+ "lng_entiny_merge_messages" = "Merge my messages";
++"lng_entiny_smart_long_captions" = "Smart long captions";
+ "lng_entiny_clean_media_metadata" = "Remove metadata before sending";
+ "lng_entiny_anonymous_file_names" = "Anonymous file names";
+ "lng_entiny_send_separately" = "Send separately";
+@@ -10462,6 +10463,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_show_sensitive" = "Display sensitive media without the blur cover.";
+ "lng_entiny_desc_skip_deleted_bots" = "Deleted bot messages remain in the archive.";
+ "lng_entiny_desc_small_gifs" = "Displays GIF previews at a more compact size in chats.";
++"lng_entiny_desc_smart_long_captions" = "Type up to 65,536 characters on photos and videos. After delivery, send text beyond the caption limit as separate replies.";
+ "lng_entiny_desc_sticker_pack_zip" = "Adds an option in sticker pack previews to download the entire pack as a ZIP archive.";
+ "lng_entiny_desc_stop_song_autoplay_next" = "Stop when a music track ends instead of starting the next one.";
+ "lng_entiny_desc_stop_voice_autoplay_next" = "Stop after a voice or round video message finishes instead of playing the next one.";
+diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api/api_sending.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_sending.cpp
++++ b/Telegram/SourceFiles/api/api_sending.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/premium/entiny_local_premium.h"
++#include "entiny/chats/entiny_long_captions.h"
+ 
+ #include "api/api_text_entities.h"
+ #include "base/random.h"
+@@ -265,6 +266,7 @@ void SendExistingMedia(
+ 		TextUtilities::ConvertTextTagsToEntities(message.textWithTags.tags)
+ 	};
+ 	TextUtilities::Trim(caption);
++	::Entiny::LongCaptions::Split(history, action, newId, caption);
+ 	auto sentEntities = EntitiesToMTP(
+ 		session,
+ 		caption.entities,
+@@ -1224,6 +1226,9 @@ struct ConfirmedLocalFile {
+ 	action.replaceMediaOf = file->to.replaceMediaOf;
+ 
+ 	auto caption = PrepareConfirmedFileCaption(history, session, file);
++	if (!isEditing) {
++		::Entiny::LongCaptions::Split(history, action, newId, caption);
++	}
+ 	const auto flags = PrepareConfirmedFileFlags(
+ 		session,
+ 		action,
+diff --git a/Telegram/SourceFiles/boxes/send_files_box.cpp b/Telegram/SourceFiles/boxes/send_files_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/send_files_box.cpp
++++ b/Telegram/SourceFiles/boxes/send_files_box.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/chats/entiny_calculator.h"
+ #include "entiny/translate/entiny_draft_translation.h"
++#include "entiny/chats/entiny_long_captions.h"
+ 
+ #include "lang/lang_keys.h"
+ #include "storage/localimageloader.h"
+@@ -2416,8 +2417,11 @@ void SendFilesBox::setupCaption() {
+ 	}
+ 	_caption->setSubmitSettings(
+ 		Core::App().settings().sendSubmitWay());
+-	_caption->setMaxLength(
+-		Data::PremiumLimits(&_show->session()).captionLengthCurrent());
++	_caption->setMaxLength(::Entiny::LongCaptions::EditorLimit(
++		&_show->session(),
++		_toPeer,
++		(_sendType != Api::SendType::Normal) || hasPrice(),
++		Data::PremiumLimits(&_show->session()).captionLengthCurrent()));
+ 
+ 	_caption->heightChanges(
+ 	) | rpl::on_next([=] {
+@@ -2527,7 +2531,11 @@ TextWithTags SendFilesBox::fieldText() const {
+ void SendFilesBox::checkCharsLimitation() {
+ 	const auto limits = Data::PremiumLimits(&_show->session());
+ 	const auto caption = fieldText();
+-	const auto remove = caption.text.size() - limits.captionLengthCurrent();
++	const auto remove = caption.text.size() - ::Entiny::LongCaptions::EditorLimit(
++		&_show->session(),
++		_toPeer,
++		(_sendType != Api::SendType::Normal) || hasPrice(),
++		limits.captionLengthCurrent());
+ 	if ((remove > 0) && _emojiToggle) {
+ 		if (!_charsLimitation) {
+ 			_charsLimitation = base::make_unique_q<CharactersLimitLabel>(
+@@ -2929,7 +2937,14 @@ void SendFilesBox::saveSendWaySettings(bool rememberAll) {
+ 
+ bool SendFilesBox::validateLength(const QString &text) const {
+ 	const auto session = &_show->session();
+-	const auto limit = Data::PremiumLimits(session).captionLengthCurrent();
++	const auto stock = Data::PremiumLimits(session).captionLengthCurrent();
++	const auto limit = ::Entiny::LongCaptions::ValidateLimit(
++		session,
++		_toPeer,
++		(_sendType != Api::SendType::Normal)
++			|| hasPrice()
++			|| ranges::any_of(_list.files, &Ui::PreparedFile::ttlSeconds),
++		stock);
+ 	const auto remove = int(text.size()) - limit;
+ 	if (remove <= 0) {
+ 		return true;
+@@ -2971,7 +2986,11 @@ void SendFilesBox::send(
+ 		auto caption = fieldText();
+ 		if (_entinyCalculator && ::Entiny::Chats::ApplyCalculator(
+ 				caption,
+-				Data::PremiumLimits(&_show->session()).captionLengthCurrent())) {
++				::Entiny::LongCaptions::EditorLimit(
++					&_show->session(),
++					_toPeer,
++					(_sendType != Api::SendType::Normal) || hasPrice(),
++					Data::PremiumLimits(&_show->session()).captionLengthCurrent()))) {
+ 			calculated = std::move(caption);
+ 		} else if (const auto controller = _show->resolveWindow()) {
+ 			if (::Entiny::DraftTranslation::InterceptSend(
+@@ -3011,6 +3030,22 @@ void SendFilesBox::send(
+ 		if (!validateLength(caption.text)) {
+ 			return;
+ 		}
++		if (options.scheduled || options.ttlSeconds || options.price) {
++			const auto stock = Data::PremiumLimits(
++				&_show->session()).captionLengthCurrent();
++			if (int(caption.text.size()) > stock
++				|| ranges::any_of(_list.files, [&](const auto &file) {
++					return !SkipCaption(file, _sendWay.current())
++						&& int(file.caption.text.size()) > stock;
++				})) {
++				_show->showBox(Box(
++					CaptionLimitReachedBox,
++					&_show->session(),
++					int(caption.text.size()) - stock,
++					&_st.premium));
++				return;
++			}
++		}
+ 		for (const auto &file : _list.files) {
+ 			if (!SkipCaption(file, way)
+ 				&& !validateLength(file.caption.text)) {
+@@ -3034,7 +3069,11 @@ void SendFilesBox::send(
+ 			} else if (_entinyCalculator) {
+ 				::Entiny::Chats::ApplyCalculator(
+ 					file.caption,
+-					Data::PremiumLimits(&_show->session()).captionLengthCurrent());
++					::Entiny::LongCaptions::EditorLimit(
++						&_show->session(),
++						_toPeer,
++						(_sendType != Api::SendType::Normal) || hasPrice(),
++						Data::PremiumLimits(&_show->session()).captionLengthCurrent()));
+ 			}
+ 		}
+ 		if (!way.sendImagesAsPhotos()) {
+diff --git a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
++++ b/Telegram/SourceFiles/boxes/send_gif_with_caption_box.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "boxes/send_gif_with_caption_box.h"
+ #include "entiny/chats/entiny_calculator.h"
++#include "entiny/chats/entiny_long_captions.h"
+ 
+ #include "api/api_editing.h"
+ #include "base/event_filter.h"
+@@ -126,7 +127,11 @@ void SetupCaptionFieldInBox(
+ 	const auto session = &controller->session();
+ 	const auto checkCharsLimitation = [=](auto repeat) -> void {
+ 		const auto remove = Ui::ComputeFieldCharacterCount(field)
+-			- Data::PremiumLimits(session).captionLengthCurrent();
++			- ::Entiny::LongCaptions::EditorLimit(
++				session,
++				panelPeer,
++				false,
++				Data::PremiumLimits(session).captionLengthCurrent());
+ 		if (remove > 0) {
+ 			if (!state->charsLimitation) {
+ 				state->charsLimitation = base::make_unique_q<Limit>(
+@@ -603,7 +608,11 @@ void CaptionBox(
+ 			Api::SendOptions options) {
+ 		const auto textWithTags = input->getTextWithTags();
+ 		const auto remove = Ui::ComputeFieldCharacterCount(input)
+-			- Data::PremiumLimits(&show->session()).captionLengthCurrent();
++			- ::Entiny::LongCaptions::EditorLimit(
++				&show->session(),
++				peer,
++				options.scheduled || options.ttlSeconds || options.price,
++				Data::PremiumLimits(&show->session()).captionLengthCurrent());
+ 		if (remove > 0) {
+ 			show->showToast(
+ 				tr::lng_edit_limit_reached(tr::now, lt_count, remove));
+@@ -663,7 +672,11 @@ void SendGifWithCaptionBox(
+ 	const auto d = [=](Api::SendOptions o, TextWithTags t) {
+ 		::Entiny::Chats::ApplyCalculator(
+ 			t,
+-			Data::PremiumLimits(&document->session()).captionLengthCurrent());
++			::Entiny::LongCaptions::EditorLimit(
++				&document->session(),
++				peer,
++				false,
++				Data::PremiumLimits(&document->session()).captionLengthCurrent()));
+ 		auto edited = Ui::PreparedList();
+ 		if (VideoModified(state)) {
+ 			edited = base::take(state->list);
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/deleted/entiny_archive.h"
+ #include "entiny/deleted/entiny_burn.h"
++#include "entiny/chats/entiny_long_captions.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+ #include "main/main_app_config.h"
+@@ -2344,6 +2345,9 @@ void Session::notifyItemIdChange(IdChange event) {
+ 	_itemIdChanges.fire_copy(event);
+ 
+ 	if (item) {
++		::Entiny::LongCaptions::Delivered(
++			FullMsgId(event.newId.peer, event.oldId),
++			item);
+ 		const auto refreshViewDataId = [](not_null<ViewElement*> view) {
+ 			view->refreshDataId();
+ 		};

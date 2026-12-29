@@ -1,10 +1,12 @@
 #include "entiny/settings/entiny_page_builders.h"
 
 #include "entiny/chats/entiny_bookmarks.h"
+#include "entiny/chats/entiny_currency_lens.h"
 #include "entiny/chats/entiny_chats.h"
 #include "entiny/chats/entiny_mention_separator.h"
 #include "entiny/chats/entiny_side_button.h"
 #include "entiny/chats/entiny_text_cleaner.h"
+#include "entiny/chats/entiny_web_preview.h"
 #include "entiny/config/entiny_config.h"
 #include "entiny/menu/entiny_menu_order.h"
 #include "entiny/settings/entiny_toggle_row.h"
@@ -136,12 +138,43 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/markdown-links"_q,
 		tr::lng_entiny_markdown_links(),
 		Config::MarkdownLinks);
+	AddEntinyToggle(
+		builder,
+		u"entiny/send-to-discuss-without-join"_q,
+		tr::lng_entiny_send_to_discuss_without_join(),
+		Config::SendToDiscussWithoutJoin);
+	AddEntinyToggle(
+		builder,
+		u"entiny/send-inline-without-via"_q,
+		tr::lng_entiny_send_inline_without_via(),
+		Config::SendInlineWithoutVia);
+	AddEntinyToggle(
+		builder,
+		u"entiny/attach-saved-messages"_q,
+		tr::lng_entiny_attach_saved_messages(),
+		Config::AttachSavedMessages);
+	AddEntinyToggle(
+		builder,
+		u"entiny/rich-post-forward-copy"_q,
+		tr::lng_entiny_rich_post_forward_copy(),
+		Config::RichPostForwardCopy);
 	AddEntinyToggle(builder, u"entiny/merge-messages"_q, tr::lng_entiny_merge_messages(), ::Entiny::Config::MergeMessages);
+	AddEntinyToggle(
+		builder,
+		u"entiny/smart-long-captions"_q,
+		tr::lng_entiny_smart_long_captions(),
+		Config::SmartLongCaptions);
 	AddEntinyToggle(
 		builder,
 		u"entiny/hide-blocked-messages"_q,
 		tr::lng_entiny_hide_blocked_messages(),
 		Config::HideBlockedMessages);
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-blocked-spoiler"_q,
+		tr::lng_entiny_hide_blocked_spoiler(),
+		Config::HideBlockedSpoiler,
+		Config::HideBlockedMessages.value());
 	AddEntinyToggle(
 		builder,
 		u"entiny/hidden-forum-topics"_q,
@@ -152,6 +185,16 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/hide-reply-background"_q,
 		tr::lng_entiny_hide_reply_background(),
 		Config::HideReplyBackground);
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-bubble-tails"_q,
+		tr::lng_entiny_hide_bubble_tails(),
+		Config::HideBubbleTails);
+	AddEntinyToggle(
+		builder,
+		u"entiny/collapse-long-messages"_q,
+		tr::lng_entiny_collapse_long_messages(),
+		Config::CollapseLongMessages);
 	const auto controller = builder.controller();
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_formatting());
@@ -180,6 +223,11 @@ void BuildChats(SectionBuilder &builder) {
 		HistoryView::kOptionUnlimitedMessageWidth);
 	AddEntinyToggle(
 		builder,
+		u"entiny/wide-channel-media"_q,
+		tr::lng_entiny_wide_channel_media(),
+		Config::WideChannelMedia);
+	AddEntinyToggle(
+		builder,
 		u"entiny/show-edit-time"_q,
 		tr::lng_entiny_show_edit_time(),
 		Config::ShowEditTime);
@@ -198,6 +246,7 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/message-insights"_q,
 		tr::lng_entiny_message_insights(),
 		Config::MessageInsights);
+	::Entiny::CurrencyLens::AddSettingsRows(builder);
 	AddEntinyToggle(
 		builder,
 		u"entiny/chats-show-spoilers"_q,
@@ -227,6 +276,11 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/confirm-bot-commands"_q,
 		tr::lng_entiny_confirm_bot_commands(),
 		Config::ConfirmBotCommands);
+	AddEntinyToggle(
+		builder,
+		u"entiny/send-server-error"_q,
+		tr::lng_entiny_send_server_error_setting(),
+		Config::SendServerError);
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();
@@ -251,6 +305,36 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/chats-no-previews"_q,
 		tr::lng_entiny_chats_no_previews(),
 		Config::NoLinkPreviews);
+	AddEntinyToggle(
+		builder,
+		u"entiny/web-preview-spoiler"_q,
+		tr::lng_entiny_web_preview_spoiler(),
+		Config::WebPreviewSpoiler);
+	AddEntinyToggle(
+		builder,
+		u"entiny/mention-name-insert"_q,
+		tr::lng_entiny_mention_name_insert(),
+		Config::MentionNameInsert);
+	AddEntinyToggle(
+		builder,
+		u"entiny/web-preview-replacements"_q,
+		tr::lng_entiny_web_preview_replacements(),
+		Config::WebPreviewReplacements);
+	AddEntinyToggle(
+		builder,
+		u"entiny/web-preview-replace-on-paste"_q,
+		tr::lng_entiny_web_preview_replace_on_paste(),
+		Config::WebPreviewReplaceOnPaste,
+		Config::WebPreviewReplacements.value());
+	builder.addButton({
+		.id = u"entiny/web-preview-replacements-edit"_q,
+		.title = tr::lng_entiny_web_preview_replacements_edit(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] {
+			builder.controller()->show(Box(::Entiny::WebPreview::Edit));
+		},
+		.shown = Config::WebPreviewReplacements.value(),
+	});
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();
@@ -267,9 +351,24 @@ void BuildChats(SectionBuilder &builder) {
 		Config::SelectionNoQuoteButton);
 	AddEntinyToggle(
 		builder,
+		u"entiny/message-shot"_q,
+		tr::lng_entiny_message_shot(),
+		Config::MessageShot);
+	AddEntinyToggle(
+		builder,
 		u"entiny/show-forward-time"_q,
 		tr::lng_entiny_show_forward_time(),
 		Config::ShowForwardTime);
+	AddEntinyToggle(
+		builder,
+		u"entiny/forward-comment-after"_q,
+		tr::lng_entiny_forward_comment_after(),
+		Config::ForwardCommentAfter);
+	AddEntinyToggle(
+		builder,
+		u"entiny/remember-poll-settings"_q,
+		tr::lng_entiny_remember_poll_settings(),
+		Config::RememberPollSettings);
 	AddEntinyToggle(
 		builder,
 		u"entiny/no-forward-limit"_q,
@@ -456,6 +555,12 @@ void BuildRegex(SectionBuilder &builder) {
 		u"entiny/regex-clean"_q,
 		tr::lng_entiny_regex_clean(),
 		Config::RegexClean);
+	AddEntinyToggle(
+		builder,
+		u"entiny/regex-hide"_q,
+		tr::lng_entiny_regex_hide(),
+		Config::RegexHide,
+		Config::RegexClean.value());
 	AddEntinyToggle(
 		builder,
 		u"entiny/member-messages"_q,

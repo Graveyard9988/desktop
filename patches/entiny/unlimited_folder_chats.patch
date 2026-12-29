@@ -1,0 +1,242 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:06 +0200
+Subject: keep extra folder members locally.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  2 +
+ .../SourceFiles/boxes/choose_filter_box.cpp   | 12 ++++--
+ .../boxes/filters/edit_filter_box.cpp         | 12 ++++--
+ .../boxes/moderate_messages_box.cpp           |  5 ++-
+ .../SourceFiles/data/data_chat_filters.cpp    | 43 +++++++++++++------
+ .../settings/sections/settings_folders.cpp    |  8 +++-
+ 7 files changed, 61 insertions(+), 23 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1165,6 +1165,8 @@ PRIVATE
+     entiny/lang/entiny_lang.qrc
+     entiny/folders/entiny_local_folders.cpp
+     entiny/folders/entiny_local_folders.h
++    entiny/folders/entiny_unlimited_folder_chats.cpp
++    entiny/folders/entiny_unlimited_folder_chats.h
+     entiny/folders/entiny_system_folders.cpp
+     entiny/folders/entiny_system_folders.h
+     entiny/fonts/entiny_fonts.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -505,6 +505,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_local_custom_emoji_info" = "Sends Premium emoji as hidden links so other clients can still show them. Pair with Local Telegram Premium.";
+ "lng_entiny_mention_separator_bots" = "Apply separator to bots";
+ "lng_entiny_unlimited_pinned_chats" = "Unlimited pinned chats";
++"lng_entiny_unlimited_folder_chats" = "Unlimited chats in folders";
+ "lng_entiny_unread_chats_first" = "Unread chats first";
+ "lng_entiny_unread_chats_alphabetical" = "Unread chats A–Z";
+ "lng_entiny_unread_chats_alphabetical_info" = "Sort unread chats by name, read ones keep the usual order";
+@@ -10321,6 +10322,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_translation_glossary" = "One rule per line. Use term=replacement or a word alone to keep it unchanged.";
+ "lng_entiny_desc_typing_status_spoof" = "Lets you pick a temporary typing, recording or upload status from the chat menu until switched off.";
+ "lng_entiny_desc_unlimited_favorite_stickers" = "Removes the local cap on favorite stickers and GIFs; extra items stay on this device.";
++"lng_entiny_desc_unlimited_folder_chats" = "Add more chats to a folder than Telegram allows. Extra chats stay on this device.";
+ "lng_entiny_desc_unlimited_message_width" = "Lets plain text message bubbles expand wider on large windows.";
+ "lng_entiny_desc_unlimited_pinned_chats" = "Pin more chats than Telegram allows. Extra pins stay on this device.";
+ "lng_entiny_desc_unlimited_recent_stickers" = "Shows all recent stickers returned by Telegram instead of capping the list.";
+diff --git a/Telegram/SourceFiles/boxes/choose_filter_box.cpp b/Telegram/SourceFiles/boxes/choose_filter_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/choose_filter_box.cpp
++++ b/Telegram/SourceFiles/boxes/choose_filter_box.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
++#include "entiny/folders/entiny_unlimited_folder_chats.h"
+ #include "data/data_channel.h"
+ #include "data/data_user.h"
+ #include "history/history.h"
+@@ -434,7 +435,10 @@ void FillChooseFilterMenu(
+ 	const auto limit = [session = &controller->session()] {
+ 		return Data::PremiumLimits(session).dialogFiltersCurrent();
+ 	};
+-	if ((list.size() - 1) < limit()) {
++	const auto cloudCount = int(ranges::count_if(
++		history->owner().chatsFilters().list(),
++		[](const Data::ChatFilter &filter) { return filter.id() != 0; }));
++	if (cloudCount < limit()) {
+ 		menu->addAction(tr::lng_filters_create(tr::now), [=] {
+ 			const auto strong = weak.get();
+ 			if (!strong) {
+@@ -457,8 +461,10 @@ void FillChooseFilterMenu(
+ 			const auto saveAnd = [=](
+ 					const Data::ChatFilter &filter,
+ 					Fn<void(Data::ChatFilter)> next) {
+-				const auto updated = filter.withId(
+-					filter.id() ? filter.id() : chooseNextId());
++				const auto updated = ::Entiny::UnlimitedFolderChats::Capture(
++					session,
++					filter.withId(
++						filter.id() ? filter.id() : chooseNextId()));
+ 				session->api().request(MTPmessages_UpdateDialogFilter(
+ 					MTP_flags(MTPmessages_UpdateDialogFilter::Flag::f_filter),
+ 					MTP_int(updated.id()),
+diff --git a/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp b/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp
++++ b/Telegram/SourceFiles/boxes/filters/edit_filter_box.cpp
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "info/userpic/info_userpic_color_circle_button.h"
+ #include "entiny/folders/entiny_local_folders.h"
++#include "entiny/folders/entiny_unlimited_folder_chats.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+@@ -145,9 +146,9 @@ void EditExceptions(
+ 	const auto include = (options & Flag::Contacts) != Flags(0);
+ 	const auto rules = data->current();
+ 	const auto session = &window->session();
+-	const auto limit = Data::PremiumLimits(
+-		session
+-	).dialogFiltersChatsCurrent();
++	const auto limit = include
++		? ::Entiny::UnlimitedFolderChats::EditorLimit(session)
++		: Data::PremiumLimits(session).dialogFiltersChatsCurrent();
+ 	const auto showLimitReached = [=] {
+ 		window->show(Box(FilterChatsLimitBox, session, limit, include));
+ 	};
+@@ -1212,7 +1213,10 @@ void EditExistingFilter(
+ 	const auto doneCallback = [=](const Data::ChatFilter &result) {
+ 		Expects(id == result.id());
+ 
+-		const auto tl = result.tl();
++		const auto captured = ::Entiny::UnlimitedFolderChats::Capture(
++			session,
++			result);
++		const auto tl = captured.tl();
+ 		session->data().chatsFilters().apply(MTP_updateDialogFilter(
+ 			MTP_flags(MTPDupdateDialogFilter::Flag::f_filter),
+ 			MTP_int(id),
+diff --git a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
++++ b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_channel.h"
+ #include "data/data_chat.h"
+ #include "data/data_chat_filters.h"
++#include "entiny/folders/entiny_unlimited_folder_chats.h"
+ #include "data/data_chat_participant_status.h"
+ #include "data/data_histories.h"
+ #include "data/data_peer.h"
+@@ -438,7 +439,9 @@ void RemoveChatFromFilters(not_null<PeerData*> peer) {
+ 		if (!ranges::contains(removeFrom, filter.id())) {
+ 			continue;
+ 		}
+-		const auto result = filter.withoutAlways(history);
++		const auto result = ::Entiny::UnlimitedFolderChats::Capture(
++			&peer->session(),
++			filter.withoutAlways(history));
+ 		if (result == filter) {
+ 			continue;
+ 		}
+diff --git a/Telegram/SourceFiles/data/data_chat_filters.cpp b/Telegram/SourceFiles/data/data_chat_filters.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_chat_filters.cpp
++++ b/Telegram/SourceFiles/data/data_chat_filters.cpp
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
++#include "entiny/folders/entiny_unlimited_folder_chats.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "history/history.h"
+ #include "history/history_unread_things.h"
+@@ -114,20 +115,22 @@ ChatFilter ChatFilter::FromTL(
+ 			all.begin(),
+ 			all.end()
+ 		};
+-		return ChatFilter(
+-			data.vid().v,
+-			{
+-				Api::ParseTextWithEntities(&owner->session(), data.vtitle()),
+-				data.is_title_noanimate(),
+-			},
+-			qs(data.vemoticon().value_or_empty()),
+-			data.vcolor()
+-				? std::make_optional(data.vcolor()->v)
+-				: std::nullopt,
+-			flags,
+-			std::move(list),
+-			std::move(pinned),
+-			{ never.begin(), never.end() });
++		return ::Entiny::UnlimitedFolderChats::Merge(
++			&owner->session(),
++			ChatFilter(
++				data.vid().v,
++				{
++					Api::ParseTextWithEntities(&owner->session(), data.vtitle()),
++					data.is_title_noanimate(),
++				},
++				qs(data.vemoticon().value_or_empty()),
++				data.vcolor()
++					? std::make_optional(data.vcolor()->v)
++					: std::nullopt,
++				flags,
++				std::move(list),
++				std::move(pinned),
++				{ never.begin(), never.end() }));
+ 	}, [](const MTPDdialogFilterDefault &) {
+ 		return ChatFilter();
+ 	}, [&](const MTPDdialogFilterChatlist &data) {
+@@ -239,7 +242,19 @@ MTPDialogFilter ChatFilter::tl(FilterId replaceId) const {
+ 	}
+ 	auto include = QVector<MTPInputPeer>();
+ 	include.reserve(always.size());
++	const auto session = !always.empty()
++		? &always.front()->session()
++		: !_pinned.empty()
++		? &_pinned.front()->session()
++		: nullptr;
+ 	for (const auto &history : always) {
++		if (session
++			&& ::Entiny::UnlimitedFolderChats::OmitsFromServer(
++				session,
++				_id,
++				history)) {
++			continue;
++		}
+ 		include.push_back(history->peer->input());
+ 	}
+ 	auto title = MTP_textWithEntities(
+diff --git a/Telegram/SourceFiles/settings/sections/settings_folders.cpp b/Telegram/SourceFiles/settings/sections/settings_folders.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_folders.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_folders.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_premium_limits.h"
+ #include "data/data_session.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/folders/entiny_unlimited_folder_chats.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
+@@ -700,9 +701,14 @@ not_null<Ui::VerticalLayout*> SetupFoldersList(
+ 					updated = row.filter;
+ 				}
+ 			}
++			const auto captured = removed
++				? row.filter
++				: ::Entiny::UnlimitedFolderChats::Capture(
++					&controller->session(),
++					row.filter);
+ 			const auto tl = removed
+ 				? MTPDialogFilter()
+-				: row.filter.tl(newId);
++				: captured.tl(newId);
+ 			const auto removeChatlistWithChats = removed
+ 				&& row.filter.chatlist()
+ 				&& !row.removePeers.empty();

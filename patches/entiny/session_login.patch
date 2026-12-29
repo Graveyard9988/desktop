@@ -1,0 +1,246 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:47 +0200
+Subject: offer additional account login methods.
+
+---
+ Telegram/CMakeLists.txt                    |  2 +
+ Telegram/Resources/langs/lang.strings      | 14 ++++
+ Telegram/SourceFiles/intro/intro_start.cpp | 97 ++++++++++++++++++++++
+ Telegram/SourceFiles/intro/intro_start.h   |  7 ++
+ Telegram/SourceFiles/main/main_account.cpp | 22 +++++
+ Telegram/SourceFiles/main/main_account.h   |  1 +
+ 6 files changed, 143 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1194,6 +1194,8 @@ PRIVATE
+     entiny/confirm/entiny_confirm_reaction.h
+     entiny/crash/entiny_crash.cpp
+     entiny/crash/entiny_crash.h
++    entiny/accounts/entiny_session_login.cpp
++    entiny/accounts/entiny_session_login.h
+     entiny/datacenter/entiny_datacenter.cpp
+     entiny/datacenter/entiny_datacenter.h
+     entiny/deleted/entiny_archive.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -406,6 +406,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ "lng_intro_about" = "Welcome to the official Telegram Desktop app.\nIt's fast and secure.";
+ "lng_entiny_intro_about" = "A Telegram client you make your own.\nUnofficial, built on Telegram Desktop.";
++"lng_entiny_login_bot_token" = "Log in via bot token";
++"lng_entiny_login_bot_token_about" = "Log in as a bot with a token from @BotFather. Limited to Bot API capabilities.";
++"lng_entiny_login_bot_token_hint" = "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11";
++"lng_entiny_login_tdata" = "Import TData";
++"lng_entiny_login_tdata_passcode" = "Local passcode";
++"lng_entiny_login_tdata_failed" = "Could not read this TData folder.";
++"lng_entiny_login_tdata_account#one" = "Account {index}";
++"lng_entiny_login_tdata_account#other" = "Account {index}";
++"lng_entiny_login_auth_key" = "Log in with Auth Key";
++"lng_entiny_login_auth_key_about" = "Paste a 256-byte auth key in hex or base64, then enter the DC id.";
++"lng_entiny_login_auth_key_hint" = "Auth key";
++"lng_entiny_login_auth_key_dc" = "DC id";
++"lng_entiny_login_auth_key_user" = "User id (optional)";
++"lng_entiny_login_failed" = "Could not log in with these credentials.";
+ "lng_entiny_settings" = "entinyGram Settings";
+ "lng_entiny_whats_new" = "What's new";
+ "lng_entiny_unreleased" = "Unreleased";
+diff --git a/Telegram/SourceFiles/intro/intro_start.cpp b/Telegram/SourceFiles/intro/intro_start.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/intro/intro_start.cpp
++++ b/Telegram/SourceFiles/intro/intro_start.cpp
+@@ -7,13 +7,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "intro/intro_start.h"
+ 
++#include "boxes/abstract_box.h"
++#include "entiny/accounts/entiny_session_login.h"
+ #include "lang/lang_keys.h"
+ #include "intro/intro_qr.h"
+ #include "intro/intro_phone.h"
++#include "ui/boxes/confirm_box.h"
+ #include "ui/widgets/buttons.h"
+ #include "ui/widgets/labels.h"
+ #include "main/main_account.h"
+ #include "main/main_app_config.h"
++#include "styles/style_intro.h"
+ 
+ namespace Intro {
+ namespace details {
+@@ -26,10 +30,14 @@ StartWidget::StartWidget(
+ 	setMouseTracking(true);
+ 	setTitleText(rpl::single(u"entinyGram Desktop"_q));
+ 	setDescriptionText(tr::lng_entiny_intro_about());
++	setupLoginLinks();
+ 	show();
+ }
+ 
+ void StartWidget::submit() {
++	if (_importing) {
++		return;
++	}
+ 	account().destroyStaleAuthorizationKeys();
+ 	goNext<QrWidget>();
+ }
+@@ -51,5 +59,94 @@ void StartWidget::setInnerFocus() {
+ 	_nextButtonFocusRequests.fire({});
+ }
+ 
++void StartWidget::showLoginError(const QString &text) {
++	_importing = false;
++	Ui::show(Ui::MakeInformBox(text));
++}
++
++void StartWidget::setupLoginLinks() {
++	const auto fail = [=](QString text) {
++		showLoginError(text);
++	};
++	const auto started = [=] {
++		_importing = false;
++	};
++	const auto user = [=](const MTPUser &self) {
++		_importing = false;
++		finish(self);
++	};
++	const auto cancelled = [=] {
++		_importing = false;
++	};
++	_botToken = Ui::CreateChild<Ui::LinkButton>(
++		this,
++		tr::lng_entiny_login_bot_token(tr::now),
++		st::introLink);
++	_tdata = Ui::CreateChild<Ui::LinkButton>(
++		this,
++		tr::lng_entiny_login_tdata(tr::now),
++		st::introLink);
++	_authKey = Ui::CreateChild<Ui::LinkButton>(
++		this,
++		tr::lng_entiny_login_auth_key(tr::now),
++		st::introLink);
++	_botToken->show();
++	_tdata->show();
++	_authKey->show();
++	rpl::combine(
++		sizeValue(),
++		_botToken->widthValue(),
++		_tdata->widthValue(),
++		_authKey->widthValue()
++	) | rpl::on_next([=](QSize size, int bot, int tdata, int key) {
++		const auto top = contentTop()
++			+ st::introNextTop
++			+ st::introNextButton.height
++			+ st::introLinkTop;
++		_botToken->moveToLeft((size.width() - bot) / 2, top);
++		_tdata->moveToLeft(
++			(size.width() - tdata) / 2,
++			top + _botToken->height() + st::introLinkTop / 3);
++		_authKey->moveToLeft(
++			(size.width() - key) / 2,
++			top
++				+ _botToken->height()
++				+ _tdata->height()
++				+ 2 * (st::introLinkTop / 3));
++	}, lifetime());
++	_botToken->setClickedCallback([=] {
++		_importing = true;
++		::Entiny::SessionLogin::ShowBotToken(
++			this,
++			&account(),
++			[=](const MTPauth_Authorization &auth) {
++				_importing = false;
++				finish(auth);
++			},
++			fail,
++			cancelled);
++	});
++	_tdata->setClickedCallback([=] {
++		_importing = true;
++		::Entiny::SessionLogin::ShowTdata(
++			this,
++			&account(),
++			started,
++			user,
++			fail,
++			cancelled);
++	});
++	_authKey->setClickedCallback([=] {
++		_importing = true;
++		::Entiny::SessionLogin::ShowAuthKey(
++			this,
++			&account(),
++			started,
++			user,
++			fail,
++			cancelled);
++	});
++}
++
+ } // namespace details
+ } // namespace Intro
+diff --git a/Telegram/SourceFiles/intro/intro_start.h b/Telegram/SourceFiles/intro/intro_start.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/intro/intro_start.h
++++ b/Telegram/SourceFiles/intro/intro_start.h
+@@ -32,7 +32,14 @@ public:
+ 	void setInnerFocus() override;
+ 
+ private:
++	void setupLoginLinks();
++	void showLoginError(const QString &text);
++
+ 	rpl::event_stream<> _nextButtonFocusRequests;
++	Ui::LinkButton *_botToken = nullptr;
++	Ui::LinkButton *_tdata = nullptr;
++	Ui::LinkButton *_authKey = nullptr;
++	bool _importing = false;
+ 
+ };
+ 
+diff --git a/Telegram/SourceFiles/main/main_account.cpp b/Telegram/SourceFiles/main/main_account.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_account.cpp
++++ b/Telegram/SourceFiles/main/main_account.cpp
+@@ -643,4 +643,26 @@ void Account::resetAuthorizationKeys() {
+ 	local().writeMtpData();
+ }
+ 
++bool Account::entinyImportAuthorization(const QByteArray &serialized) {
++	Expects(_mtp != nullptr);
++
++	if (serialized.isEmpty() || sessionExists()) {
++		return false;
++	}
++	const auto old = base::take(_mtp);
++	auto config = std::make_unique<MTP::Config>(old->config());
++	setMtpAuthorization(serialized);
++	if (_mtpFields.keys.empty() || !_mtpFields.mainDcId) {
++		_mtpFields = MTP::Instance::Fields();
++		_mtpKeysToDestroy.clear();
++		_sessionUserId = 0;
++		_sessionUserSerialized.clear();
++		startMtp(std::move(config));
++		return false;
++	}
++	startMtp(std::move(config));
++	local().writeMtpData();
++	return sessionExists() || _sessionUserId == 0;
++}
++
+ } // namespace Main
+diff --git a/Telegram/SourceFiles/main/main_account.h b/Telegram/SourceFiles/main/main_account.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_account.h
++++ b/Telegram/SourceFiles/main/main_account.h
+@@ -107,6 +107,7 @@ public:
+ 	// Serialization.
+ 	[[nodiscard]] QByteArray serializeMtpAuthorization() const;
+ 	void setMtpAuthorization(const QByteArray &serialized);
++	[[nodiscard]] bool entinyImportAuthorization(const QByteArray &serialized);
+ 
+ 	void suggestMainDcId(MTP::DcId mainDcId);
+ 	void destroyStaleAuthorizationKeys();

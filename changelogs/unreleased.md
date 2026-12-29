@@ -2,18 +2,236 @@
 
 ### new
 
-- З виділеного тексту повідомлення можна додати нове або доповнити наявне правило вирізання тексту. ⚠️ не перевірено в застосунку
-- У меню учасника групи можна відкрити його повідомлення. ⚠️ не перевірено в застосунку
-- У профілі з’являється рядок обмежень: голосові, дзвінки, Premium, зірки або прихований час прочитання. ⚠️ не перевірено в застосунку
-- Перед входом у голосовий чат можна завжди питати, від чийого імені заходити. ⚠️ не перевірено в застосунку
-- У меню списку проксі можна сортувати, перевірити всі й скопіювати всі посилання. ⚠️ не перевірено в застосунку
+- У Windows можна дозволити сумісним локальним плагінам inuGram і exteraGram працювати протягом одного сеансу.
+- Вікно «Про програму» описує entinyGram Desktop і веде на наш GitHub та канал оновлень.
+- Налаштування entinyGram згруповані як в Android: інтерфейс, приватність і система.
+- Можна приховати свій номер телефону в профілі та в бічному меню.
+- Режим примари може ховати значок згадок і кнопку переходу в чатах, уже відкритих локально.
+- Унизу каналу з прив'язаною групою обговорення кнопка може відкривати групу замість вимикання звуку.
+- Значки entinyGram показуються в профілі, шапці чату й списку за живим реєстром, зокрема для розробників, тестерів, підтримки й каналів.
+- З виділеного тексту повідомлення можна додати нове або доповнити наявне правило вирізання тексту.
+- У меню учасника групи можна відкрити його повідомлення.
+- У профілі з’являється рядок обмежень: голосові, дзвінки, Premium, зірки або прихований час прочитання.
+- Перед входом у голосовий чат можна завжди питати, від чийого імені заходити.
+- У меню списку проксі можна сортувати, перевірити всі й скопіювати всі посилання.
+- З меню виділення можна зберегти до 50 повідомлень як картинку.
+- Можна увімкнути локальні папки адміністратора, ботів, непрочитаних, груп і каналів.
+- Можна об'єднати кілька папок в одну вкладку і перемикатися між спільним списком та окремою папкою.
+- Можна створювати локальні папки понад ліміт Telegram.
+- Натискання на виділену ціну в повідомленні перераховує її в обрану валюту.
+- Під час підготовки вихідних медіа можна показувати відсоток конвертації.
+- Можна видалити всі фото профілю, свої повідомлення в чаті або свої реакції.
+- Одиночне відео з галереї можна надіслати як кружечок.
+- Кружечки з камери і з галереї можна записувати в 512p.
+- Можна перекладати повідомлення через призначений AI-профіль, з попередніми повідомленнями як контекстом.
+- Можна переписувати текст у полі вводу через призначений AI-профіль.
+- Можна розшифровувати голосові й кружечки через призначений AI-профіль без Telegram Premium.
+- Із захищеного чату можна переслати фото, відео й альбом як нове повідомлення.
+- Локальні імена можуть задавати фото профілю, яке бачите лише ви.
+- Фото, відео й альбоми в дописах каналу можуть розтягуватися до ширини чату.
+- Повідомлення заблокованих користувачів у групах можна ховати спойлером замість повного приховування.
+- Локальні реакції можна ставити й на мітки в обраному.
+- Локальні імена можуть задавати юзернейм, який бачите лише ви.
+- Розмір часу й лічильників тепер діє і на повідомлення з медіа.
+- Можна увімкнути сніжинки в чатах і в шапці чату.
+- Підміна статусу набору працює й у прямих повідомленнях каналу.
+- Локальний Premium може задавати кольори імені та профілю лише на цьому пристрої.
+- Локальні імена можна експортувати й імпортувати як JSON.
+- Форматовані чернетки статей лишаються на цьому комп’ютері після перезапуску, якщо вимкнено вивантаження чернеток.
+- Режим примари може надсилати повідомлення як відкладені приблизно на 12 секунд, щоб надсилання не показувало вас у мережі.
+- Режим примари може входити в ефір або голосовий чат від імені доступного каналу чи групи, а не від себе.
+- Пошук за числовим ID і посилання `tg://user?id=` можуть відкрити профіль користувача, якого цей акаунт ще не бачив.
+- Збережені видалені повідомлення лишаються в чаті після перезапуску.
+- Самознищувані медіа більше не зникають з чату після закінчення таймера, поки увімкнено їх збереження.
+- Режим примари може позначати чати прочитаними лише на цьому комп’ютері й зберігати цей лічильник після перезапуску.
+- Збережені одноразові й самознищувані медіа лишаються в чаті після перезапуску.
+- Розшифровка голосових через Gemini використовує generateContent.
+- Якщо режим примари не може сховати вас в ефірі, голосовому чаті чи live-історії, можна питати, увійти від себе або не входити.
+- Можна писати в прив’язану групу обговорення без вступу, якщо група цього не вимагає.
+- Коли досягнуто ліміту закріплень, можна одразу увімкнути необмежені локальні закріплення.
+- Результат інлайн-бота можна надіслати як звичайне повідомлення без позначки via, зокрема в чатах, де інлайн-боти обмежені.
+- З меню панелі наліпок можна надіслати наліпку без посилання на її набір, зокрема WebM.
+- Можна робити стислий виклад довгих вхідних дописів через призначений AI-профіль без Telegram Premium.
+- Можна додавати в папку більше чатів, ніж дозволяє сервер Telegram.
+- Прев’ю посилань може йти через хости заміни, а з меню повідомлення можна перезавантажити прев’ю.
+- Збережені одноразові фото й відео можуть з’являтися в медіа профілю.
+- Повідомлення за регулярними виразами можна ховати, а список чатів показує останнє невідфільтроване повідомлення.
+- Своє повідомлення можна спалити з меню: в інших його більше немає, а ваша копія лишається в чаті.
+- Можна отримувати сповіщення, коли особистий чат або група прочитує ваші повідомлення.
+- Журнал змін контактів може зберігати до 10 попередніх фото кожного контакту.
+- Під час надсилання відео, більших за Full HD, у повзунку якості з’являється ступінь 2K.
+- Підписи до фото й відео можна писати до 65 536 символів; після доставки зайвий текст іде окремими відповідями.
+- Неповне завантаження файлу можна вважати помилкою.
+- З меню групового дзвінка або кліком по емодзі ключа можна відкрити відомості про дзвінок.
+- У меню вкладень можна надіслати файли, фото, відео й музику зі Збереженого.
+- Посилання-запрошення на приватний канал можна відкрити для читання й вийти, закривши чат.
+- Під час пересилання розширеного допису можна сховати автора або підпис: допис іде копією, зокрема у відповіді з пересиланням.
+- З використання сховища можна очистити кеш, медіа й збережені видалені повідомлення, лишивши вхід і налаштування.
+- Архів видалених повідомлень можна експортувати в ZIP із вкладеннями й імпортувати назад із JSON або ZIP.
+- Архів можна імпортувати з JSON або ZIP Android і з бази AyuGram.
+- Якщо вкладень AyuGram немає біля бази, можна вибрати їхню теку.
+- Імпорт Android-архіву звіряє невідомий від’ємний id діалогу з уже відкритим чатом, каналом або повідомленням.
+- Можна дозволити звичайний HTTP для AI-провайдерів у довіреній локальній мережі.
+- Перекладач може використовувати LibreTranslate, Google Cloud Translation, DeepL або Microsoft Azure.
+- Можна перевірити провайдера перекладу, обрати стиль LLM-перекладу, повторити Google через Bing, потім MyMemory, і перекласти повідомлення іншим сервісом.
+- Клік по значку entinyGram відкриває картку з номером підтримки, якщо він є в реєстрі.
+- Один розширений допис можна відредагувати перед пересиланням копією.
+- Фото або файл можна скопіювати з меню повідомлення й вставити в іншу програму, зокрема після завантаження.
+- Можна сховати кнопку меню з трьома крапками над списком чатів.
+- На стартовому екрані можна увійти за токеном бота, з теки TData або за Auth Key.
+- Можна сховати аватарку в шапці чату.
+- Можна сховати хвостики бульбашок повідомлень.
+- Довгі повідомлення й пости можна скорочувати, решту відкриває «Показати більше».
+- Коментар під час пересилання можна надсилати після пересланих повідомлень.
+- Відео, надіслане як файл, можна дивитися у вбудованому програвачі під час завантаження.
+- Кружечки в чаті можна не відтворювати автоматично.
+- Пошук у чаті розуміє from:, type:, ext:, after:, before:, фрази, виключення, регулярні вирази й регістр.
+- Профіль можна відкривати одразу на вкладці «Медіа», якщо вона є.
+- Під час створення опитування можна запам’ятовувати кілька відповідей, відкриті відповіді й перемішування.
+- У списку закладок з’являються фільтри каналів, груп, людей і ботів, коли ці типи змішані.
+- Прев’ю посилання можна закривати спойлером, коли саме посилання сховане під спойлером.
+- Фільтр залго також прибирає зайві знаки в іменах, профілях, прев’ю, історіях і сповіщеннях.
+- З пошуку чатів можна відкрити посилання Telegram або юзернейм.
+- Набір наліпок або емодзі можна оновити з меню перегляду набору.
+- Показується сповіщення, коли Telegram далі не може доставити повідомлення, а клієнт ще повторює спроби.
+- Після вибору людини в списку контактів або учасників можна лишати текст пошуку.
+- Підказку згадки можна клацнути правою кнопкою і вставити свою видиму назву.
+- Під час перегляду GIF можна показувати смугу перемотування.
+- Фото й відео, надіслані як файли, можуть іти під нейтральною назвою замість початкової.
+- Можна пришвидшити завантаження файлів.
+- Анімовані аватари можна показувати як звичайні фото.
+- Перевірка приватності показує поточні правила акаунта і відкриває відповідний екран.
+- Кілька вибраних захищених повідомлень можна переслати як нові.
+- Можна автоматично перекладати кожен чат, коли виявлено іншу мову.
+- Пошук у чаті може ховати повідомлення, які не збіглися.
+- Профіль групи обговорення може показувати останній допис пов’язаного каналу.
+- Можна приховати кнопку резюме біля довгих дописів.
+- Платну зірку можна приховати і в виборі реакцій.
+- Приховану кнопку «Надіслати від імені» можна знову показати ПКМ по кнопці емодзі.
+
+### fixed
+
+- Довгі назви рядків у налаштуваннях entinyGram переносяться замість обрізання.
+- Значок взаємного контакту знову з'являється в основному списку контактів.
+- Наведення на кількість переглядів у дописі каналу показує точні перегляди та поширення.
+- Текст на пігулках музики та балансу в профілі став більшим.
+- Відновлення видаленого повідомлення більше не викидає копію з тимчасового кешу, якщо архів не читається.
 
 ## en
 
 ### new
 
-- Selected message text can be added to a new or existing text-cutting rule. ⚠️ not tested in the app
-- A group member’s messages can be opened from the member list menu. ⚠️ not tested in the app
-- Profiles can show a restrictions row for blocked voice messages or calls, Premium or Stars writing, or hidden read time. ⚠️ not tested in the app
-- Joining a voice chat can always ask which identity to use. ⚠️ not tested in the app
-- The proxy list menu can sort, check all proxies and copy all links. ⚠️ not tested in the app
+- On Windows you can allow compatible local inuGram and exteraGram plugins to run for one session.
+- The About dialog describes entinyGram Desktop and opens our GitHub and updates channel.
+- entinyGram settings are grouped like the Android app: interface, privacy and system.
+- You can hide your phone number in your profile and the side menu.
+- Ghost mode can hide the mention badge and jump button in chats you already opened locally.
+- The bottom bar of a joined channel with a linked discussion group can open that group instead of toggling mute.
+- entinyGram badges show on profiles, chat headers and the chat list from the live registry, including developer, tester, supporter and channel badges.
+- Selected message text can be added to a new or existing text-cutting rule.
+- A group member’s messages can be opened from the member list menu.
+- Profiles can show a restrictions row for blocked voice messages or calls, Premium or Stars writing, or hidden read time.
+- Joining a voice chat can always ask which identity to use.
+- The proxy list menu can sort, check all proxies and copy all links.
+- The selection menu can save up to 50 messages as a picture.
+- Local folders can show administrator chats, bots, unread chats, groups and channels.
+- Several folders can share one tab, with a second bar for the combined list or a single folder.
+- You can create local folders beyond Telegram's folder limit.
+- Tapping a highlighted price in a message converts it to the chosen currency.
+- Outgoing media can show the conversion percentage while it is being prepared.
+- You can delete all profile photos, your messages in a chat, or your reactions.
+- A single gallery video can be sent as a round video note.
+- Camera rounds and gallery rounds can use 512p.
+- Messages can be translated through the assigned AI profile, with earlier messages as context.
+- Composer text can be rewritten through the assigned AI profile.
+- Voice and round video messages can be transcribed through the assigned AI profile without Telegram Premium.
+- Photos, videos and albums from a protected chat can be forwarded as a new message.
+- Local names can set a profile photo that only you see.
+- Photos, videos and albums in channel posts can stretch toward the chat width.
+- Messages from blocked users in groups can be covered with a spoiler instead of being hidden completely.
+- Local reactions can also be placed on Saved Messages tags.
+- Local names can set a username that only you see.
+- The time and counters size now also applies to messages with media.
+- Snowflakes can fall over chats and the chat header.
+- Typing status spoof now works in channel direct messages.
+- Local Premium can set your name and profile colors on this device without a subscription.
+- Local names can be exported and imported as JSON.
+- Formatted article drafts stay on this computer after a restart when draft uploading is off.
+- Ghost mode can send messages as scheduled about 12 seconds ahead so sending does not show you online.
+- Ghost mode can join a live stream or voice chat as an available channel or group identity instead of yourself.
+- Searching by numeric ID and `tg://user?id=` links can open a profile of a user this account has not seen yet.
+- Kept deleted messages stay in the chat after a restart.
+- Self-destructing media no longer leaves the chat when its timer ends while keeping it is on.
+- Ghost mode can mark chats as read on this computer only and keep that unread counter after a restart.
+- Kept view-once and self-destructing media stay in the chat after a restart.
+- Voice transcription through Gemini uses generateContent.
+- When Ghost Mode cannot hide you in a live stream, voice chat or live story, you can be asked, join as yourself, or stay out.
+- You can write in a linked discussion group without joining it when the group does not require joining.
+- When the pin limit is reached, you can turn on unlimited local pins from the same prompt.
+- An inline bot result can be sent as a regular message without the via label, including in chats that restrict inline bots.
+- The sticker panel menu can send a sticker without a link to its pack, including WebM.
+- Long incoming posts can be summarized through the assigned AI profile without Telegram Premium.
+- A folder can include more chats than Telegram's server allows.
+- Link previews can go through replacement hosts, and a message menu can reload a preview.
+- Kept view-once photos and videos can appear in profile media.
+- Messages that match regex rules can be hidden, and the chat list shows the last unfiltered message.
+- You can burn your own message from the message menu: others lose it and your copy stays in the chat.
+- You can get an alert when a private chat or group reads your messages.
+- The contact change log can keep up to 10 previous photos of each contact.
+- Sending videos larger than Full HD can add a 2K step to the quality slider.
+- Photo and video captions can be up to 65,536 characters; overflow is sent as replies after delivery.
+- An incomplete file download can be treated as a failure.
+- Call details can be opened from the group call menu or by clicking the call key emojis.
+- The attach menu can send files, photos, videos and music from Saved Messages.
+- A private channel invite can open the channel to read, and closing the chat leaves it.
+- Forwarding a rich post can hide the sender or caption by sending a copy, including when replying with a forward.
+- Storage usage can clear cache, media and saved deleted messages while keeping login and settings.
+- The deleted-message archive can be exported as a ZIP with attachments and imported back from JSON or ZIP.
+- The archive can be imported from an Android JSON or ZIP and from an AyuGram database.
+- If AyuGram attachments are not next to the database, you can pick their folder.
+- Android archive import matches an unknown negative dialog id to a chat, channel, or message that is already loaded.
+- Plain HTTP can be allowed for AI providers on a trusted local network.
+- The translator can use LibreTranslate, Google Cloud Translation, DeepL or Microsoft Azure.
+- You can test the translation provider, pick an LLM translation style, retry Google through Bing then MyMemory, and translate a message with another provider.
+- Clicking an entinyGram badge opens a card with the supporter number when the registry has one.
+- A single rich post can be edited before it is forwarded as a copy.
+- A photo or file can be copied from the message menu and pasted into another app, including after it finishes downloading.
+- The three-dot menu button above the chat list can be hidden.
+- The start screen can log in with a bot token, a TData folder, or an auth key.
+- The chat header avatar can be hidden.
+- Message bubble tails can be hidden.
+- Long messages and posts can be shortened, with Show more at the end.
+- A comment typed while forwarding can be sent after the forwarded messages.
+- A video sent as a file can play in the built-in player while it downloads.
+- Round videos in chats can skip silent autoplay.
+- Chat search understands from:, type:, ext:, after:, before:, phrases, exclusions, regex and letter case.
+- Profiles can open on the Media tab when that tab is available.
+- Creating a poll can remember multiple answers, open answers and shuffle.
+- The bookmarks list shows channel, group, people and bot filters when those kinds are mixed.
+- A link preview can stay covered with a spoiler when the generating link is hidden under a spoiler.
+- The zalgo filter also strips stacked marks from names, profiles, previews, stories and notifications.
+- Chat search can open a Telegram link or username.
+- A sticker or emoji pack can be refreshed from the pack preview menu.
+- A notice appears when Telegram keeps failing to deliver a message while the app is still retrying.
+- Contact and member pickers can keep the search text after someone is chosen.
+- A mention suggestion can be right-clicked to insert a custom visible name.
+- GIF viewing can show a seek bar and playback controls.
+- Photos and videos sent as files can use a neutral name instead of the original file name.
+- File downloads can use a larger window to finish sooner.
+- Animated avatars can be shown as still photos.
+- A privacy check shows the current account rules and opens the matching screen.
+- Several selected protected messages can be forwarded as new messages.
+- Every chat can be translated automatically when another language is detected.
+- Chat search can hide messages that did not match.
+- A discussion group's profile can show the linked channel's last post.
+- The summarize button beside long posts can be hidden.
+- The paid Star can also be hidden in the reaction picker.
+- A hidden Send As button can be shown again by right-clicking the emoji button.
+
+### fixed
+
+- Long entinyGram settings titles wrap instead of being cut off.
+- The mutual contact icon shows again in the main contacts list.
+- Hovering the views count on a channel post shows exact views and shares.
+- Profile music and balance pills use larger text.
+- Restoring a deleted message no longer drops the temporary copy when the archive cannot be read.

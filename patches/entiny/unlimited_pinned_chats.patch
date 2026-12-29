@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  "lng_entiny_unread_chats_first" = "Unread chats first";
  "lng_entiny_unread_chats_alphabetical" = "Unread chats A–Z";
  "lng_entiny_unread_chats_alphabetical_info" = "Sort unread chats by name, read ones keep the usual order";
-@@ -10213,6 +10214,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10212,6 +10213,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_typing_status_spoof" = "Lets you pick a temporary typing, recording or upload status from the chat menu until switched off.";
  "lng_entiny_desc_unlimited_favorite_stickers" = "Removes the local cap on favorite stickers and GIFs; extra items stay on this device.";
  "lng_entiny_desc_unlimited_message_width" = "Lets plain text message bubbles expand wider on large windows.";

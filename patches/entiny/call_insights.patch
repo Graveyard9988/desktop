@@ -1,0 +1,120 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:46 +0200
+Subject: show call details.
+
+---
+ Telegram/CMakeLists.txt                         |  2 ++
+ Telegram/Resources/langs/lang.strings           | 17 +++++++++++++++++
+ Telegram/SourceFiles/calls/calls_panel.cpp      |  8 ++++++++
+ .../calls/group/calls_group_menu.cpp            |  9 +++++++++
+ 4 files changed, 36 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -578,6 +578,8 @@ PRIVATE
+     calls/calls_call.h
+     calls/calls_emoji_fingerprint.cpp
+     calls/calls_emoji_fingerprint.h
++    entiny/calls/entiny_call_insights.cpp
++    entiny/calls/entiny_call_insights.h
+     calls/calls_instance.cpp
+     calls/calls_instance.h
+     calls/calls_panel.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9985,6 +9985,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
+ "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
++"lng_entiny_call_insights" = "Show call details";
++"lng_entiny_call_info" = "Call details";
++"lng_entiny_call_info_state" = "State";
++"lng_entiny_call_info_duration" = "Duration";
++"lng_entiny_call_info_video" = "Video";
++"lng_entiny_call_info_participants" = "Participants";
++"lng_entiny_call_info_volume" = "Volume";
++"lng_entiny_call_info_muted" = "Muted";
++"lng_entiny_call_info_muted_by_admin" = "Muted by admin";
++"lng_entiny_call_info_muted_by_you" = "Muted by you";
++"lng_entiny_call_info_hand" = "Hand raised";
++"lng_entiny_call_info_camera" = "Camera";
++"lng_entiny_call_info_screen" = "Screen sharing";
++"lng_entiny_call_info_recording" = "Recording since";
++"lng_entiny_call_info_scheduled" = "Scheduled for";
++"lng_entiny_call_info_live_stream" = "Live stream";
+ "lng_entiny_ai_compose" = "Rewrite composer text with the assigned AI profile";
+ "lng_entiny_ai_compose_failed" = "AI rewrite failed";
+ "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
+@@ -10151,6 +10167,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_bookmarks_enabled" = "Lets you bookmark messages in an encrypted per-account list.";
+ "lng_entiny_desc_burn_message" = "Adds Burn to your messages: deletes them for the other side while keeping your copy in the chat.";
+ "lng_entiny_desc_bypass_gif_restrictions" = "Send a cached GIF as a regular video when a group restricts GIFs.";
++"lng_entiny_desc_call_insights" = "Open from the group call menu or by clicking the call key emojis. Shows IDs and hidden settings; peer IPs stay masked.";
+ "lng_entiny_desc_channel_bottom_discuss" = "In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications.";
+ "lng_entiny_desc_chat_list_sender_avatar" = "Shows a small avatar of the last sender before the message text in group chats.";
+ "lng_entiny_desc_chats_datacenter" = "Shows the datacenter number next to the ID in profiles, based on the profile photo.";
+diff --git a/Telegram/SourceFiles/calls/calls_panel.cpp b/Telegram/SourceFiles/calls/calls_panel.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/calls_panel.cpp
++++ b/Telegram/SourceFiles/calls/calls_panel.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "calls/group/calls_group_invite_controller.h"
+ #include "calls/ui/calls_device_menu.h"
+ #include "calls/calls_emoji_fingerprint.h"
++#include "entiny/calls/entiny_call_insights.h"
+ #include "calls/calls_instance.h"
+ #include "calls/calls_signal_bars.h"
+ #include "calls/calls_userpic.h"
+@@ -71,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_chat_helpers.h"
+ 
+ #include <QtWidgets/QApplication>
++#include <QtGui/QMouseEvent>
+ #include <QtGui/QWindow>
+ #include <QtCore/QTimer>
+ #include <QtSvg/QSvgRenderer>
+@@ -1855,6 +1857,12 @@ void Panel::stateChanged(State state) {
+ 			_fingerprint = nullptr;
+ 		} else if (!_fingerprint) {
+ 			_fingerprint = CreateFingerprintAndSignalBars(widget(), _call);
++			_fingerprint->events() | rpl::on_next([=](not_null<QEvent*> e) {
++				if (_call && e->type() == QEvent::MouseButtonRelease
++					&& static_cast<QMouseEvent*>(e.get())->button() == Qt::LeftButton) {
++					::Entiny::CallInsights::Show(_call, uiShow());
++				}
++			}, _fingerprint->lifetime());
+ 			updateControlsGeometry();
+ 		}
+ 	}
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_menu.cpp b/Telegram/SourceFiles/calls/group/calls_group_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_menu.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_group_menu.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "calls/group/calls_group_menu.h"
+ 
++#include "entiny/calls/entiny_call_insights.h"
++#include "entiny/config/entiny_config.h"
+ #include "calls/group/calls_group_call.h"
+ #include "calls/group/calls_group_settings.h"
+ #include "calls/group/calls_group_panel.h"
+@@ -580,6 +582,13 @@ void FillMenu(
+ 			showBox(Box(SettingsBox, strong));
+ 		}
+ 	});
++	if (::Entiny::Config::CallInsights.current()) {
++		menu->addAction(tr::lng_entiny_call_info(tr::now), [=] {
++			if (const auto strong = weak.get()) {
++				::Entiny::CallInsights::ShowGroup(strong, showBox);
++			}
++		});
++	}
+ 	const auto finish = [=] {
+ 		if (const auto strong = weak.get()) {
+ 			showBox(Box(

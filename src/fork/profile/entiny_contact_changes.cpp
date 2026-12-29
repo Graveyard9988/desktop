@@ -1,15 +1,22 @@
 #include "entiny/profile/entiny_contact_changes.h"
 
 #include "base/unixtime.h"
+#include "data/data_peer.h"
 #include "data/data_user.h"
 #include "entiny/config/entiny_config.h"
 #include "entiny/vault/entiny_vault_file.h"
 #include "lang/lang_keys.h"
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
+#include "ui/abstract_button.h"
 #include "ui/layers/generic_box.h"
+#include "ui/painter.h"
 #include "ui/widgets/labels.h"
+#include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
+
+#include <QtCore/QBuffer>
+#include <QtGui/QImageWriter>
 
 #include <deque>
 #include <map>
@@ -17,14 +24,19 @@
 namespace Entiny::ContactChanges {
 namespace {
 
-constexpr auto kSchema = quint32(1);
+constexpr auto kSchema1 = quint32(1);
+constexpr auto kSchema = quint32(2);
 constexpr auto kMaxChanges = 200;
+constexpr auto kMaxPhotos = 10;
+constexpr auto kPhotoSide = 96;
+constexpr auto kPhotoMaxBytes = 1024 * 1024;
 
 struct Change {
 	Field field = Field::FirstName;
 	TimeId date = 0;
 	QString before;
 	QString after;
+	QByteArray photo;
 };
 
 struct Entry {
@@ -43,7 +55,7 @@ struct Store {
 				<< qint32(info.photoChangeDate) << quint32(entry.changes.size());
 			for (const auto &change : entry.changes) {
 				stream << quint8(change.field) << qint32(change.date)
-					<< change.before << change.after;
+					<< change.before << change.after << change.photo;
 			}
 		}
 	}) {
@@ -51,7 +63,7 @@ struct Store {
 		stream.setVersion(QDataStream::Qt_5_1);
 		auto schema = quint32();
 		stream >> schema;
-		while (schema == kSchema && !stream.atEnd()) {
+		while ((schema == kSchema || schema == kSchema1) && !stream.atEnd()) {
 			auto id = quint64();
 			auto entry = Entry();
 			auto count = quint32();
@@ -65,6 +77,9 @@ struct Store {
 				auto field = quint8();
 				auto change = Change();
 				stream >> field >> change.date >> change.before >> change.after;
+				if (schema == kSchema) {
+					stream >> change.photo;
+				}
 				if (field <= quint8(Field::Photo)) {
 					change.field = Field(field);
 					entry.changes.push_back(std::move(change));
@@ -120,33 +135,125 @@ QString Format(const Change &change) {
 	return langDateTime(base::unixtime::parse(change.date)) + u'\n' + text;
 }
 
-void ChangesBox(not_null<Ui::GenericBox*> box, not_null<PeerData*> peer) {
-	box->setTitle(tr::lng_entiny_contact_changes());
-	box->setWidth(st::boxWideWidth);
-	const auto entry = Find(*peer);
-	auto rows = QStringList();
-	if (entry) {
-		for (auto i = entry->changes.rbegin(); i != entry->changes.rend(); ++i) {
-			rows.push_back(Format(*i));
+void TrimPhotos(std::deque<Change> &changes) {
+	auto kept = 0;
+	for (auto i = changes.rbegin(); i != changes.rend(); ++i) {
+		if (i->photo.isEmpty()) {
+			continue;
+		}
+		if (++kept > kMaxPhotos) {
+			i->photo.clear();
 		}
 	}
-	const auto label = box->addRow(object_ptr<Ui::FlatLabel>(
-		box,
-		rows.isEmpty() ? tr::lng_entiny_contact_changes_empty(tr::now)
-			: rows.join(u"\n\n"_q),
-		st::boxLabel));
-	label->setBreakEverywhere(true);
-	label->setSelectable(true);
+}
+
+void PhotoBox(not_null<Ui::GenericBox*> box, QImage image) {
+	box->setTitle(tr::lng_entiny_contact_photo());
+	const auto side = std::min({ 512, image.width(), image.height() });
+	const auto preview = image.scaled(
+		side,
+		side,
+		Qt::KeepAspectRatio,
+		Qt::SmoothTransformation);
+	const auto widget = box->addRow(object_ptr<Ui::RpWidget>(box));
+	widget->resize(preview.size());
+	widget->paintRequest(
+	) | rpl::on_next([=] {
+		auto p = QPainter(widget);
+		p.drawImage(QRect(QPoint(), preview.size()), preview);
+	}, widget->lifetime());
 	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 }
 
+void ChangesBox(
+		not_null<Ui::GenericBox*> box,
+		not_null<Window::SessionController*> controller,
+		not_null<PeerData*> peer) {
+	box->setTitle(tr::lng_entiny_contact_changes());
+	box->setWidth(st::boxWideWidth);
+	const auto entry = Find(*peer);
+	if (!entry || entry->changes.empty()) {
+		const auto label = box->addRow(object_ptr<Ui::FlatLabel>(
+			box,
+			tr::lng_entiny_contact_changes_empty(tr::now),
+			st::boxLabel));
+		label->setBreakEverywhere(true);
+		box->addButton(tr::lng_close(), [=] { box->closeBox(); });
+		return;
+	}
+	const auto layout = box->verticalLayout();
+	for (auto i = entry->changes.rbegin(); i != entry->changes.rend(); ++i) {
+		const auto label = layout->add(
+			object_ptr<Ui::FlatLabel>(layout, Format(*i), st::boxLabel),
+			st::boxRowPadding);
+		label->setBreakEverywhere(true);
+		label->setSelectable(true);
+		if (!Config::SaveContactPhotos.current() || i->photo.isEmpty()) {
+			continue;
+		}
+		const auto image = QImage::fromData(i->photo, "JPEG");
+		if (image.isNull()) {
+			continue;
+		}
+		const auto thumb = image.scaled(
+			kPhotoSide,
+			kPhotoSide,
+			Qt::KeepAspectRatio,
+			Qt::SmoothTransformation);
+		const auto button = layout->add(
+			object_ptr<Ui::AbstractButton>(layout),
+			st::boxRowPadding);
+		button->resize(thumb.size());
+		button->paintRequest(
+		) | rpl::on_next([=] {
+			auto p = QPainter(button);
+			p.drawImage(QRect(QPoint(), thumb.size()), thumb);
+		}, button->lifetime());
+		button->setClickedCallback([=] {
+			controller->show(Box(PhotoBox, image));
+		});
+	}
+	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
+}
+
+}
+
+QByteArray CapturePhoto(not_null<UserData*> user) {
+	if (!Config::SaveUserInfo.current()
+		|| !Config::SaveContactPhotos.current()
+		|| !user->isContact()
+		|| user->isSelf()
+		|| user->isBot()
+		|| !user->hasUserpic()) {
+		return {};
+	}
+	auto view = user->createUserpicView();
+	const auto image = user->userpicCloudImage(view);
+	if (!image || image->isNull()) {
+		user->loadUserpic();
+		return {};
+	}
+	const auto scaled = image->scaled(
+		kPhotoSide,
+		kPhotoSide,
+		Qt::KeepAspectRatio,
+		Qt::SmoothTransformation);
+	auto bytes = QByteArray();
+	auto buffer = QBuffer(&bytes);
+	auto writer = QImageWriter(&buffer, "JPEG");
+	writer.setQuality(82);
+	if (!writer.write(scaled) || bytes.size() > kPhotoMaxBytes) {
+		return {};
+	}
+	return bytes;
 }
 
 void Record(
 		not_null<UserData*> user,
 		Field field,
 		const QString &before,
-		const QString &after) {
+		const QString &after,
+		QByteArray photo) {
 	if (!Config::SaveUserInfo.current() || !user->isLoaded()
 		|| user->isSelf() || before == after) {
 		return;
@@ -161,7 +268,9 @@ void Record(
 		.date = base::unixtime::now(),
 		.before = before,
 		.after = after,
+		.photo = (field == Field::Photo) ? std::move(photo) : QByteArray(),
 	});
+	TrimPhotos(changes);
 	store.file.changed();
 }
 
@@ -202,7 +311,7 @@ void AddAction(
 		return;
 	}
 	add(tr::lng_entiny_contact_changes(tr::now), [=] {
-		controller->show(Box(ChangesBox, peer));
+		controller->show(Box(ChangesBox, controller, peer));
 	}, &st::menuIconInfo);
 }
 

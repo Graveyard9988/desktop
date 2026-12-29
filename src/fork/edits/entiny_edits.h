@@ -45,6 +45,10 @@ void VisitArchive(
 	not_null<Main::Session*> session,
 	Fn<void(FullMsgId, const Version&)> visit,
 	Fn<void()> done);
+void Restore(
+	not_null<Main::Session*> session,
+	FullMsgId id,
+	std::vector<Version> versions);
 
 void AddAction(
 	not_null<::Ui::PopupMenu*> menu,

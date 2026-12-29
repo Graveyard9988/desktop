@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:59 +0200
+Subject: restore retained single view media.
+
+---
+ Telegram/SourceFiles/data/data_session.cpp    | 19 +++++++++++++++++--
+ Telegram/SourceFiles/history/history.cpp      | 17 +++++++++++++----
+ Telegram/SourceFiles/history/history_item.cpp |  5 +++++
+ Telegram/SourceFiles/history/history_item.h   |  3 +++
+ 4 files changed, 38 insertions(+), 6 deletions(-)
+
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_archive.h"
+ #include "entiny/deleted/entiny_burn.h"
+ #include "entiny/chats/entiny_long_captions.h"
++#include "entiny/restrictions/entiny_restrictions.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+ #include "main/main_app_config.h"
+@@ -3242,6 +3243,7 @@ bool Session::updateExistingMessage(const MTPDmessage &data) {
+ 	}
+ 	existing->applySentMessage(data);
+ 	::Entiny::Deleted::Remember(existing);
++	::Entiny::Restrictions::RestoreViewOnceItem(existing);
+ 	const auto result = (existing->mainView() != nullptr);
+ 	if (result) {
+ 		stickers().checkSavedGif(existing);
+@@ -3416,9 +3418,20 @@ void Session::checkTTLs() {
+ 		expired.insert(expired.end(), items.begin(), items.end());
+ 	}
+ 	if (!expired.empty()) {
+-		notifyItemsAboutToBeDestroyed(expired);
++		auto destroy = std::vector<not_null<HistoryItem*>>();
++		destroy.reserve(expired.size());
+ 		for (const auto &item : expired) {
+-			item->destroy();
++			if (::Entiny::Restrictions::KeepsViewOnce(item)) {
++				item->entinyClearTTL();
++			} else {
++				destroy.push_back(item);
++			}
++		}
++		if (!destroy.empty()) {
++			notifyItemsAboutToBeDestroyed(destroy);
++			for (const auto &item : destroy) {
++				item->destroy();
++			}
+ 		}
+ 	}
+ 	scheduleNextTTLs();
+@@ -3563,6 +3576,7 @@ void Session::processMessagesDeleted(
+ 			}
+ 		}
+ 	}
++	::Entiny::Restrictions::KeepDeletedViewOnce(toDestroy);
+ 	::Entiny::Deleted::Keep(toDestroy);
+ 	if (!toDestroy.empty()) {
+ 		notifyItemsAboutToBeDestroyed(toDestroy);
+@@ -3590,6 +3604,7 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
+ 			::Entiny::Archive::Recover(_session, FullMsgId(PeerId(), messageId.v));
+ 		}
+ 	}
++	::Entiny::Restrictions::KeepDeletedViewOnce(toDestroy);
+ 	::Entiny::Deleted::Keep(toDestroy);
+ 	if (!toDestroy.empty()) {
+ 		notifyItemsAboutToBeDestroyed(toDestroy);
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
++#include "entiny/restrictions/entiny_restrictions.h"
+ 
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_item_preview.h"
+@@ -640,19 +641,26 @@ not_null<HistoryItem*> History::createItem(
+ 		MessageFlags localFlags,
+ 		bool detachExistingItem,
+ 		bool newMessage) {
+-	owner().fillMessagePeers(peer->id, message);
++	const auto saved = ::Entiny::Restrictions::SavedViewOnceMessage(
++		&session(),
++		peer->id,
++		id);
++	const auto &source = saved ? *saved : message;
++	owner().fillMessagePeers(peer->id, source);
+ 	if (const auto result = owner().message(peer, id)) {
+ 		if (detachExistingItem) {
+ 			result->removeMainView(Data::ViewRemovalReason::Detached);
+ 		}
+-		if (result->needsUpdateForVideoQualities(message)) {
+-			owner().updateEditedMessage(message);
++		if (result->needsUpdateForVideoQualities(source)) {
++			owner().updateEditedMessage(source);
+ 		}
++		::Entiny::Restrictions::RestoreViewOnceItem(result);
+ 		return result;
+ 	}
+-	const auto result = message.match([&](const auto &data) {
++	const auto result = source.match([&](const auto &data) {
+ 		return makeMessage(id, data, localFlags);
+ 	});
++	::Entiny::Restrictions::RememberViewOnce(result, source);
+ 	if (newMessage && result->out() && result->isRegular()) {
+ 		session().topPeers().increment(peer, result->date());
+ 		if (result->starsPaid()) {
+@@ -4341,6 +4349,7 @@ void History::checkLocalMessages() {
+ 		checkNewPeerMessages();
+ 	}
+ 	::Entiny::Deleted::Restore(this);
++	::Entiny::Restrictions::RestoreViewOnce(this);
+ }
+ 
+ void History::entinyInsertKept(not_null<HistoryItem*> item) {
+diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_item.cpp
++++ b/Telegram/SourceFiles/history/history_item.cpp
+@@ -122,6 +122,8 @@ template <typename T>
+ 		const MTPMessageMedia &media) {
+ 	if (item->out() || item->hasUnreadMediaFlag()) {
+ 		return false;
++	} else if (::Entiny::Config::SaveViewOnce.current()) {
++		return false;
+ 	}
+ 	return media.match([](const MTPDmessageMediaPhoto &data) {
+ 		return data.vttl_seconds().has_value();
+@@ -4570,6 +4572,9 @@ bool HistoryItem::canUpdateDate() const {
+ }
+ 
+ void HistoryItem::applyTTL(TimeId destroyAt) {
++	if (::Entiny::Restrictions::KeepsViewOnce(this)) {
++		destroyAt = 0;
++	}
+ 	const auto previousDestroyAt = std::exchange(_ttlDestroyAt, destroyAt);
+ 	if (previousDestroyAt) {
+ 		_history->owner().unregisterMessageTTL(previousDestroyAt, this);
+diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/history/history_item.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_item.h
++++ b/Telegram/SourceFiles/history/history_item.h
+@@ -700,6 +700,9 @@ public:
+ 	std::shared_ptr<::Entiny::MergeBatch> entinyMergeBatch;
+ 	TimeId entinyMergedAt = 0;
+ 
++	void entinyClearTTL() { applyTTL(0); }
++	void entinySetMedia(const MTPMessageMedia &media) { setMedia(media); }
++
+ private:
+ 	struct CreateConfig;
+ 

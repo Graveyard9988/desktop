@@ -1,0 +1,197 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:19 +0200
+Subject: build the plugin engine and route commands and menu actions.
+
+---
+ Telegram/CMakeLists.txt                        | 10 ++++++++++
+ Telegram/Resources/langs/lang.strings          | 18 ++++++++++++++----
+ .../SourceFiles/history/history_widget.cpp     | 17 +++++++++++++++++
+ .../history/view/history_view_chat_section.cpp | 16 ++++++++++++++++
+ .../history/view/history_view_context_menu.cpp |  3 +++
+ .../SourceFiles/window/window_peer_menu.cpp    |  3 +++
+ 6 files changed, 63 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1145,6 +1145,10 @@ PRIVATE
+     entiny/translate/entiny_draft_translation.h
+     entiny/plugins/entiny_plugins.cpp
+     entiny/plugins/entiny_plugins.h
++    entiny/plugins/entiny_runtime.cpp
++    entiny/plugins/entiny_runtime.h
++    entiny/plugins/entiny_worker.cpp
++    entiny/plugins/entiny_worker.h
+     entiny/translate/entiny_glossary.cpp
+     entiny/translate/entiny_glossary.h
+     entiny/translate/entiny_glossary_plugin.cpp
+@@ -3325,6 +3329,12 @@ else()
+ endif()
+ 
+ set_target_properties(Telegram PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${output_folder})
++add_subdirectory(SourceFiles/entiny/plugins/engine)
++if (ENTINY_PLUGIN_DIR)
++    add_custom_command(TARGET Telegram POST_BUILD
++        COMMAND ${CMAKE_COMMAND} -E copy_directory "${ENTINY_PLUGIN_DIR}" "$<TARGET_FILE_DIR:Telegram>/plugin-engine"
++        VERBATIM)
++endif()
+ 
+ if (MSVC)
+     target_link_libraries(Telegram
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10190,7 +10190,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_glossary_error" = "Could not safely apply the glossary. Your draft is unchanged.";
+ "lng_entiny_plugins" = "Desktop plugins";
+ "lng_entiny_plugins_list" = "Local packages";
+-"lng_entiny_plugins_add" = "Add JSON package";
++"lng_entiny_plugins_add" = "Add local plugin";
+ "lng_entiny_plugins_scan" = "Limited offline scan. It can miss risks.";
+ "lng_entiny_plugins_high" = "High";
+ "lng_entiny_plugins_medium" = "Medium";
+@@ -10204,10 +10204,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_plugins_none" = "No matching patterns found.";
+ "lng_entiny_plugins_consent" = "I accept the risk of saving this package";
+ "lng_entiny_plugins_required" = "Confirm the risk before saving.";
+-"lng_entiny_plugins_about" = "Unverified inuGram package for text preview. Saved only for this account. Desktop cannot run scripts. Saving the same ID replaces the previous package.";
+-"lng_entiny_plugins_enabled" = "Select for preview (no execution)";
++"lng_entiny_plugins_about" = "Saving replaces the same ID and stops that plugin. Run only code you trust. Menu actions can read the chat ID and the message you choose. Access ends when you stop the plugin or exit the app.";
++"lng_entiny_plugins_enabled" = "Allow this code to run for this session";
+ "lng_entiny_plugins_error" = "Cannot read or save the package. Check the format and the limit of 8 packages.";
+-"lng_entiny_plugins_python" = "The exteraGram Python worker is unavailable.";
++"lng_entiny_plugins_settings" = "Plugin settings";
++"lng_entiny_plugins_controls" = "Settings and actions";
++"lng_entiny_plugins_actions" = "Actions";
++"lng_entiny_plugins_read" = "Can read new text messages on this account, including sender and chat IDs.";
++"lng_entiny_plugins_command" = "Can read, change or cancel outgoing commands starting with a dot, / or !.";
++"lng_entiny_plugins_unsupported" = "Unsupported on Desktop —";
++"lng_entiny_plugins_unavailable" = "The engine requires the Windows x64 bundle.";
++"lng_entiny_plugins_started" = "Plugin started";
++"lng_entiny_plugins_failed" = "Plugin stopped. Check the engine files, script and supported APIs.";
++"lng_entiny_plugins_empty" = "No actions available here.";
++"lng_entiny_plugins_busy" = "Plugin busy. Your command was not sent.";
+ "lng_entiny_glossary_plugin" = "Glossary plugin";
+ "lng_entiny_glossary_plugin_about" = "Import a local JSON glossary for this account. Turn on the translation glossary to use it. Personal rules take priority.";
+ "lng_entiny_glossary_plugin_choose" = "Choose JSON";
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_gif_as_video.h"
+ #include "entiny/chats/entiny_calculator.h"
+ #include "entiny/translate/entiny_draft_translation.h"
++#include "entiny/plugins/entiny_runtime.h"
+ #include "entiny/translate/entiny_ai_compose.h"
+ #include "entiny/chats/entiny_input_actions.h"
+ 
+@@ -6149,6 +6150,22 @@ void HistoryWidget::send(Api::SendOptions options) {
+ 	}
+ 	const auto history = _history;
+ 	const auto reply = replyTo();
++	if (_forwardPanel->empty() && ::Entiny::Plugins::InterceptCommand(
++			controller(), _peer, original, crl::guard(this, [=](TextWithTags result) {
++				if (_history == history && !_editMsgId && !shownRichMessage()
++					&& _forwardPanel->empty() && replyTo() == reply
++					&& _field->getTextWithAppliedMarkdown() == original) {
++					if (result.empty()) {
++						clearFieldText();
++						saveDraftWithTextNow();
++					} else {
++						const auto keep = (result.text == original.text);
++						sendTextWithTags(std::move(result), keep, options, nullptr);
++					}
++				}
++			}))) {
++		return;
++	}
+ 	if (::Entiny::DraftTranslation::InterceptSend(
+ 			controller(), _peer, original, crl::guard(this, [=](
+ 					TextWithTags translated) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/translate/entiny_draft_translation.h"
++#include "entiny/plugins/entiny_runtime.h"
+ 
+ #include "entiny/chats/entiny_pinned_return.h"
+ #include "entiny/confirm/entiny_confirm.h"
+@@ -2533,6 +2534,21 @@ void ChatWidget::send(Api::SendOptions options) {
+ 	}
+ 	const auto history = _history;
+ 	const auto reply = replyTo();
++	if (_composeControls->forwardItems().empty() && ::Entiny::Plugins::InterceptCommand(
++			controller(), _peer, original, crl::guard(this, [=](TextWithTags result) {
++				if (_history == history && !_composeControls->isEditingMessage() && !_composeControls->shownRichMessage()
++					&& _composeControls->forwardItems().empty() && replyTo() == reply
++					&& _composeControls->getTextWithAppliedMarkdown() == original) {
++					if (result.empty()) {
++						_composeControls->clear(true);
++					} else {
++						const auto keep = (result.text == original.text);
++						sendTextWithTags(std::move(result), keep, options, nullptr);
++					}
++				}
++			}))) {
++		return;
++	}
+ 	if (::Entiny::DraftTranslation::InterceptSend(
+ 			controller(), _peer, original, crl::guard(this, [=](
+ 					TextWithTags translated) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_protected_quote.h"
+ #include "entiny/restrictions/entiny_media_resend.h"
+ #include "entiny/chats/entiny_bookmarks.h"
++#include "entiny/plugins/entiny_runtime.h"
+ #include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/chats/entiny_media_share.h"
+ #include "entiny/chats/entiny_message_shot.h"
+@@ -1985,6 +1986,8 @@ void FillContextMenuItems(
+ 			result, list->controller(), request.item);
+ 		::Entiny::MediaResend::AddViewOnceAction(
+ 			result, list->controller(), request.item);
++		::Entiny::Plugins::AddMessageActions(
++			result, list->controller(), request.item);
+ 		::Entiny::Bookmarks::AddAction(
+ 			result, list->controller(), request.item);
+ 		::Entiny::ProtectedQuote::AddForwardAction(
+diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/window/window_peer_menu.cpp
++++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_forward_all.h"
+ #include "entiny/profile/entiny_contact_changes.h"
+ #include "entiny/profile/entiny_local_names.h"
++#include "entiny/plugins/entiny_runtime.h"
+ #include "entiny/chats/entiny_pinned_return.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_archive.h"
+@@ -2078,6 +2079,7 @@ void Filler::fillHistoryActions() {
+ 		_peer, collect(u"ghost_overrides"_q, group));
+ 	::Entiny::TypingSpoof::AddAction(_controller, _request.key, _addAction);
+ 	::Entiny::TextCleaner::AddRulesAction(_controller, _peer, _addAction);
++	::Entiny::Plugins::AddPeerActions(_controller, _peer, _addAction, false);
+ 	::Entiny::ArchiveRules::AddActions(_peer, collect(u"deleted_archive"_q, group));
+ 	if (::Entiny::Config::HidePinnedForever.current()
+ 		&& _thread
+@@ -2161,6 +2163,7 @@ void Filler::fillProfileActions() {
+ 	::Entiny::Ghost::AddOverridesAction(_peer, _addAction);
+ 	::Entiny::ArchiveRules::AddActions(_peer, _addAction);
+ 	::Entiny::ShadowBan::AddProfileAction(_controller, _peer, _addAction);
++	::Entiny::Plugins::AddPeerActions(_controller, _peer, _addAction, true);
+ 	::Entiny::MassDelete::AddProfileActions(_controller, _peer, _addAction);
+ 	addTTLSubmenu(true);
+ 	addSupportInfo();

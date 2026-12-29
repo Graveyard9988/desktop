@@ -4,6 +4,36 @@
 		"uk": "Перекладає цілі чати без підписки Telegram Premium.",
 		"ru": "Переводит чаты целиком без подписки Telegram Premium."
 	},
+	"entiny/auto-translate-all": {
+		"en": "Turn chat translation on everywhere by default. Turning it off in one chat is remembered.",
+		"uk": "Вмикає переклад чатів усюди за замовчуванням. Вимкнення в конкретному чаті запам’ятається.",
+		"ru": "Включает перевод чата по умолчанию везде. Выключение в конкретном чате запоминается."
+	},
+	"entiny/llm-translate": {
+		"en": "Sends message translation through the AI profile assigned to translation, with a few earlier messages as context.",
+		"uk": "Надсилає переклад повідомлень через AI-профіль, призначений для перекладу, з кількома попередніми повідомленнями як контекстом.",
+		"ru": "Отправляет перевод сообщений через AI-профиль, назначенный для перевода, с несколькими предыдущими сообщениями как контекстом."
+	},
+	"entiny/ai-compose": {
+		"en": "Rewrites the current composer text through the AI profile assigned to the writing assistant.",
+		"uk": "Переписує поточний текст у полі через AI-профіль, призначений помічнику для тексту.",
+		"ru": "Переписывает текущий текст в поле через AI-профиль, назначенный помощнику для текста."
+	},
+	"entiny/free-transcription": {
+		"en": "Transcribes voice and round video messages through the AI profile assigned to transcription, without Telegram Premium.",
+		"uk": "Розшифровує голосові й кружечки через AI-профіль, призначений для транскрипції, без Telegram Premium.",
+		"ru": "Расшифровывает голосовые и кружки через AI-профиль, назначенный для транскрипции, без Telegram Premium."
+	},
+	"entiny/ai-summary": {
+		"en": "Adds a summarize button on long incoming posts and fills it through the AI profile assigned to summaries.",
+		"uk": "Додає кнопку викладу на довгих вхідних дописах і заповнює її через AI-профіль, призначений для викладів.",
+		"ru": "Добавляет кнопку изложения на длинных входящих постах и заполняет её через AI-профиль, назначенный для изложений."
+	},
+	"entiny/ai-allow-insecure": {
+		"en": "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).",
+		"uk": "Дозволяє звичайний HTTP без TLS. Лише для довірених локальних мереж (без шифрування).",
+		"ru": "Разрешает обычный HTTP без TLS. Только для доверенных локальных сетей (без шифрования)."
+	},
 	"entiny/translate-on-send": {
 		"en": "Text you send is translated into the outgoing language first. If translating fails, nothing is sent.",
 		"uk": "Текст перед відправкою перекладається мовою вихідних повідомлень. Якщо переклад не вдався, нічого не відправляється.",
@@ -23,5 +53,10 @@
 		"en": "One rule per line. Use term=replacement or a word alone to keep it unchanged.",
 		"uk": "Одне правило на рядок. Укажіть слово=заміна або лише слово, щоб залишити його без змін.",
 		"ru": "Одно правило на строку. Укажите слово=замена или только слово, чтобы оставить его без изменений."
+	},
+	"entiny/google-translate-fallback": {
+		"en": "If Google Translate fails, retry with Bing, then MyMemory. Your text is sent there instead.",
+		"uk": "Якщо Google Translate не спрацював, повторити через Bing, потім MyMemory. Текст піде туди.",
+		"ru": "Если Google Translate не сработал, повторить через Bing, затем MyMemory. Текст уйдёт туда."
 	}
 }

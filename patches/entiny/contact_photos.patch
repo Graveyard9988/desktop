@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:53 +0200
+Subject: capture previous contact photos.
+
+---
+ Telegram/Resources/langs/lang.strings   | 2 ++
+ Telegram/SourceFiles/data/data_user.cpp | 8 +++++++-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -536,6 +536,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_local_names" = "Local names";
+ "lng_entiny_save_user_info" = "Save user info";
+ "lng_entiny_save_user_info_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them";
++"lng_entiny_save_contact_photos" = "Keep previous contact photos";
+ "lng_entiny_contact_changes" = "Contact changes";
+ "lng_entiny_contact_changes_empty" = "No changes saved for this contact yet";
+ "lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+@@ -10343,6 +10344,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
+ "lng_entiny_desc_rounded_stickers" = "Rounds the corners of regular image stickers in chats.";
+ "lng_entiny_desc_save_any_story" = "Allows saving any story without Premium requirements or author restrictions.";
++"lng_entiny_desc_save_contact_photos" = "With Save user info enabled, keep up to 10 previous photos per contact on this device.";
+ "lng_entiny_desc_save_selected_media" = "Adds a save button when selecting files in shared media and search; missing files download automatically.";
+ "lng_entiny_desc_save_stickers" = "Adds a Save item to the right-click menu of stickers in the sticker panel.";
+ "lng_entiny_desc_save_user_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them.";
+diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data/data_user.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_user.cpp
++++ b/Telegram/SourceFiles/data/data_user.cpp
+@@ -217,6 +217,11 @@ bool UserData::updateLastseen(Data::LastseenStatus value) {
+ void UserData::setPhoto(const MTPUserProfilePhoto &photo) {
+ 	const auto known = !userpicPhotoUnknown();
+ 	const auto previous = userpicPhotoId();
++	const auto previousPhoto = (known
++		&& previous
++		&& previous != kUnknownPhotoId)
++		? ::Entiny::ContactChanges::CapturePhoto(this)
++		: QByteArray();
+ 	photo.match([&](const MTPDuserProfilePhoto &data) {
+ 		if (data.is_personal()) {
+ 			addFlags(UserDataFlag::PersonalPhoto);
+@@ -234,7 +239,8 @@ void UserData::setPhoto(const MTPUserProfilePhoto &photo) {
+ 	if (known && previous != userpicPhotoId() && ::Entiny::Config::SaveUserInfo.current()) {
+ 		::Entiny::ContactChanges::Record(
+ 			this, ::Entiny::ContactChanges::Field::Photo,
+-			QString::number(previous), QString::number(userpicPhotoId()));
++			QString::number(previous), QString::number(userpicPhotoId()),
++			previousPhoto);
+ 	}
+ }
+ 

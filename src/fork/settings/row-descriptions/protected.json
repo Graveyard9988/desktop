@@ -10,9 +10,9 @@
 		"ru": "Разрешает копировать текст и сохранять медиа в чатах с запретом сохранения."
 	},
 	"entiny/protected-forward": {
-		"en": "Forward text from protected chats as a new message to another chat.",
-		"uk": "Пересилає текст із захищених чатів як нове повідомлення до іншого чату.",
-		"ru": "Пересылает текст из защищённых чатов как новое сообщение в другой чат."
+		"en": "Forward text, photos, videos and albums from protected chats as a new message, including a selection of several messages.",
+		"uk": "Пересилає текст, фото, відео й альбоми із захищених чатів як нове повідомлення, зокрема кілька вибраних повідомлень.",
+		"ru": "Пересылает текст, фото, видео и альбомы из защищённых чатов как новое сообщение, в том числе несколько выбранных сообщений."
 	},
 	"entiny/bypass-gif-restrictions": {
 		"en": "Send a cached GIF as a regular video when a group restricts GIFs.",
@@ -39,6 +39,11 @@
 		"uk": "Зберігає країну телефону та журнал змін імені, юзернейму, біо й фото, коли сервер перестає їх надсилати.",
 		"ru": "Сохраняет страну телефона и журнал смены имени, юзернейма, био и фото, когда сервер перестаёт их присылать."
 	},
+	"entiny/save-contact-photos": {
+		"en": "With Save user info enabled, keep up to 10 previous photos per contact on this device.",
+		"uk": "Якщо збереження даних користувача ввімкнено, на пристрої зберігається до 10 попередніх фото кожного контакту.",
+		"ru": "При включённом сохранении данных пользователя на устройстве остаётся до 10 прошлых фото каждого контакта."
+	},
 	"entiny/remember-last-seen": {
 		"en": "When Telegram shows an approximate status, show the last exact time saved on this device. It may be outdated.",
 		"uk": "Якщо Telegram показує приблизний статус, показувати останній точний час, збережений на пристрої. Він може бути застарілим.",
@@ -55,9 +60,9 @@
 		"ru": "Отправляет Premium-эмодзи как скрытые ссылки, чтобы другие клиенты тоже могли их показывать. Используйте вместе с локальным Premium."
 	},
 	"entiny/local-reactions": {
-		"en": "Lets you put up to 3 reactions on a message without Premium. Extra ones are kept on this device and nobody else sees them.",
-		"uk": "Дає змогу ставити до 3 реакцій без Premium. Додаткові зберігаються на цьому пристрої, і ніхто інший їх не бачить.",
-		"ru": "Позволяет ставить до 3 реакций без Premium. Дополнительные хранятся на этом устройстве, и никто другой их не видит."
+		"en": "Lets you put up to 3 reactions or Saved Messages tags without Premium. Extra ones are kept on this device and nobody else sees them.",
+		"uk": "Дає змогу ставити до 3 реакцій або міток в обраному без Premium. Додаткові зберігаються на цьому пристрої, і ніхто інший їх не бачить.",
+		"ru": "Позволяет ставить до 3 реакций или меток в избранном без Premium. Дополнительные хранятся на этом устройстве, и никто другой их не видит."
 	},
 	"entiny/unlimited-favorite-stickers": {
 		"en": "Removes the local cap on favorite stickers and GIFs; extra items stay on this device.",

@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:31:00 +0200
+Subject: replace and refresh link previews.
+
+---
+ Telegram/CMakeLists.txt                        |  2 ++
+ Telegram/Resources/langs/lang.strings          |  9 +++++++++
+ .../SourceFiles/chat_helpers/message_field.cpp | 18 ++++++++++++++++--
+ .../history_view_webpage_processor.cpp         |  3 ++-
+ .../history/view/history_view_context_menu.cpp |  7 +++++++
+ 5 files changed, 36 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1133,6 +1133,8 @@ PRIVATE
+     entiny/deleted/entiny_archive_media.h
+     entiny/chats/entiny_text_cleaner.cpp
+     entiny/chats/entiny_text_cleaner.h
++    entiny/chats/entiny_web_preview.cpp
++    entiny/chats/entiny_web_preview.h
+     entiny/translate/entiny_ai_client.cpp
+     entiny/translate/entiny_ai_client.h
+     entiny/translate/entiny_ai_compose.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -553,6 +553,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_chat_actions" = "Chat actions";
+ "lng_entiny_chats_profiles" = "Profiles";
+ "lng_entiny_chats_no_previews" = "Don't attach link previews";
++"lng_entiny_web_preview_replacements" = "Replace preview hosts";
++"lng_entiny_web_preview_replace_on_paste" = "Replace preview hosts on paste";
++"lng_entiny_web_preview_replacements_edit" = "Preview replacement rules";
++"lng_entiny_web_preview_replacements_info" = "One rule per line: pattern => replacement. Patterns match the host and path after http:// or https://.";
++"lng_entiny_web_preview_replacements_hint" = "x.com/(.*) => fixupx.com/$1";
++"lng_entiny_web_preview_replacements_reset" = "Reset replacements";
++"lng_entiny_refetch_web_preview" = "Reload web preview";
+ "lng_entiny_translate_on_send" = "Translate on send";
+ "lng_entiny_input_translate" = "Translate before sending";
+ "lng_entiny_undo_translation" = "Undo translation";
+@@ -10612,4 +10619,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_unread_chats_first" = "Keeps all unread chats above read chats, including muted ones.";
+ "lng_entiny_desc_voice_enhance" = "Applies adaptive gain to boost quiet voice messages while recording.";
+ "lng_entiny_desc_warn_link_mismatch" = "Warns before opening a link when the target domain, scheme or Telegram path differs from the visible link text.";
++"lng_entiny_desc_web_preview_replace_on_paste" = "Rewrites pasted links to the replacement preview hosts.";
++"lng_entiny_desc_web_preview_replacements" = "Loads link previews through replacement hosts such as fixupx, kkclip and vxreddit.";
+ "lng_entiny_desc_zalgo_filter" = "Limits stacked marks in messages, names, previews and notifications without changing the original text.";
+diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/SourceFiles/chat_helpers/message_field.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
++++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
+@@ -40,6 +40,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/data_document.h"
+ #include "data/stickers/data_custom_emoji.h"
++#include "entiny/chats/entiny_web_preview.h"
++#include "entiny/config/entiny_config.h"
+ #include "entiny/edits/entiny_local_edit.h"
+ #include "chat_helpers/emoji_suggestions_widget.h"
+ #include "history/view/controls/compose_controls_common.h"
+@@ -1717,11 +1719,23 @@ Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
+ 			if (action == Ui::InputField::MimeAction::Check) {
+ 				return true;
+ 			}
+-			const auto text = QString::fromUtf8(
+-				data->data(u"application/x-telegram-input-field"_q));
++			const auto text = ::Entiny::WebPreview::ApplyText(
++				QString::fromUtf8(
++					data->data(u"application/x-telegram-input-field"_q)));
+ 			field->textCursor().insertText(text);
+ 			return true;
+ 		}
++		if (::Entiny::Config::WebPreviewReplacements.current()
++			&& ::Entiny::Config::WebPreviewReplaceOnPaste.current()
++			&& data->hasText()) {
++			const auto rewritten = ::Entiny::WebPreview::ApplyText(data->text());
++			if (rewritten != data->text()) {
++				if (action == Ui::InputField::MimeAction::Insert) {
++					field->textCursor().insertText(rewritten);
++				}
++				return true;
++			}
++		}
+ 		return originalHook ? originalHook(data, action) : false;
+ 	};
+ }
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp b/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_web_page.h"
+ #include "entiny/chats/entiny_chats.h"
++#include "entiny/chats/entiny_web_preview.h"
+ #include "history/history.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+@@ -158,7 +159,7 @@ void WebpageResolver::request(const QString &link, bool force) {
+ 	_requestId = _api.request(
+ 		MTPmessages_GetWebPagePreview(
+ 			MTP_flags(0),
+-			MTP_string(link),
++			MTP_string(::Entiny::WebPreview::Apply(link)),
+ 			MTPVector<MTPMessageEntity>()
+ 	)).done([=](
+ 			const MTPmessages_WebPagePreview &result,
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_message_shot.h"
+ #include "entiny/translate/entiny_translate_menu.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
++#include "entiny/chats/entiny_web_preview.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+ #include "history/view/history_view_list_widget.h"
+@@ -1444,6 +1445,12 @@ void AddMessageActions(
+ 	AddSaveRichHtmlAction(menu, request, list);
+ 	AddReportAction(menu, request, list);
+ 	AddBlockSenderAction(menu, request, list);
++	if (request.item && request.selectedItems.empty()) {
++		::Entiny::WebPreview::AddRefetchAction(
++			menu,
++			list->controller()->uiShow(),
++			request.item);
++	}
+ 	if (request.item && request.selectedItems.empty()) {
+ 		AddEphemeralMessageActions(
+ 			menu,

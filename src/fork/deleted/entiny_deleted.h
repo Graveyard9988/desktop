@@ -23,6 +23,7 @@ namespace Entiny::Deleted {
 
 void Keep(std::vector<not_null<HistoryItem*>> &items);
 void Remember(not_null<HistoryItem*> item);
+void Restore(not_null<History*> history);
 
 void ArchiveBeforeLocalDelete(not_null<HistoryItem*> item);
 [[nodiscard]] bool ShowsMark(not_null<const HistoryItem*> item);

@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:21 +0200
+Subject: remember poll creation preferences.
+
+---
+ Telegram/CMakeLists.txt                          | 2 ++
+ Telegram/Resources/langs/lang.strings            | 2 ++
+ Telegram/SourceFiles/boxes/create_poll_box.cpp   | 2 ++
+ Telegram/SourceFiles/window/window_peer_menu.cpp | 2 ++
+ 4 files changed, 8 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1155,6 +1155,8 @@ PRIVATE
+     entiny/translate/entiny_glossary_plugin.h
+     entiny/chats/entiny_bookmarks.cpp
+     entiny/chats/entiny_bookmarks.h
++    entiny/chats/entiny_poll_settings.cpp
++    entiny/chats/entiny_poll_settings.h
+     entiny/chats/entiny_calculator.cpp
+     entiny/chats/entiny_calculator.h
+     entiny/chats/entiny_input_actions.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -856,6 +856,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_show_edit_time" = "Show edit time instead of send time";
+ "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
+ "lng_entiny_forward_comment_after" = "Send comment after forwarded messages";
++"lng_entiny_remember_poll_settings" = "Remember poll settings";
+ "lng_entiny_hide_bubble_tails" = "Bubble tails";
+ "lng_entiny_collapse_long_messages" = "Shorten long messages";
+ "lng_entiny_show_more" = "Show more";
+@@ -10473,6 +10474,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_regex_hide" = "Hides messages that match your regex rules instead of only cutting the matched text.";
+ "lng_entiny_desc_registration_date" = "Shows an estimated account registration month in user profiles based on the user ID.";
+ "lng_entiny_desc_remember_last_seen" = "When Telegram shows an approximate status, show the last exact time saved on this device. It may be outdated.";
++"lng_entiny_desc_remember_poll_settings" = "Restores the last multiple answers, open answers and shuffle choices when you create a poll.";
+ "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
+ "lng_entiny_desc_rounded_stickers" = "Rounds the corners of regular image stickers in chats.";
+ "lng_entiny_desc_save_any_story" = "Allows saving any story without Premium requirements or author restrictions.";
+diff --git a/Telegram/SourceFiles/boxes/create_poll_box.cpp b/Telegram/SourceFiles/boxes/create_poll_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/create_poll_box.cpp
++++ b/Telegram/SourceFiles/boxes/create_poll_box.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "boxes/create_poll_box.h"
+ 
++#include "entiny/chats/entiny_poll_settings.h"
+ #include "poll/poll_link_box.h"
+ #include "poll/poll_link_thumbnail.h"
+ #include "poll/poll_media_upload.h"
+@@ -3380,6 +3381,7 @@ object_ptr<Ui::RpWidget> CreatePollBox::setupContent() {
+ 		} else if (!state->error) {
+ 			auto result = collectResult();
+ 			result.options = sendOptions;
++			::Entiny::PollSettings::Remember(result.poll.flags());
+ 			_submitRequests.fire(std::move(result));
+ 		}
+ 	};
+diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/window/window_peer_menu.cpp
++++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/menu/entiny_menu_order.h"
+ #include "entiny/privacy/entiny_mass_delete.h"
+ #include "entiny/privacy/entiny_shadow_ban.h"
++#include "entiny/chats/entiny_poll_settings.h"
+ #include <algorithm>
+ #include "menu/menu_check_item.h"
+ #include "menu/menu_mark_as_read.h"
+@@ -2673,6 +2674,7 @@ void PeerMenuCreatePoll(
+ 	) | rpl::map([=] {
+ 		return peer->starsPerMessageChecked();
+ 	});
++	chosen = ::Entiny::PollSettings::Apply(chosen, disabled);
+ 	auto box = Box<CreatePollBox>(
+ 		controller,
+ 		peer,

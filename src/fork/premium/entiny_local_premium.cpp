@@ -3,6 +3,7 @@
 #include "base/unixtime.h"
 #include "data/data_changes.h"
 #include "data/data_document.h"
+#include "data/data_peer.h"
 #include "data/data_session.h"
 #include "data/data_peer_values.h"
 #include "data/data_user.h"
@@ -10,7 +11,9 @@
 #include "entiny/config/entiny_config.h"
 #include "entiny/vault/entiny_vault.h"
 #include "entiny/vault/entiny_vault_file.h"
+#include "main/main_session.h"
 #include "ui/emoji_config.h"
+#include "apiwrap.h"
 
 #include <QtCore/QIODevice>
 
@@ -20,6 +23,84 @@ namespace {
 const auto kFolderTags = u"local_premium_folder_tags"_q;
 const auto kEmojiStatus = u"local_premium_emoji_status"_q;
 const auto kEmojiLink = u"tg://emoji?id="_q;
+const auto kColors = u"local_premium_colors"_q;
+constexpr auto kUnsetColor = uint8(0xFF);
+
+struct Colors {
+	bool hasName = false;
+	bool hasProfile = false;
+	uint8 nameIndex = kUnsetColor;
+	uint8 profileIndex = kUnsetColor;
+	DocumentId nameEmoji = 0;
+	DocumentId profileEmoji = 0;
+};
+
+Colors LoadColors(not_null<Main::Session*> session) {
+	auto result = Colors();
+	const auto bytes = Vault::Read(session->local(), kColors);
+	if (bytes.isEmpty()) {
+		return result;
+	}
+	auto stream = QDataStream(bytes);
+	auto schema = quint32();
+	stream >> schema
+		>> result.hasName
+		>> result.hasProfile
+		>> result.nameIndex
+		>> result.profileIndex
+		>> result.nameEmoji
+		>> result.profileEmoji;
+	if (schema != 1 || stream.status() != QDataStream::Ok) {
+		return {};
+	}
+	return result;
+}
+
+void SaveColors(not_null<Main::Session*> session, const Colors &colors) {
+	if (!colors.hasName && !colors.hasProfile) {
+		Vault::Remove(session->local(), kColors);
+		return;
+	}
+	auto bytes = QByteArray();
+	auto stream = QDataStream(&bytes, QIODevice::WriteOnly);
+	stream << quint32(1)
+		<< colors.hasName
+		<< colors.hasProfile
+		<< colors.nameIndex
+		<< colors.profileIndex
+		<< colors.nameEmoji
+		<< colors.profileEmoji;
+	Vault::Write(session->local(), kColors, bytes);
+}
+
+bool ApplyColors(not_null<PeerData*> peer, bool profile) {
+	if (!peer->isSelf() || !Config::LocalPremium.current()) {
+		return false;
+	}
+	const auto colors = LoadColors(&peer->session());
+	if (profile) {
+		if (!colors.hasProfile) {
+			return false;
+		}
+		if (colors.profileIndex == kUnsetColor) {
+			peer->clearColorProfileIndex();
+		} else {
+			peer->changeColorProfileIndex(colors.profileIndex);
+		}
+		peer->changeProfileBackgroundEmojiId(colors.profileEmoji);
+	} else {
+		if (!colors.hasName) {
+			return false;
+		}
+		if (colors.nameIndex == kUnsetColor) {
+			peer->clearColorIndex();
+		} else {
+			peer->changeColorIndex(colors.nameIndex);
+		}
+		peer->changeBackgroundEmojiId(colors.nameEmoji);
+	}
+	return true;
+}
 
 void NotifyStatus(not_null<Main::Session*> session) {
 	session->changes().peerUpdated(
@@ -203,6 +284,63 @@ void SetFolderTags(
 	} else {
 		Vault::Remove(session->local(), kFolderTags);
 	}
+}
+
+bool AllowsLocalColors(not_null<Main::Session*> session) {
+	return Config::LocalPremium.current() && !session->premium();
+}
+
+bool KeepLocalColors(not_null<PeerData*> peer, bool profile) {
+	return ApplyColors(peer, profile);
+}
+
+bool StoreLocalColors(
+		not_null<PeerData*> peer,
+		uint8 colorIndex,
+		DocumentId backgroundEmojiId,
+		bool profile) {
+	if (!peer->isSelf() || !AllowsLocalColors(&peer->session())) {
+		return false;
+	}
+	auto colors = LoadColors(&peer->session());
+	if (profile) {
+		colors.hasProfile = true;
+		colors.profileIndex = colorIndex;
+		colors.profileEmoji = backgroundEmojiId;
+	} else {
+		colors.hasName = true;
+		colors.nameIndex = colorIndex;
+		colors.nameEmoji = backgroundEmojiId;
+	}
+	SaveColors(&peer->session(), colors);
+	ApplyColors(peer, profile);
+	peer->session().changes().peerUpdated(
+		peer,
+		profile
+			? Data::PeerUpdate::Flag::ColorProfile
+			: Data::PeerUpdate::Flag::Color);
+	return true;
+}
+
+void Start(not_null<Main::Session*> session) {
+	const auto apply = [=] {
+		if (const auto user = session->user()) {
+			ApplyColors(user, false);
+			ApplyColors(user, true);
+			session->changes().peerUpdated(
+				user,
+				Data::PeerUpdate::Flag::Color
+					| Data::PeerUpdate::Flag::ColorProfile);
+		}
+	};
+	apply();
+	Config::LocalPremium.changes() | rpl::on_next([=] {
+		if (Config::LocalPremium.current()) {
+			apply();
+		} else if (const auto user = session->user()) {
+			session->api().requestFullPeer(user);
+		}
+	}, session->lifetime());
 }
 
 }

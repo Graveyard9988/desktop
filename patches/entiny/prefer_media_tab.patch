@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:23 +0200
+Subject: open profiles on the media tab.
+
+---
+ Telegram/CMakeLists.txt                                |  2 ++
+ Telegram/Resources/langs/lang.strings                  |  2 ++
+ .../info/profile/info_profile_inner_widget.cpp         | 10 ++++++++++
+ .../info/profile/info_profile_inner_widget.h           |  1 +
+ .../info/profile/tabs/info_profile_tabs_host.cpp       |  2 ++
+ 5 files changed, 17 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1263,6 +1263,8 @@ PRIVATE
+     entiny/privacy/entiny_sign_up.h
+     entiny/profile/entiny_linked_channel.cpp
+     entiny/profile/entiny_linked_channel.h
++    entiny/profile/entiny_prefer_media_tab.cpp
++    entiny/profile/entiny_prefer_media_tab.h
+     entiny/proxy/entiny_proxy_list_menu.cpp
+     entiny/proxy/entiny_proxy_list_menu.h
+     entiny/registration/entiny_registration.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -875,6 +875,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
+ "lng_entiny_linked_channel" = "Linked channel in group profiles";
+ "lng_entiny_linked_channel_post" = "Last post";
++"lng_entiny_prefer_media_tab" = "Prefer the Media tab";
+ "lng_entiny_open_by_id" = "Find chats by numeric ID";
+ "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
+ "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
+@@ -10459,6 +10460,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
+ "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
+ "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
++"lng_entiny_desc_prefer_media_tab" = "Opens a profile on the Media tab when that tab is available, instead of stories or gifts.";
+ "lng_entiny_desc_preview_private_channels" = "An invite link opens the channel at once and leaves it when you close it. Admins can see you join and leave.";
+ "lng_entiny_desc_profile_info_order" = "Reorder or hide phone, bio, username and other info rows on your own profile.";
+ "lng_entiny_desc_profile_restrictions" = "Shows a profile row when voice messages or calls are blocked, writing needs Premium or Stars, or read time is hidden.";
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "info/profile/info_profile_inner_widget.h"
+ 
++#include "base/invoke_queued.h"
++#include "entiny/config/entiny_config.h"
+ #include "info/info_controller.h"
+ #include "info/info_memento.h"
+ #include "info/info_wrap_widget.h"
+@@ -448,6 +450,14 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+ 	}
+ 	if (_sharedMediaWrap) {
+ 		_sharedMediaWrap->finishAnimating();
++		if (!_preferMediaScrolled
++			&& ::Entiny::Config::PreferMediaTab.current()) {
++			_preferMediaScrolled = true;
++			const auto wrap = _sharedMediaWrap;
++			InvokeQueued(this, [=] {
++				_scrollToRequests.fire({ wrap->y(), -1 });
++			});
++		}
+ 	}
+ 	if (_tabsHost) {
+ 		_tabsHost->restoreState(memento->tabsState());
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h
++++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h
+@@ -122,6 +122,7 @@ private:
+ 	base::weak_qptr<TopBar> _topBar;
+ 	Ui::SlideWrap<RpWidget> *_sharedMediaWrap = nullptr;
+ 	TabsHost *_tabsHost = nullptr;
++	bool _preferMediaScrolled = false;
+ 	rpl::variable<bool> _tabsDocked = false;
+ 	bool _clampingTabsScroll = false;
+ 	object_ptr<RpWidget> _content;
+diff --git a/Telegram/SourceFiles/info/profile/tabs/info_profile_tabs_host.cpp b/Telegram/SourceFiles/info/profile/tabs/info_profile_tabs_host.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/tabs/info_profile_tabs_host.cpp
++++ b/Telegram/SourceFiles/info/profile/tabs/info_profile_tabs_host.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "info/profile/tabs/info_profile_tabs_host.h"
+ 
++#include "entiny/profile/entiny_prefer_media_tab.h"
+ #include "info/profile/tabs/info_profile_tabs_strip.h"
+ #include "info/profile/tabs/adapters/info_profile_tab_media.h"
+ #include "apiwrap.h"
+@@ -506,6 +507,7 @@ std::unique_ptr<TabsState> TabsHost::saveState() {
+ 
+ void TabsHost::restoreState(std::unique_ptr<TabsState> state) {
+ 	if (!state) {
++		::Entiny::PreferMediaTab::Apply(this);
+ 		return;
+ 	}
+ 	_tabScrollTops = std::move(state->scrollTops);

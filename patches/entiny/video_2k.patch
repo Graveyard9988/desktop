@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:55 +0200
+Subject: add a higher video quality step.
+
+---
+ Telegram/Resources/langs/lang.strings                 |  2 ++
+ .../SourceFiles/editor/video/video_editor_quality.cpp | 11 ++++++++---
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10121,6 +10121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
+ "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
+ "lng_entiny_round_video_512p" = "Record and convert round videos at 512p";
++"lng_entiny_send_video_2k" = "2K video quality";
+ "lng_entiny_call_insights" = "Show call details";
+ "lng_entiny_call_info" = "Call details";
+ "lng_entiny_call_info_state" = "State";
+@@ -10570,6 +10571,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_send_server_error" = "Shows a toast when Telegram keeps failing to deliver a message while the client is still retrying.";
+ "lng_entiny_desc_send_sticker_without_pack" = "Adds Send without pack to the sticker panel menu. The sticker is uploaded again without a link to its pack. Later sends reuse that upload.";
+ "lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";
++"lng_entiny_desc_send_video_2k" = "Adds a 2K step when sending videos larger than Full HD.";
+ "lng_entiny_desc_shadow_ban" = "Hides messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram.";
+ "lng_entiny_desc_short_media_position" = "Saves where you stopped in audio and video files longer than 10 seconds.";
+ "lng_entiny_desc_show_edit_history_diff" = "Underlines added words and strikes out removed ones in edit history.";
+diff --git a/Telegram/SourceFiles/editor/video/video_editor_quality.cpp b/Telegram/SourceFiles/editor/video/video_editor_quality.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/editor/video/video_editor_quality.cpp
++++ b/Telegram/SourceFiles/editor/video/video_editor_quality.cpp
+@@ -7,14 +7,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "editor/video/video_editor_quality.h"
+ 
++#include "entiny/config/entiny_config.h"
+ #include "lang/lang_keys.h"
+ #include "media/media_video_encode.h"
+ 
++#include <vector>
++
+ namespace Editor {
+ namespace {
+ 
+-constexpr auto kLevels = { 360, 480, 720, 1080 };
+-
+ } // namespace
+ 
+ std::vector<VideoQualityLevel> VideoQualityLevels(QSize edited) {
+@@ -23,7 +24,11 @@ std::vector<VideoQualityLevel> VideoQualityLevels(QSize edited) {
+ 		return result;
+ 	}
+ 	const auto shorter = std::min(edited.width(), edited.height());
+-	for (const auto side : kLevels) {
++	auto levels = std::vector<int>{ 360, 480, 720, 1080 };
++	if (::Entiny::Config::SendVideo2k.current()) {
++		levels.push_back(1440);
++	}
++	for (const auto side : levels) {
+ 		if (side >= shorter) {
+ 			break;
+ 		}

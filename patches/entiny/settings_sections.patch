@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:43 +0200
+Subject: organize settings sections and their deep links.
+
+---
+ Telegram/Resources/langs/lang.strings              | 14 +++++++++++---
+ .../core/deep_links/deep_links_settings.cpp        |  4 ++++
+ 2 files changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -450,14 +450,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_ghost_typing" = "Hide typing and upload progress";
+ "lng_entiny_ghost_online" = "Appear offline";
+ "lng_entiny_ghost_limits" = "Sending a message can still show you online for a while. Unread counters may come back after a restart.";
+-"lng_entiny_protected" = "Restricted features";
++"lng_entiny_protected" = "Restrictions bypass";
+ "lng_entiny_protected_copy" = "Copy and save from protected chats";
+ "lng_entiny_protected_forward" = "Protected forwarding";
+ "lng_entiny_bypass_gif_restrictions" = "Bypass GIF restrictions";
+ "lng_entiny_protected_screenshots" = "Allow screenshots in the media viewer";
+ "lng_entiny_protected_about" = "Forwarding from protected chats stays disabled. Paid media still cannot be saved or copied. One-time media can be saved only with its own switch. Reopen the chat or the viewer to apply changes.";
+ "lng_entiny_theme_amoled" = "AMOLED";
+-"lng_entiny_chats" = "Chats and messages";
++"lng_entiny_chats" = "Chats";
+ "lng_entiny_chats_seconds" = "Show seconds";
+ "lng_entiny_message_text_size" = "Message text size (restart required)";
+ "lng_entiny_message_text_default" = "Default size";
+@@ -468,6 +468,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_profile_accounts" = "Profile and accounts";
+ "lng_entiny_media_calls" = "Media and calls";
+ "lng_entiny_privacy_freedom" = "Privacy and freedom";
++"lng_entiny_interface" = "Interface";
++"lng_entiny_privacy" = "Privacy";
++"lng_entiny_system" = "System";
++"lng_entiny_anonymity" = "Anonymity";
+ "lng_entiny_network_notifications" = "Network and notifications";
+ "lng_entiny_appearance" = "Design";
+ "lng_entiny_app_management" = "App management";
+@@ -10231,18 +10235,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_saved_media_date" = "Saved photos, videos and files include the date and time the message was sent in their file names.";
+ "lng_entiny_desc_section_about" = "Version, links and support.";
+ "lng_entiny_desc_section_ai" = "Translator, AI providers and glossary.";
++"lng_entiny_desc_section_anonymity" = "Hide phones, drafts, tracking and streamer options.";
++"lng_entiny_desc_section_anti_deletion" = "Keep deleted messages, edit history and view-once media.";
+ "lng_entiny_desc_section_appearance" = "Themes, chat background and fonts.";
+ "lng_entiny_desc_section_chats" = "Message formatting, input, reactions, links and confirmations.";
+ "lng_entiny_desc_section_hide_clutter" = "Hide ads, stories, Premium offers, gifts and other extras.";
+ "lng_entiny_desc_section_home" = "Folders, chat list, online dots and menus.";
++"lng_entiny_desc_section_interface" = "Chat list, profile, design and hide clutter.";
+ "lng_entiny_desc_section_media" = "Voice messages, autoplay, saving, stickers and calls.";
+ "lng_entiny_desc_section_network" = "Notifications and connection options.";
+ "lng_entiny_desc_section_plugins" = "Import and manage local plugin packages.";
+-"lng_entiny_desc_section_privacy" = "Ghost mode, deleted messages, edit history and saved data.";
++"lng_entiny_desc_section_privacy" = "Ghost mode, deleted messages and anonymity.";
+ "lng_entiny_desc_section_profile" = "Profile details, local names and accounts.";
+ "lng_entiny_desc_section_protected" = "Copy, save and forward from protected chats.";
+ "lng_entiny_desc_section_proxy" = "Proxy servers and rotation.";
+ "lng_entiny_desc_section_system" = "Crash reports, device info and restart.";
++"lng_entiny_desc_section_system_hub" = "Network, proxy and app management.";
+ "lng_entiny_desc_section_whats_new" = "Release notes for entinyGram Desktop.";
+ "lng_entiny_desc_selection_no_quote_button" = "Adds a no-quote forward button next to Forward when selecting messages.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+diff --git a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
++++ b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
+@@ -374,9 +374,12 @@ void RegisterSettingsHandlers(Router &router) {
+ 		std::pair{ u"entiny/appearance"_q, EntinyAppearanceId() },
+ 		std::pair{ u"entiny/home"_q, EntinyHomeId() },
+ 		std::pair{ u"entiny/dialogs"_q, EntinyDialogsId() },
++		std::pair{ u"entiny/interface"_q, EntinyInterfaceId() },
+ 		std::pair{ u"entiny/chats"_q, EntinyChatsId() },
+ 		std::pair{ u"entiny/media"_q, EntinyMediaId() },
+ 		std::pair{ u"entiny/profile"_q, EntinyProfileId() },
++		std::pair{ u"entiny/privacy/anonymity"_q, EntinyAnonymityId() },
++		std::pair{ u"entiny/anonymity"_q, EntinyAnonymityId() },
+ 		std::pair{ u"entiny/privacy"_q, EntinyPrivacyId() },
+ 		std::pair{ u"entiny/protected-content"_q, EntinyProtectedContentId() },
+ 		std::pair{ u"entiny/hide-clutter"_q, EntinyHideClutterId() },
+@@ -385,6 +388,7 @@ void RegisterSettingsHandlers(Router &router) {
+ 		std::pair{ u"entiny/ai"_q, EntinyAiId() },
+ 		std::pair{ u"entiny/whats-new"_q, EntinyWhatsNewId() },
+ 		std::pair{ u"entiny/about"_q, EntinyAboutId() },
++		std::pair{ u"entiny/system-hub"_q, EntinySystemHubId() },
+ 		std::pair{ u"entiny/system"_q, EntinySystemId() },
+ 		std::pair{ u"entiny"_q, EntinyId() },
+ 	};

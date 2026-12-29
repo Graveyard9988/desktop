@@ -1,0 +1,179 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:14 +0200
+Subject: preserve local read state.
+
+---
+ Telegram/Resources/langs/lang.strings            |  2 ++
+ Telegram/SourceFiles/data/data_forum_topic.cpp   |  2 ++
+ Telegram/SourceFiles/data/data_histories.cpp     | 11 ++++++++++-
+ Telegram/SourceFiles/data/data_replies_list.cpp  | 13 +++++++++++++
+ Telegram/SourceFiles/data/data_saved_sublist.cpp |  5 +++++
+ Telegram/SourceFiles/history/history.cpp         |  4 ++++
+ 6 files changed, 36 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -656,6 +656,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_story_alert_text" = "Ghost mode is not hiding this view. Open the story anyway?";
+ "lng_entiny_story_alert_open" = "Open";
+ "lng_entiny_ghost_read_on_send" = "Mark as read when sending a message";
++"lng_entiny_ghost_mark_read_locally" = "Mark as read locally";
+ "lng_entiny_strip_tracking" = "Remove link tracking parameters";
+ "lng_entiny_confirm_reaction" = "Confirm reactions in groups you are not in";
+ "lng_entiny_confirm_reaction_text" = "You have not joined this group. Send the reaction?";
+@@ -10250,6 +10251,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_ghost_chat_overrides" = "Override read receipts, typing and anonymous live joins per chat from the chat or profile menu.";
+ "lng_entiny_desc_ghost_live_anonymous" = "Join a live stream or voice chat as an available channel or group identity instead of yourself.";
+ "lng_entiny_desc_ghost_live_fallback" = "Choose what to do when a live stream or voice chat cannot hide your identity: ask, join as yourself, or skip.";
++"lng_entiny_desc_ghost_mark_read_locally" = "Reset the unread counter when you open a chat in Ghost Mode, while the chat stays unread on the server.";
+ "lng_entiny_desc_ghost_menu" = "Adds a quick toggle for Ghost Mode to the main menu.";
+ "lng_entiny_desc_ghost_mode" = "Hide read receipts, online status, typing and story views.";
+ "lng_entiny_desc_ghost_read_on_send" = "Mark a chat as read for the other side when you send a message there.";
+diff --git a/Telegram/SourceFiles/data/data_forum_topic.cpp b/Telegram/SourceFiles/data/data_forum_topic.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_forum_topic.cpp
++++ b/Telegram/SourceFiles/data/data_forum_topic.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/stickers/data_custom_emoji.h"
+ #include "dialogs/dialogs_main_list.h"
+ #include "dialogs/ui/dialogs_layout.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/groups/entiny_hidden_topics.h"
+ #include "apiwrap.h"
+ #include "api/api_unread_things.h"
+@@ -433,6 +434,7 @@ void ForumTopic::applyTopic(const MTPDforumTopic &data) {
+ 		unreadMentions().setCount(data.vunread_mentions_count().v);
+ 		unreadReactions().setCount(data.vunread_reactions_count().v);
+ 		unreadPollVotes().setCount(data.vunread_poll_votes_count().v);
++		::Entiny::Ghost::PreserveTopicRead(this);
+ 	}
+ }
+ 
+diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_histories.cpp
++++ b/Telegram/SourceFiles/data/data_histories.cpp
+@@ -275,7 +275,8 @@ void Histories::readInboxTill(
+ 	const auto syncGuard = gsl::finally([&] {
+ 		DEBUG_LOG(("Reading: in guard, unread %1."
+ 			).arg(history->unreadCount()));
+-		if (history->unreadCount() > 0) {
++		if (history->unreadCount() > 0
++			&& !Entiny::Ghost::SuppressesLocalRead(history->peer)) {
+ 			if (const auto last = history->lastServerMessage()) {
+ 				DEBUG_LOG(("Reading: checking last %1 and %2."
+ 					).arg(last->id.bare
+@@ -326,7 +327,15 @@ void Histories::readInboxTill(
+ 		history->setInboxReadTill(tillId);
+ 		return;
+ 	}
++	if (Entiny::Ghost::SuppressesLocalRead(history->peer)) {
++		return;
++	}
+ 	if (Entiny::Ghost::Hides(Entiny::Ghost::Kind::Reads, history->peer)) {
++		Entiny::Ghost::RememberHistoryRead(
++			history,
++			tillId,
++			history->unreadCount(),
++			stillUnread);
+ 		history->setInboxReadTill(tillId);
+ 		if (stillUnread) {
+ 			history->setUnreadCount(*stillUnread);
+diff --git a/Telegram/SourceFiles/data/data_replies_list.cpp b/Telegram/SourceFiles/data/data_replies_list.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_replies_list.cpp
++++ b/Telegram/SourceFiles/data/data_replies_list.cpp
+@@ -146,6 +146,7 @@ void RepliesList::apply(const RepliesReadTillUpdate &update) {
+ 		Core::App().notifications().clearReadFromTopic(
+ 			topic,
+ 			update.readTillId);
++		Entiny::Ghost::PreserveTopicRead(topic);
+ 	}
+ }
+ 
+@@ -931,11 +932,15 @@ void RepliesList::readTill(
+ 	if (!IsServerMsgId(tillId)) {
+ 		return;
+ 	}
++	if (Entiny::Ghost::SuppressesLocalRead(_history->peer)) {
++		return;
++	}
+ 	const auto was = computeInboxReadTillFull();
+ 	const auto now = tillId;
+ 	if (now < was) {
+ 		return;
+ 	}
++	const auto unreadBefore = _unreadCount.current().value_or(0);
+ 	const auto unreadCount = ComputeUnreadCountLocally(
+ 		now,
+ 		_rootId,
+@@ -947,6 +952,14 @@ void RepliesList::readTill(
+ 		_inboxReadTillId);
+ 	const auto fast = (tillIdItem && tillIdItem->out()) || !unreadCount.has_value();
+ 	if (was < now || (fast && now == was)) {
++		if (const auto topic = _owningTopic) {
++			Entiny::Ghost::RememberTopicRead(
++				topic,
++				now,
++				MsgId(_inboxReadTillId),
++				unreadBefore,
++				unreadCount);
++		}
+ 		setInboxReadTill(now, unreadCount);
+ 		const auto rootFullId = FullMsgId(_history->peer->id, _rootId);
+ 		if (const auto root = _history->owner().message(rootFullId)) {
+diff --git a/Telegram/SourceFiles/data/data_saved_sublist.cpp b/Telegram/SourceFiles/data/data_saved_sublist.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_saved_sublist.cpp
++++ b/Telegram/SourceFiles/data/data_saved_sublist.cpp
+@@ -616,6 +616,11 @@ void SavedSublist::readTill(
+ 	if (!IsServerMsgId(tillId)) {
+ 		return;
+ 	}
++	if (const auto parentChat = _parent->parentChat()) {
++		if (Entiny::Ghost::SuppressesLocalRead(parentChat)) {
++			return;
++		}
++	}
+ 	if (unreadMark()) {
+ 		owner().histories().changeSublistUnreadMark(this, false);
+ 	}
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_local_pins.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_deleted.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ 
+ #include "history/view/history_view_element.h"
+@@ -2315,6 +2316,7 @@ void History::inboxRead(MsgId upTo, std::optional<int> stillUnread) {
+ 
+ 	_firstUnreadView = nullptr;
+ 	Core::App().notifications().clearIncomingFromHistory(this);
++	Entiny::Ghost::PreserveHistoryRead(this);
+ }
+ 
+ void History::inboxRead(not_null<const HistoryItem*> wasRead) {
+@@ -3573,6 +3575,7 @@ void History::applyDialog(
+ 	session().changes().historyUpdated(
+ 		this,
+ 		Data::HistoryUpdate::Flag::UnreadPollVotes);
++	Entiny::Ghost::PreserveHistoryRead(this);
+ 	if (const auto channel = peer->asChannel()) {
+ 		if (const auto pts = data.vpts()) {
+ 			channel->ptsReceived(pts->v);
+@@ -3713,6 +3716,7 @@ void History::applyDialogFields(
+ 		setInboxReadTill(maxInboxRead);
+ 	}
+ 	setOutboxReadTill(maxOutboxRead);
++	Entiny::Ghost::PreserveHistoryRead(this);
+ }
+ 
+ void History::applyDialogTopMessage(MsgId topMessageId) {

@@ -1,8 +1,8 @@
 {
 	"entiny/hide-send-as": {
-		"en": "Hides the Send As avatar button in the message field without changing the selected sender.",
-		"uk": "Приховує кнопку «Надіслати від імені» у полі вводу, не змінюючи вибраного відправника.",
-		"ru": "Скрывает кнопку «Отправить от имени» в поле ввода, не меняя выбранного отправителя."
+		"en": "Hides the Send As avatar button in the message field without changing the selected sender. Right-click the emoji button to show it again.",
+		"uk": "Приховує кнопку «Надіслати від імені» у полі вводу, не змінюючи вибраного відправника. ПКМ по кнопці емодзі знову її показує.",
+		"ru": "Скрывает кнопку «Отправить от имени» в поле ввода, не меняя выбранного отправителя. ПКМ по кнопке эмодзи снова её показывает."
 	},
 	"entiny/chats-hide-greeting": {
 		"en": "Hides the suggested greeting sticker shown in empty chats.",
@@ -33,6 +33,11 @@
 		"en": "Hides the Join and Mute bar at the bottom of channels; use the three-dot menu instead.",
 		"uk": "Приховує нижню панель підписки й сповіщень у каналах; ці дії залишаються в меню з трьома крапками.",
 		"ru": "Скрывает нижнюю панель подписки и уведомлений в каналах; эти действия остаются в меню с тремя точками."
+	},
+	"entiny/channel-bottom-discuss": {
+		"en": "In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications.",
+		"uk": "У каналах із прив'язаною групою нижня кнопка відкриває групу замість перемикання сповіщень.",
+		"ru": "В каналах с привязанной группой нижняя кнопка открывает группу вместо переключения уведомлений."
 	},
 	"entiny/hide-reactions": {
 		"en": "Hides reaction chips under message bubbles while keeping Saved Messages tags visible.",
@@ -84,6 +89,11 @@
 		"uk": "Приховує кнопку AI-інструментів у полях вводу повідомлень і підписів до медіа.",
 		"ru": "Скрывает кнопку AI-инструментов в полях ввода сообщений и подписей к медиа."
 	},
+	"entiny/hide-message-summary": {
+		"en": "Hides the summarize button beside long posts.",
+		"uk": "Приховує кнопку резюме біля довгих дописів.",
+		"ru": "Скрывает кнопку пересказа рядом с длинными постами."
+	},
 	"entiny/hide-rich-editor-button": {
 		"en": "Hides the article editor icon in the message field while keeping shortcuts and paste working.",
 		"uk": "Приховує значок редактора статей у полі повідомлення, залишаючи гарячі клавіші й вставку робочими.",
@@ -93,6 +103,11 @@
 		"en": "Shows the display name instead of the phone number in the chat header.",
 		"uk": "Показує ім’я співрозмовника замість номера телефону в шапці чату.",
 		"ru": "Показывает имя собеседника вместо номера телефона в заголовке чата."
+	},
+	"entiny/hide-chat-header-avatar": {
+		"en": "Removes the avatar from the chat header and keeps the three-dot menu. Tap the title to open the profile.",
+		"uk": "Прибирає аватарку із шапки чату, залишається меню з трьома крапками. Профіль відкривається по тапу на назву.",
+		"ru": "Убирает аватарку из шапки чата, остаётся меню с тремя точками. Профиль открывается по нажатию на название."
 	},
 	"entiny/hide-trending-emoji": {
 		"en": "Hides uninstalled trending emoji packs from the emoji panel.",
@@ -210,8 +225,8 @@
 		"ru": "Скрывает значки верификации от сторонних организаций, оставляя официальную галочку Telegram."
 	},
 	"entiny/hide-paid-reaction": {
-		"en": "Hides the empty paid Star reaction button under posts that already have other reactions.",
-		"uk": "Приховує порожню кнопку платної реакції під дописами, де вже є інші реакції.",
-		"ru": "Скрывает пустую кнопку платной реакции под постами, где уже есть другие реакции."
+		"en": "Hides the empty paid Star button under posts and the Star reaction in the reaction picker.",
+		"uk": "Приховує порожню кнопку платної зірки під дописами і зірку в виборі реакцій.",
+		"ru": "Скрывает пустую кнопку платной звезды под постами и звезду в выборе реакций."
 	}
 }

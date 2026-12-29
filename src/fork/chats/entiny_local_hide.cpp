@@ -2,15 +2,21 @@
 
 #include "base/flat_map.h"
 #include "base/flat_set.h"
+#include "core/application.h"
 #include "data/data_groups.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
+#include "dialogs/dialogs_key.h"
 #include "entiny/config/entiny_config.h"
 #include "history/view/history_view_element.h"
 #include "history/history.h"
 #include "history/history_item.h"
+#include "history/history_item_components.h"
 #include "lang/lang_keys.h"
+#include "main/main_account.h"
+#include "main/main_domain.h"
 #include "main/main_session.h"
+#include "ui/text/text_entity.h"
 #include "ui/widgets/popup_menu.h"
 #include "window/window_session_controller.h"
 #include "styles/style_menu_icons.h"
@@ -57,6 +63,58 @@ void Refresh(
 		}
 	}
 	return result;
+}
+
+void RefreshBlockedViews() {
+	if (!Core::IsAppLaunched()) {
+		return;
+	}
+	const auto blocked = [](const HistoryItem *item) {
+		return item && IsFromUserInGroup(item) && item->from()->asUser()->isBlocked();
+	};
+	for (const auto &account : Core::App().domain().accounts()) {
+		const auto session = account.account->maybeSession();
+		if (!session) {
+			continue;
+		}
+		auto items = std::vector<not_null<HistoryItem*>>();
+		for (const auto &window : session->windows()) {
+			const auto history = window->activeChatCurrent().owningHistory();
+			if (!history) {
+				continue;
+			}
+			for (const auto &block : history->blocks) {
+				for (const auto &view : block->messages) {
+					const auto item = view->data();
+					const auto reply = item->Get<HistoryMessageReply>();
+					if ((blocked(item) || (reply && blocked(reply->resolvedMessage.get())))
+						&& !ranges::contains(items, item)) {
+						items.push_back(item);
+					}
+				}
+			}
+		}
+		for (const auto &item : items) {
+			session->data().requestItemTextRefresh(item);
+			session->data().requestItemViewRefresh(item);
+		}
+		session->data().sendHistoryChangeNotifications();
+	}
+}
+
+void WatchBlockedToggles() {
+	static auto watched = false;
+	if (watched || !Core::IsAppLaunched()) {
+		return;
+	}
+	watched = true;
+	static auto lifetime = rpl::lifetime();
+	rpl::merge(
+		Config::HideBlockedMessages.changes(),
+		Config::HideBlockedSpoiler.changes()
+	) | rpl::on_next([] {
+		RefreshBlockedViews();
+	}, lifetime);
 }
 
 void Watch(not_null<Window::SessionController*> controller) {
@@ -108,9 +166,35 @@ bool IsFromUserInGroup(not_null<const HistoryItem*> item) {
 }
 
 bool IsBlockedInGroup(not_null<const HistoryItem*> item) {
+	WatchBlockedToggles();
 	return Config::HideBlockedMessages.current()
+		&& !Config::HideBlockedSpoiler.current()
 		&& IsFromUserInGroup(item)
 		&& item->from()->asUser()->isBlocked();
+}
+
+bool ShouldSpoiler(not_null<const HistoryItem*> item) {
+	WatchBlockedToggles();
+	return Config::HideBlockedMessages.current()
+		&& Config::HideBlockedSpoiler.current()
+		&& IsFromUserInGroup(item)
+		&& item->from()->asUser()->isBlocked();
+}
+
+TextWithEntities CoverBlocked(
+		not_null<const HistoryItem*> item,
+		TextWithEntities text) {
+	if (text.empty() || !ShouldSpoiler(item)) {
+		return text;
+	}
+	text.entities.removeIf([](const auto &entity) {
+		return entity.type() == EntityType::Spoiler;
+	});
+	text.entities.push_front(EntityInText(
+		EntityType::Spoiler,
+		0,
+		text.text.size()));
+	return text;
 }
 
 bool IsHidden(not_null<const HistoryItem*> item) {

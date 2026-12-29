@@ -109,7 +109,7 @@ index 0000000..0000000 100644
  	if (_text.hasSpoilers()) {
 -		_text.setSpoilerRevealed(false, anim::type::instant);
 +		_text.setSpoilerRevealed(
-+			::Entiny::Spoilers::RevealsText(),
++			::Entiny::Spoilers::RevealsText(data()),
 +			anim::type::instant);
  	}
  	if (_media) {
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
  		helper.context());
 -	if (view->context() == Context::MediaEditor) {
 +	if (view->context() == Context::MediaEditor
-+		|| ::Entiny::Spoilers::RevealsText()) {
++		|| ::Entiny::Spoilers::RevealsText(message)) {
  		_text.setSpoilerRevealed(true, anim::type::instant);
  	}
  
@@ -154,7 +154,7 @@ index 0000000..0000000 100644
  void InitElementTextPart(not_null<Element*> view, Ui::Text::String &text) {
 -	if (view->context() == Context::MediaEditor) {
 +	if (view->context() == Context::MediaEditor
-+		|| ::Entiny::Spoilers::RevealsText()) {
++		|| ::Entiny::Spoilers::RevealsText(view->data())) {
  		text.setSpoilerRevealed(true, anim::type::instant);
  	}
  	if (text.hasSpoilers()) {
@@ -176,7 +176,7 @@ index 0000000..0000000 100644
  	if (const auto captioned = Get<HistoryDocumentCaptioned>()) {
 -		captioned->caption.setSpoilerRevealed(false, anim::type::instant);
 +		captioned->caption.setSpoilerRevealed(
-+			::Entiny::Spoilers::RevealsText(),
++			::Entiny::Spoilers::RevealsText(_realParent),
 +			anim::type::instant);
  	}
  }

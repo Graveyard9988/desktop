@@ -1,0 +1,4 @@
+#pragma once
+
+constexpr auto Inu = R"inu(@inu@)inu";
+constexpr auto Extera = R"extera(@extera@)extera";

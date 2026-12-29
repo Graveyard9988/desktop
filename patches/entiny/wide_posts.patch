@@ -1,0 +1,286 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:31:04 +0200
+Subject: widen media in channel posts.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  2 +
+ .../history/view/history_view_message.cpp     |  5 ++-
+ .../view/media/history_view_document.cpp      |  9 +++-
+ .../history/view/media/history_view_gif.cpp   | 17 +++++---
+ .../view/media/history_view_media_grouped.cpp |  6 ++-
+ .../history/view/media/history_view_photo.cpp | 41 ++++++++++++++-----
+ 7 files changed, 62 insertions(+), 20 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1091,6 +1091,8 @@ PRIVATE
+     entiny/chats/entiny_forward_all.h
+     entiny/chats/entiny_local_hide.cpp
+     entiny/chats/entiny_local_hide.h
++    entiny/chats/entiny_wide_posts.cpp
++    entiny/chats/entiny_wide_posts.h
+     entiny/chats/entiny_chat_snowflakes.cpp
+     entiny/chats/entiny_chat_snowflakes.h
+     entiny/chats/entiny_message_text_style.h
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -833,6 +833,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_reaction_animation" = "Reaction animations";
+ "lng_entiny_compact_edited" = "Compact edit indicator";
+ "lng_entiny_unlimited_message_width" = "Wider text messages (requires restart)";
++"lng_entiny_wide_channel_media" = "Wide channel photos, videos and albums";
+ "lng_entiny_show_media_size" = "Show media size";
+ "lng_entiny_many_accounts_warning" = "Warn when adding more than 8 accounts";
+ "lng_entiny_multi_account" = "Allow up to 16 accounts";
+@@ -10623,4 +10624,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_web_preview_replace_on_paste" = "Rewrites pasted links to the replacement preview hosts.";
+ "lng_entiny_desc_web_preview_replacements" = "Loads link previews through replacement hosts such as fixupx, kkclip and vxreddit.";
+ "lng_entiny_desc_web_preview_spoiler" = "When the link that generated a web preview is hidden under a spoiler, cover the preview with a spoiler too.";
++"lng_entiny_desc_wide_channel_media" = "Stretches photos, videos and albums in channel posts toward the chat width.";
+ "lng_entiny_desc_zalgo_filter" = "Limits stacked marks in messages, names, previews and notifications without changing the original text.";
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_forum_topic.h"
+ #include "data/data_message_reactions.h"
+ #include "entiny/chats/entiny_side_button.h"
++#include "entiny/chats/entiny_wide_posts.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/translate/entiny_ai_summary.h"
+ #include "lang/lang_keys.h"
+@@ -6758,7 +6759,9 @@ int Message::resizeContentGetHeight(int newWidth) {
+ 	_bubbleWidthLimit = (UnlimitedMessageWidth.value() && !mediaDisplayed)
+ 		? 0x3FFFFFF
+ 		: std::max({
+-			st::msgMaxWidth,
++			mediaDisplayed
++				? ::Entiny::WidePosts::MessageMaxWidth(this, st::msgMaxWidth)
++				: st::msgMaxWidth,
+ 			monospaceMaxWidth(),
+ 			mediaDisplayed ? media->bubbleWidthLimit() : 0,
+ 		});
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/random.h"
+ #include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_media_status.h"
++#include "entiny/chats/entiny_wide_posts.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+ #include "entiny/translate/entiny_ai_transcribe.h"
+@@ -612,7 +613,9 @@ QSize Document::countOptimalSize() {
+ 
+ 	if (const auto named = Get<HistoryDocumentNamed>()) {
+ 		accumulate_max(maxWidth, tleft + named->name.maxWidth() + tright);
+-		accumulate_min(maxWidth, st::msgMaxWidth);
++		accumulate_min(
++			maxWidth,
++			::Entiny::WidePosts::MessageMaxWidth(_parent, st::msgMaxWidth));
+ 	}
+ 	if (voice) {
+ 		const auto maxWaveformWidth = ::Media::Player::kWaveformSamplesCount *
+@@ -1800,7 +1803,9 @@ int Document::widenGroupingMaxWidth(int current, bool last) {
+ 	const auto &caption = captioned->caption;
+ 	const auto padding = st::msgPadding.left() + st::msgPadding.right();
+ 	const auto proseFull = padding + caption.maxWidth();
+-	const auto proseCapped = std::min(proseFull, int(st::msgMaxWidth));
++	const auto proseCapped = std::min(
++		proseFull,
++		::Entiny::WidePosts::MessageMaxWidth(_parent, int(st::msgMaxWidth)));
+ 	const auto monospaceRaw = caption.countMaxMonospaceWidth();
+ 	const auto monospaceFull = monospaceRaw
+ 		? (padding + monospaceRaw)
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_transfer_progress.h"
+ #include "entiny/chats/entiny_local_hide.h"
++#include "entiny/chats/entiny_wide_posts.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+ #include "entiny/translate/entiny_ai_transcribe.h"
+ #include "lang/lang_keys.h"
+@@ -370,12 +371,16 @@ QSize Gif::countThumbSize(int &inOutWidthMax) const {
+ 		if (hostedInstantView) {
+ 			return std::max(inOutWidthMax, 1);
+ 		} else if (_data->isVideoFile()) {
+-			return st::maxMediaSize;
++			return ::Entiny::WidePosts::MessageMaxWidth(
++				_parent,
++				st::maxMediaSize);
+ 		} else if (_data->isVideoMessage()) {
+ 			return st::maxVideoMessageSize;
+ 		}
+ 		const auto small = ::Entiny::Config::StartupSmallGifs();
+-		return small ? std::min(st::maxGifSize, style::ConvertScale(120)) : st::maxGifSize;
++		return small
++			? std::min(st::maxGifSize, style::ConvertScale(120))
++			: ::Entiny::WidePosts::MessageMaxWidth(_parent, st::maxGifSize);
+ 	}();
+ 	const auto size = style::ConvertScale(videoSize());
+ 	if (hostedInstantView) {
+@@ -401,14 +406,16 @@ QSize Gif::countOptimalSize() {
+ 	const auto hostedInstantView = IsHostedInstantViewMedia(_parent);
+ 	const auto maxMediaWidth = hostedInstantView
+ 		? std::max(st::msgMaxWidth, st::maxMediaSize)
+-		: st::maxMediaSize;
++		: ::Entiny::WidePosts::MessageMaxWidth(_parent, st::maxMediaSize);
+ 	const auto minWidth = std::clamp(
+ 		_parent->minWidthForMedia(),
+ 		(_parent->hasBubble()
+ 			? st::historyPhotoBubbleMinWidth
+ 			: st::minPhotoSize),
+ 		maxMediaWidth);
+-	auto thumbMaxWidth = st::msgMaxWidth;
++	auto thumbMaxWidth = hostedInstantView
++		? int(st::msgMaxWidth)
++		: ::Entiny::WidePosts::MessageMaxWidth(_parent, st::msgMaxWidth);
+ 	const auto scaled = countThumbSize(thumbMaxWidth);
+ 	auto maxWidth = std::min(
+ 		std::max(scaled.width(), minWidth),
+@@ -479,7 +486,7 @@ QSize Gif::countCurrentSize(int newWidth) {
+ 			accumulate_max(captionMaxWidth, botTop->maxWidth);
+ 		}
+ 		const auto maxWithCaption = std::min(
+-			st::msgMaxWidth,
++			::Entiny::WidePosts::MessageMaxWidth(_parent, st::msgMaxWidth),
+ 			captionMaxWidth);
+ 		newWidth = std::min(
+ 			std::max(newWidth, maxWithCaption),
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_media_grouped.cpp b/Telegram/SourceFiles/history/view/media/history_view_media_grouped.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_media_grouped.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_media_grouped.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/media/history_view_media_grouped.h"
+ 
++#include "entiny/chats/entiny_wide_posts.h"
++
+ #include "history/history_item_components.h"
+ #include "history/history_item.h"
+ #include "history/history.h"
+@@ -171,7 +173,9 @@ QSize GroupedMedia::countOptimalSize() {
+ 	const auto layout = (_mode == Mode::Grid)
+ 		? Ui::LayoutMediaGroup(
+ 			sizes,
+-			st::historyGroupWidthMax,
++			::Entiny::WidePosts::MessageMaxWidth(
++				_parent,
++				st::historyGroupWidthMax),
+ 			st::historyGroupWidthMin,
+ 			st::historyGroupSkip)
+ 		: LayoutPlaylist(sizes);
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_conversion_progress.h"
+ #include "entiny/chats/entiny_transfer_progress.h"
+ #include "entiny/chats/entiny_local_hide.h"
++#include "entiny/chats/entiny_wide_posts.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item.h"
+@@ -89,10 +90,17 @@ using Data::PhotoSize;
+ 
+ [[nodiscard]] QSize PhotoDesiredMediaSize(
+ 		QSize dimensions,
+-		bool hostedInstantView) {
+-	return hostedInstantView
+-		? NonEmptySize(style::ConvertScale(dimensions))
+-		: CountDesiredMediaSize(dimensions);
++		bool hostedInstantView,
++		not_null<const Element*> parent) {
++	if (hostedInstantView) {
++		return NonEmptySize(style::ConvertScale(dimensions));
++	}
++	const auto maxSize = ::Entiny::WidePosts::MessageMaxWidth(
++		parent,
++		st::maxMediaSize);
++	return DownscaledSize(
++		style::ConvertScale(dimensions),
++		{ maxSize, maxSize });
+ }
+ 
+ } // namespace
+@@ -344,10 +352,13 @@ QSize Photo::countOptimalSize() {
+ 	}
+ 	const auto hostedInstantView = IsHostedInstantViewMedia(_parent);
+ 	const auto dimensions = photoSize();
+-	const auto scaled = PhotoDesiredMediaSize(dimensions, hostedInstantView);
++	const auto scaled = PhotoDesiredMediaSize(
++		dimensions,
++		hostedInstantView,
++		_parent);
+ 	const auto maxMediaWidth = hostedInstantView
+ 		? std::max(scaled.width(), st::maxMediaSize)
+-		: st::maxMediaSize;
++		: ::Entiny::WidePosts::MessageMaxWidth(_parent, st::maxMediaSize);
+ 	const auto minWidth = std::clamp(
+ 		_parent->minWidthForMedia(),
+ 		(_parent->hasBubble()
+@@ -361,12 +372,15 @@ QSize Photo::countOptimalSize() {
+ 		const auto botTop = _parent->Get<FakeBotAboutTop>();
+ 		const auto captionMaxWidth = _parent->textualMaxWidth();
+ 		if (botTop || !_parent->data()->isFakeAboutView()) {
++			const auto bubbleMax = ::Entiny::WidePosts::MessageMaxWidth(
++				_parent,
++				st::msgMaxWidth);
+ 			const auto maxWithCaption = std::min(
+-				st::msgMaxWidth,
++				bubbleMax,
+ 				captionMaxWidth);
+ 			maxWidth = std::min(
+ 				std::max(maxWidth, maxWithCaption),
+-				st::msgMaxWidth);
++				bubbleMax);
+ 			minHeight = adjustHeightForLessCrop(
+ 				dimensions,
+ 				{ maxWidth, minHeight });
+@@ -386,7 +400,9 @@ QSize Photo::countCurrentSize(int newWidth) {
+ 	const auto hostedInstantView = IsHostedInstantViewMedia(_parent);
+ 	const auto thumbMaxWidth = hostedInstantView
+ 		? std::max(newWidth, 1)
+-		: std::min(newWidth, st::maxMediaSize);
++		: std::min(
++			newWidth,
++			::Entiny::WidePosts::MessageMaxWidth(_parent, st::maxMediaSize));
+ 	const auto minWidth = std::clamp(
+ 		_parent->minWidthForMedia(),
+ 		std::min(thumbMaxWidth, _parent->hasBubble()
+@@ -394,7 +410,10 @@ QSize Photo::countCurrentSize(int newWidth) {
+ 			: st::minPhotoSize),
+ 		thumbMaxWidth);
+ 	const auto dimensions = photoSize();
+-	const auto desired = PhotoDesiredMediaSize(dimensions, hostedInstantView);
++	const auto desired = PhotoDesiredMediaSize(
++		dimensions,
++		hostedInstantView,
++		_parent);
+ 	auto pix = _data->extendedMediaVideoDuration()
+ 		? CountMediaSize(
+ 			desired,
+@@ -413,7 +432,7 @@ QSize Photo::countCurrentSize(int newWidth) {
+ 		}
+ 		if (botTop || !_parent->data()->isFakeAboutView()) {
+ 			const auto maxWithCaption = std::min(
+-				st::msgMaxWidth,
++				::Entiny::WidePosts::MessageMaxWidth(_parent, st::msgMaxWidth),
+ 				captionMaxWidth);
+ 			newWidth = std::min(
+ 				std::max(newWidth, maxWithCaption),

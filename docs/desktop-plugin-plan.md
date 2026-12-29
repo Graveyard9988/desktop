@@ -25,78 +25,97 @@ with `RULESET_VERSION` and the crate lockfile. Keep the synthetic regressions
 when syncing. No Android binaries, sample downloads or sibling checkout are
 needed to run the tool.
 
-The app uses a smaller C++ check on the decoded source of each valid script
-import or replacement. The preview lists medium risks for network, filesystem
-and large encoded data, and high risks for dynamic loading, process access,
-suspicious URLs and repeated character escapes. High risk requires an
-initially unchecked acknowledgement before Save. The dialog retains the
-reviewed bytes and rechecks account, switch and Vault state. Cancellation
-discards consent. No scan record or execution grant is saved.
+The C++ importer scans the decoded source in memory. It shows high and
+medium risk findings, plus the first unsupported dependency it detects.
+High-risk imports require an unchecked acknowledgement. A saved unsupported
+package can be removed or replaced but has no Run control. The scanner is
+heuristic. It can flag comments or miss aliases, computed calls and invalid
+syntax. It does not run a plugin to inspect it. The independent Rust scanner
+still reports risks and has no role in granting execution.
 
-This check uses text patterns. It can match comments, miss aliases and miss
-flows the CLI rates critical. It never starts the CLI or QuickJS. Python,
-archives and other grants remain ineligible regardless of findings. Before
-release, use synthetic JSON in a fresh profile to verify unchecked Save,
-cancel, replacement, account changes, disabling the switch during review and
-the unchanged stored bytes after a rejected import.
+## Local execution on Windows x64
 
-## Desktop runtime plan
+Open **Settings → entinyGram → Desktop plugins → Local packages**. The switch
+defaults off. Import one UTF-8 file up to 64 KiB. Each account holds up to
+eight packages. Saving never starts code. Open a saved package, review its
+access, check the session permission and save. Reopen a running package for
+settings and actions or clear the permission to stop it.
 
-1. **Local review.** Parse a separate, bounded Windows x64 package with exactly
-   one operation, `text.preview`. Stage up to eight JS packages per account in
-   Vault. Review the ID and version before saving. The global switch defaults
-   off. Per-package selection is a local preference only. Replacing a package
-   clears selection. Never migrate selection to execution consent.
-2. **inuGram prototype.** Use the existing widget-sandbox QuickJS/Wasm artifact
-   in a disposable offline child process with a deadline and heap limit.
-   Provide only synchronous `preview(text)` returning a string. Transpile TS
-   before packaging. Test with synthetic inputs. The prototype has no Windows
-   sandbox certification and must stay disconnected from Telegram.
-3. **Windows integration gate.** Build a separate signed helper, with a
-   default-off CMake option and a pinned local runtime. Require a restricted
-   AppContainer, no capabilities, a job with memory, process and time limits,
-   inherited IPC handles only, and kill on cancellation or account change.
-   Verify denial of file, network, clipboard and process access on Windows.
-   Require fresh consent tied to the payload and explicit input for every run.
-   Render bounded output as plain text. Never send or edit a message.
-4. **exteraGram feasibility.** Reject Python packages until the same gate
-   passes for an independent CPython 3.11 worker. Keep publisher verification
-   and distribution separate from local staging.
+The registry retains the old two-field records. The old selection flag is
+ignored. The client rechecks the account, switch and registry before starting
+the reviewed bytes. Execution permission lasts for the current session only.
+Turning off the switch, replacing or removing a package, or ending its session
+stops the process. The encrypted account Vault holds settings under a key
+derived from the complete package bytes. A different payload starts clean.
 
-Android grants, action rows and BasePlugin settings suggest future declarative
-host controls. Only the host may own those controls and their account state.
-Exclude JNI, JVM reflection, Xposed, DEX, Chaquopy, Telegram objects, request
-interception, update or send hooks, timers, arbitrary imports and Android
-catalogs. No Android plugin is accepted as a Desktop package.
+| Input | Desktop subset |
+| --- | --- |
+| inuGram `.inu.js` | Userscript header, API 1, top-level script, `inu.onUnload`, disposers, account slot, `localStorage`, toast and simple bulletin, settings pages with check, select and button rows |
+| exteraGram `.plugin` or `.py` | Literal `__id__` and `__name__`, one `BasePlugin`, load and unload, settings, `Switch`, `Selector`, `Input`, `EditText`, `Text`, `MenuItemData`, simple bulletins and a small import allowlist |
+| Desktop JSON v1 | Existing JS `text.preview` function on manually selected message text. The old Python 3.11 JSON identifier stays unsupported. |
 
-## Runtime packaging and Python decision
+Message bubble, chat and profile menus open an action list for the selected
+plugin. Global actions are in its settings. Only selecting the plugin menu
+sends that context. Authorized `onNewMessage` listeners and exteraGram
+`add_hook` registrations for new messages get snapshots from this account's
+new regular text items. Service and verification code chats are excluded.
+There is no history fetch. Text, IDs, sender, date and direction are available.
+JS uses marked IDs. Python menu and send contexts use simple dialog IDs.
 
-The checkout contains widget-sandbox's QuickJS/Wasm build (revision b526a81)
-and FFI under `Telegram/ThirdParty/widget-sandbox/packages/quickjs-wasm`.
-The [offline prototype](../tools/desktop-plugins/README.md#quickjs-preview-prototype)
-uses those files directly. No native Windows QuickJS library or Python 3.11
-DLL was located in Libraries or Telegram/ThirdParty. No download is required
-for the prototype. The Telegram target lists only the registry and UI.
+The two chat composers route typed commands beginning with `.`, `/` or `!`
+through `interceptSendMessage` or `add_on_send_message_hook`. Handlers can
+leave the command intact, return replacement text or cancel it. The host
+rechecks the chat, reply and draft before applying the result. An error or
+timeout leaves the draft in place. An explicit cancellation clears it.
+There is no independent send operation. JS event delivery and command
+interception require the corresponding declared grants. Python permissions
+for these two hooks are inferred from their registrations and shown at review.
 
-Proposed CMake hook, deliberately inactive until isolation tests pass.
-Guard a standalone `entiny_plugin_worker` executable with
-`WIN32 AND ENTINY_PLUGIN_WORKER` (option default OFF), require x64 and
-an explicitly provided, pinned QuickJS static library and headers or a reviewed
-Wasm host. Link runtime dependencies privately to that executable only.
-Fail configuration on missing inputs. Package and sign the helper separately.
-Do not launch a system interpreter or depend on Bun in the released client.
+Unsupported features include JVM and Android objects, Xposed, raw RPC, DEX,
+custom Android views, arbitrary native modules, pip requirements, background
+timers, network and file APIs. Android engine packs and their signing keys
+are separate from the bundled Desktop engine.
 
-Embedding CPython inside Telegram would expose the client to interpreter
-faults and native modules. Prefer a second disposable helper embedding a
-pinned CPython 3.11 distribution with isolated initialization, a fixed module
-path and no environment, user site, pip, ctypes or third-party extensions.
-These measures reduce the exposed API. The Windows boundary is still required.
-A Desktop adapter could translate a subset of BasePlugin lifecycle and
-create_settings into a single invocation and validated checkbox descriptors.
-get_setting could receive bounded values for this plugin only. Never expose
-the Vault, client_utils, hook_utils, Java bridge or account objects. The
-current loader recognizes `exteragram-python311` only to reject it explicitly.
-There is no interpreter, Python installation, migration or runtime fallback.
+## Build and isolation
+
+The [engine CMake file](../src/fork/plugins/engine/CMakeLists.txt) pins the
+[QuickJS-ng amalgamation](https://github.com/quickjs-ng/quickjs/releases/tag/v0.19.0)
+and [CPython embeddable distribution](https://www.python.org/downloads/release/python-31317/)
+by SHA-256. The normal Windows x64 Telegram target builds the worker and
+`entiny_engine.dll`. Ship the entire adjacent `plugin-engine` directory.
+The first configure needs the pinned downloads. Set
+`-DENTINY_BUNDLE_PLUGINS=OFF` to build a client with import only.
+
+The client embeds a list of file hashes generated from the bundle. Sign any
+binaries before generating this list. Changes after generation invalidate
+the bundle. These hashes check consistency with the installed client.
+They do not authenticate plugin authors or implement a signed update catalog.
+
+Each activation stages a verified copy of the engine files in a temporary
+directory for a fresh [Windows AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer)
+SID. Only the three standard handles are inherited. A Job Object limits
+the worker to one process and 128 MiB. QuickJS gets a 32 MiB heap. CPython
+uses isolated mode, a fixed module path, no site packages and no bundled
+third-party extensions. The language adapters are compatibility layers.
+Windows provides process isolation. Startup and event deadlines are 3 s
+and 750 ms respectively. The queue has 32 slots, replies are capped at
+128 KiB and settings at 32 KiB. Excess new-message events are skipped.
+There is no fallback to an unconfined worker or a system interpreter.
+
+## Verification
+
+Run `node --test src/fork/plugins/engine/*.test.mjs` for synthetic Node,
+QuickJS/Wasm and local Python fixtures. Run
+`bun test tools/desktop-plugins/scan-patterns.test.js` for the risk patterns.
+These checks do not exercise the native DLL or Telegram.
+
+Before release, build on Windows x64 and use a fresh workdir. Validate the
+default-off state, old selected records, replacement and removal, account
+isolation, both composers, changed drafts, menu callbacks, shutdown and
+settings persistence. Check that modified files, denied process attributes,
+oversized replies, busy loops and crashes fail closed. Confirm denial of
+network, profile files, clipboard and child process creation under Windows.
+The native integration and sandbox have not yet been tested.
 
 ## In-app glossary (source only, not built or tested in the client)
 
@@ -116,29 +135,8 @@ enable it. Outgoing plain-text translation uses the rules locally, not an
 incoming message hook or an executable plugin. Selecting a provider, translation
 consent and the target language are independent of the package.
 
-## milestones
+## Future work
 
-1. **Metadata preview:** recognize one strict Desktop-only descriptor with a
-   Windows x64 target. Treat all fields as untrusted plain display text. No
-   entrypoint, URL, archive contents, permissions, downloads, or execution.
-2. **Data-only extension:** the first allowlisted payload is a glossary, not
-   an alternate spelling of a metadata record. Its six-element array and
-   exact source/replacement pairs allow strict parsing without accepting
-   duplicate object keys. The CLI previews every rule or exports plain text.
-   In-app verification still needs a fresh profile: check cancellation,
-   switching accounts, replacing an imported set, personal overrides and
-   removal, including persistence across restarts.
-3. **Optional code runtime:** design a small Desktop API independently of Android
-   internals. Begin with a user-invoked text preview that operates only on text
-   supplied to it. Keep execution outside the Telegram process; scope each grant
-   to a precise operation and deny unspecified access. A worker process alone
-   is not a sandbox; enforce and test Windows isolation. No direct access to
-   chats, credentials, storage, network, clipboard, or background hooks.
-4. **Trusted distribution:** only after runtime isolation is proven, bind the
-   signed metadata to package payloads, pin publisher trust, check compatible
-   host versions before install, and require explicit consent for new grants.
-   Failed updates must leave the previous installation untouched.
-
-Before any in-app release, verify cross-platform rejection, cancellation,
-rollback, resource limits, malformed descriptors, revoked publishers and consent
-changes. Use disposable profiles and synthetic data during integration tests.
+Test the packaged worker on supported Windows versions. Remote catalog
+verification, publisher trust, rollback protection and wider SDK coverage
+remain separate from local execution.

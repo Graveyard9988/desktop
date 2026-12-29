@@ -47,13 +47,9 @@ struct MessageTimeLayout {
 		&& !item->isService()
 		&& !item->isEphemeral()
 		&& !item->isFakeHistoryItem()
-		&& !item->emptyText()
-		&& !item->media()
-		&& !view->media()
 		&& !item->Has<HistoryMessageRichPageSource>()
 		&& !item->Has<HistoryMessageFactcheck>()
-		&& !item->Has<HistoryMessageLogEntryOriginal>()
-		&& item->reactions().empty();
+		&& !item->Has<HistoryMessageLogEntryOriginal>();
 }
 
 [[nodiscard]] inline MessageTimeLayout MessageTimeFor(

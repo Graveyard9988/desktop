@@ -1,13 +1,48 @@
 {
+	"entiny/send-to-discuss-without-join": {
+		"en": "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.",
+		"uk": "Дозволяє писати в прив’язану групу обговорення, яка не вимагає вступу, навіть якщо ви до неї не вступили.",
+		"ru": "Позволяет писать в связанную группу обсуждения, которая не требует вступления, даже если вы в неё не вступили."
+	},
+	"entiny/send-inline-without-via": {
+		"en": "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.",
+		"uk": "Дозволяє надіслати результат інлайн-бота як звичайне повідомлення без позначки via. Інлайн-кнопки не надсилаються. У чатах, де інлайн-боти обмежені, результати все одно можна надіслати так.",
+		"ru": "Позволяет отправить результат инлайн-бота как обычное сообщение без метки via. Инлайн-кнопки не отправляются. В чатах, где инлайн-боты ограничены, результаты всё равно можно отправить так."
+	},
+	"entiny/attach-saved-messages": {
+		"en": "Send files, photos and videos from Saved Messages without leaving the chat.",
+		"uk": "Надсилання файлів, фото й відео зі «Збереженого», не виходячи з чату.",
+		"ru": "Отправка файлов, фото и видео из Избранного, не выходя из чата."
+	},
+	"entiny/rich-post-forward-copy": {
+		"en": "Lets you hide the sender or caption when forwarding a rich post. The post is sent as a copy. Free accounts are asked before it is converted to text.",
+		"uk": "Дозволяє сховати автора або підпис під час пересилання розширеного допису. Допис іде копією. Безкоштовний акаунт питають, перш ніж перетворити його на текст.",
+		"ru": "Позволяет скрыть автора или подпись при пересылке расширенного поста. Пост уходит копией. Бесплатный аккаунт спрашивают, прежде чем превратить его в текст."
+	},
 	"entiny/hide-blocked-messages": {
 		"en": "Hides messages sent by users you have blocked in group chats.",
 		"uk": "Приховує в групових чатах повідомлення від заблокованих вами користувачів.",
 		"ru": "Скрывает в групповых чатах сообщения от заблокированных вами пользователей."
 	},
+	"entiny/hide-blocked-spoiler": {
+		"en": "Covers blocked users' messages in groups with a spoiler instead of hiding them completely.",
+		"uk": "Закриває спойлером повідомлення заблокованих користувачів у групах замість повного приховування.",
+		"ru": "Закрывает спойлером сообщения заблокированных пользователей в группах вместо полного скрытия."
+	},
 	"entiny/hide-reply-background": {
 		"en": "Removes the tinted background fill and decorative pattern from reply blocks.",
 		"uk": "Прибирає кольорову заливку й декоративний візерунок у блоках відповідей.",
 		"ru": "Убирает цветную заливку и декоративный узор в блоках ответов."
+	},
+	"entiny/hide-bubble-tails": {
+		"en": "Draws message bubbles without the small tail at the bottom corner.",
+		"uk": "Малює бульбашки повідомлень без маленького хвостика в нижньому куті.",
+		"ru": "Рисует пузыри сообщений без маленького хвостика в нижнем углу."
+	},
+	"entiny/collapse-long-messages": {
+		"en": "Shows only the beginning of long messages and posts. Tap the link at the end of the text to read the rest.",
+		"uk": "Показує лише початок довгих повідомлень і постів. Решта відкривається дотиком до посилання в кінці тексту.",
+		"ru": "Показывает только начало длинных сообщений и постов. Остальное открывается нажатием на ссылку в конце текста."
 	},
 	"entiny/chats-seconds": {
 		"en": "Includes seconds in message timestamps across chats.",
@@ -29,6 +64,11 @@
 		"uk": "Дозволяє текстовим повідомленням розтягуватися ширше у великих вікнах.",
 		"ru": "Позволяет текстовым сообщениям растягиваться шире в больших окнах."
 	},
+	"entiny/wide-channel-media": {
+		"en": "Stretches photos, videos and albums in channel posts toward the chat width.",
+		"uk": "Розтягує фото, відео й альбоми в дописах каналу до ширини чату.",
+		"ru": "Растягивает фото, видео и альбомы в постах канала до ширины чата."
+	},
 	"entiny/show-edit-time": {
 		"en": "Displays the last edit time on edited messages and moves the send time to the message menu.",
 		"uk": "Показує час останнього редагування на повідомленні, а час надсилання переносить у меню.",
@@ -48,6 +88,11 @@
 		"en": "Includes forward, reply and boost counts, media order and processing flags in message details.",
 		"uk": "Додає до деталей повідомлення лічильники пересилань, відповідей і бустів та прапорці медіа.",
 		"ru": "Добавляет в детали сообщения счётчики пересылок, ответов и бустов, а также флаги медиа."
+	},
+	"entiny/currency-lens": {
+		"en": "Tap highlighted prices to convert them to your currency.",
+		"uk": "Натискання на виділену ціну перераховує її в локальну валюту.",
+		"ru": "Нажатие на выделенную цену пересчитывает её в локальную валюту."
 	},
 	"entiny/chats-show-spoilers": {
 		"en": "Shows spoiler text and media right away without clicking; sensitive and paid media stay covered.",
@@ -89,6 +134,21 @@
 		"uk": "Не додає прев’ю вебсторінок до посилань у ваших вихідних повідомленнях.",
 		"ru": "Не прикрепляет предпросмотр веб-страниц к ссылкам в ваших исходящих сообщениях."
 	},
+	"entiny/web-preview-spoiler": {
+		"en": "When the link that generated a web preview is hidden under a spoiler, cover the preview with a spoiler too.",
+		"uk": "Коли посилання приховане спойлером, прев’ю посилання також закривається спойлером.",
+		"ru": "Если ссылка, из которой сгенерировано превью, скрыта под спойлером, скрывает под спойлером и само превью."
+	},
+	"entiny/web-preview-replacements": {
+		"en": "Loads link previews through replacement hosts such as fixupx, kkclip and vxreddit.",
+		"uk": "Завантажує прев’ю посилань через хости заміни на кшталт fixupx, kkclip і vxreddit.",
+		"ru": "Загружает превью ссылок через хосты замены вроде fixupx, kkclip и vxreddit."
+	},
+	"entiny/web-preview-replace-on-paste": {
+		"en": "Rewrites pasted links to the replacement preview hosts.",
+		"uk": "Переписує вставлені посилання на хости заміни прев’ю.",
+		"ru": "Переписывает вставленные ссылки на хосты замены превью."
+	},
 	"entiny/send-link-preview-media": {
 		"en": "Adds an option to send photos or documents directly from a link preview to another chat.",
 		"uk": "Додає можливість надіслати фото або документ із прев’ю посилання до іншого чату.",
@@ -98,6 +158,11 @@
 		"en": "Adds a no-quote forward button next to Forward when selecting messages.",
 		"uk": "Додає кнопку пересилання без цитати поруч із «Переслати» під час вибору повідомлень.",
 		"ru": "Добавляет кнопку пересылки без цитаты рядом с «Переслать» при выборе сообщений."
+	},
+	"entiny/message-shot": {
+		"en": "Select messages, then turn them into a picture from the selection menu.",
+		"uk": "Дозволяє перетворювати виділені повідомлення на картинку через меню виділення.",
+		"ru": "Позволяет превращать выделенные сообщения в картинку через меню выделения."
 	},
 	"entiny/show-forward-time": {
 		"en": "Shows when the original message was sent in the Forwarded From header.",
@@ -170,9 +235,9 @@
 		"ru": "Открывает ссылки сразу без окна подтверждения, кроме подозрительных адресов."
 	},
 	"entiny/zalgo-filter": {
-		"en": "Limits stacked combining marks in displayed messages and captions without changing the original text.",
-		"uk": "Прибирає зайві комбіновані знаки в повідомленнях і підписах, не змінюючи оригінал тексту.",
-		"ru": "Убирает лишние комбинированные знаки в сообщениях и подписях, не меняя исходный текст."
+		"en": "Limits stacked marks in messages, names, previews and notifications without changing the original text.",
+		"uk": "Прибирає зайві знаки над і під літерами в повідомленнях, іменах, прев’ю та сповіщеннях. Оригінал залишається без змін.",
+		"ru": "Убирает лишние знаки над и под буквами в сообщениях, именах, превью и уведомлениях. Исходный текст сохраняется."
 	},
 	"entiny/bell-in-chat-menu": {
 		"en": "Removes the silent broadcast bell from channel input fields and moves it to the chat menu.",
@@ -204,6 +269,11 @@
 		"uk": "Прибирає текст за вашими регулярними виразами з відображуваних повідомлень і підписів.",
 		"ru": "Убирает текст по вашим регулярным выражениям из отображаемых сообщений и подписей."
 	},
+	"entiny/regex-hide": {
+		"en": "Hides messages that match your regex rules instead of only cutting the matched text.",
+		"uk": "Ховає повідомлення, що збігаються з вашими регулярними виразами, замість лише вирізання тексту.",
+		"ru": "Скрывает сообщения, совпадающие с вашими регулярными выражениями, вместо одного вырезания текста."
+	},
 	"entiny/member-messages": {
 		"en": "Adds View messages to the member list menu in groups.",
 		"uk": "Додає пункт «Повідомлення учасника» до меню списку учасників групи.",
@@ -218,5 +288,25 @@
 		"en": "Asks for confirmation before sending a tapped bot command from a message or the bot menu.",
 		"uk": "Запитує підтвердження перед надсиланням натиснутої команди бота з повідомлення чи меню бота.",
 		"ru": "Запрашивает подтверждение перед отправкой нажатой команды бота из сообщения или меню бота."
+	},
+	"entiny/send-server-error": {
+		"en": "Shows a toast when Telegram keeps failing to deliver a message while the client is still retrying.",
+		"uk": "Показує сповіщення, коли Telegram далі не може доставити повідомлення, а клієнт ще повторює спроби.",
+		"ru": "Показывает уведомление, когда Telegram продолжает не доставлять сообщение, а клиент ещё повторяет попытки."
+	},
+	"entiny/mention-name-insert": {
+		"en": "Right-click a mention suggestion to insert a custom visible name that still mentions that user.",
+		"uk": "Клацніть правою кнопкою підказку згадки, щоб вставити свою видиму назву, яка все одно згадує цього користувача.",
+		"ru": "Щёлкните правой кнопкой подсказку упоминания, чтобы вставить своё видимое имя, которое всё равно упоминает этого пользователя."
+	},
+	"entiny/forward-comment-after": {
+		"en": "Place text typed while forwarding below the forwarded messages instead of above.",
+		"uk": "Надсилає текст, набраний під час пересилання, нижче пересланих повідомлень, а не вище.",
+		"ru": "Отправляет текст, набранный при пересылке, ниже пересланных сообщений, а не выше."
+	},
+	"entiny/remember-poll-settings": {
+		"en": "Restores the last multiple answers, open answers and shuffle choices when you create a poll.",
+		"uk": "Під час створення опитування повертає останній вибір кількох відповідей, відкритих відповідей і перемішування.",
+		"ru": "При создании опроса возвращает последний выбор нескольких ответов, открытых ответов и перемешивания."
 	}
 }

@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:50 +0200
+Subject: offer local pins at the cloud limit.
+
+---
+ Telegram/Resources/langs/lang.strings            |  3 +++
+ Telegram/SourceFiles/window/window_peer_menu.cpp | 13 +++++++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -512,6 +512,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_mention_separator_bots" = "Apply separator to bots";
+ "lng_entiny_unlimited_pinned_chats" = "Unlimited pinned chats";
+ "lng_entiny_unlimited_folder_chats" = "Unlimited chats in folders";
++"lng_entiny_pin_limit_title" = "Pin limit reached";
++"lng_entiny_pin_limit_text" = "Telegram allows 5 pinned chats without Premium. Enable Unlimited Pinned Chats to pin more, extra pins stay on this device.";
++"lng_entiny_pin_limit_enable" = "Enable";
+ "lng_entiny_unread_chats_first" = "Unread chats first";
+ "lng_entiny_unread_chats_alphabetical" = "Unread chats A–Z";
+ "lng_entiny_unread_chats_alphabetical_info" = "Sort unread chats by name, read ones keep the usual order";
+diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/window/window_peer_menu.cpp
++++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
+@@ -439,6 +439,12 @@ bool PinnedLimitReached(
+ 		if (onToggled) {
+ 			onToggled();
+ 		}
++	} else if (::Entiny::LocalPins::OfferLimitHint(
++			controller,
++			history,
++			0,
++			onToggled)) {
++		return true;
+ 	} else if (folder) {
+ 		controller->show(Box(FolderPinsLimitBox, &history->session()));
+ 	} else {
+@@ -463,6 +469,13 @@ bool PinnedLimitReached(
+ 		}
+ 		return true;
+ 	}
++	if (::Entiny::LocalPins::OfferLimitHint(
++			controller,
++			history,
++			filterId,
++			onToggled)) {
++		return true;
++	}
+ 	controller->show(
+ 		Box(FilterPinsLimitBox, &history->session(), filterId));
+ 	return true;

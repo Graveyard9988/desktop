@@ -83,7 +83,6 @@ struct Store final {
 bool Enabled(const HistoryItem &item) {
 	return Config::LocalReactions.current()
 		&& item.isRegular()
-		&& !item.reactionsAreTags()
 		&& !item.entinyDeleted
 		&& IsServerMsgId(item.id);
 }

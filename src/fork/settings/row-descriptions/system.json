@@ -4,6 +4,11 @@
 		"uk": "Показує сповіщення про нові повідомлення одразу, без вбудованої затримки Telegram.",
 		"ru": "Показывает уведомления о новых сообщениях сразу, без встроенной задержки Telegram."
 	},
+	"entiny/strict-downloads": {
+		"en": "Reject a download that finishes with fewer bytes than requested.",
+		"uk": "Відхиляє завантаження, яке завершилося з меншою кількістю байтів, ніж запитувалось.",
+		"ru": "Отклоняет загрузку, которая завершилась с меньшим числом байт, чем запрашивалось."
+	},
 	"entiny/proxy-aggressive-rotation": {
 		"en": "Try the next proxy server before availability checks finish.",
 		"uk": "Переходить до наступного проксі-сервера, не чекаючи завершення перевірки доступності.",
@@ -33,6 +38,16 @@
 		"en": "Ignore custom per-chat themes and wallpapers set by other users.",
 		"uk": "Ігнорує індивідуальні теми та шпалери чатів, встановлені співрозмовниками.",
 		"ru": "Игнорирует индивидуальные темы и обои чатов, установленные собеседниками."
+	},
+	"entiny/chat-snowflakes": {
+		"en": "Draws falling snowflakes over open chats.",
+		"uk": "Малює падаючі сніжинки поверх відкритих чатів.",
+		"ru": "Рисует падающие снежинки поверх открытых чатов."
+	},
+	"entiny/action-bar-snowflakes": {
+		"en": "Draws falling snowflakes over the chat header.",
+		"uk": "Малює падаючі сніжинки поверх шапки чату.",
+		"ru": "Рисует падающие снежинки поверх шапки чата."
 	},
 	"entiny/menu-clear-cache-enabled": {
 		"en": "Adds a shortcut to clear the current account's media cache from the main menu.",

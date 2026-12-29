@@ -1,0 +1,7 @@
+set(entries "")
+foreach(path IN LISTS files)
+    get_filename_component(name "${path}" NAME)
+    file(SHA256 "${dest}/plugin-engine/${name}" hash)
+    string(APPEND entries "{ u\"${name}\"_q, QByteArrayLiteral(\"${hash}\") },\n")
+endforeach()
+file(WRITE "${dest}/entiny_bundle.h" "${entries}")

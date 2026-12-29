@@ -1,0 +1,160 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:28 +0200
+Subject: summarize long posts with ai.
+
+---
+ Telegram/CMakeLists.txt                                  | 2 ++
+ Telegram/Resources/langs/lang.strings                    | 4 ++++
+ Telegram/SourceFiles/api/api_transcribes.cpp             | 4 ++++
+ Telegram/SourceFiles/api/api_transcribes.h               | 9 +++++++++
+ .../SourceFiles/history/view/history_view_message.cpp    | 4 +++-
+ .../history/view/history_view_transcribe_button.cpp      | 8 +++++++-
+ 6 files changed, 29 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1104,6 +1104,8 @@ PRIVATE
+     entiny/translate/entiny_ai_profiles.h
+     entiny/translate/entiny_ai_transcribe.cpp
+     entiny/translate/entiny_ai_transcribe.h
++    entiny/translate/entiny_ai_summary.cpp
++    entiny/translate/entiny_ai_summary.h
+     entiny/translate/entiny_http_translate.cpp
+     entiny/translate/entiny_http_translate.h
+     entiny/translate/entiny_draft_translation.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9976,6 +9976,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_ai_compose_failed" = "AI rewrite failed";
+ "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
+ "lng_entiny_ai_transcribe_failed" = "AI transcription failed";
++"lng_entiny_ai_summary" = "Summarize posts with the assigned AI profile";
++"lng_entiny_ai_summary_failed" = "AI summary failed";
+ "lng_entiny_ai_allow_insecure" = "Allow insecure AI endpoints";
+ "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
+ "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
+@@ -10017,6 +10019,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_ai_task_translate" = "Translation";
+ "lng_entiny_ai_task_compose" = "Writing assistant";
+ "lng_entiny_ai_task_transcribe" = "Transcription";
++"lng_entiny_ai_task_summary" = "Summary";
+ "lng_entiny_ai_profile_new" = "Add profile";
+ "lng_entiny_archive_global_search" = "Search all archived messages";
+ "lng_entiny_archive_retention" = "Archive retention (days)";
+@@ -10117,6 +10120,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
+ "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
+ "lng_entiny_desc_ai_compose" = "Rewrites the current composer text through the AI profile assigned to the writing assistant.";
++"lng_entiny_desc_ai_summary" = "Adds a summarize button on long incoming posts and fills it through the AI profile assigned to summaries.";
+ "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
+ "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
+ "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
+diff --git a/Telegram/SourceFiles/api/api_transcribes.cpp b/Telegram/SourceFiles/api/api_transcribes.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_transcribes.cpp
++++ b/Telegram/SourceFiles/api/api_transcribes.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "api/api_transcribes.h"
+ 
++#include "entiny/translate/entiny_ai_summary.h"
+ #include "entiny/translate/entiny_ai_transcribe.h"
+ 
+ #include "apiwrap.h"
+@@ -122,6 +123,9 @@ void Transcribes::toggle(not_null<HistoryItem*> item) {
+ }
+ 
+ void Transcribes::toggleSummary(not_null<HistoryItem*> item) {
++	if (::Entiny::AiSummary::Toggle(*this, item)) {
++		return;
++	}
+ 	const auto id = item->fullId();
+ 	auto i = _summaries.find(id);
+ 	if (i == _summaries.end()) {
+diff --git a/Telegram/SourceFiles/api/api_transcribes.h b/Telegram/SourceFiles/api/api_transcribes.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_transcribes.h
++++ b/Telegram/SourceFiles/api/api_transcribes.h
+@@ -28,6 +28,12 @@ namespace Entiny::AiTranscribe {
+ 	not_null<HistoryItem*> item);
+ } // namespace Entiny::AiTranscribe
+ 
++namespace Entiny::AiSummary {
++[[nodiscard]] bool Toggle(
++	Api::Transcribes &transcribes,
++	not_null<HistoryItem*> item);
++} // namespace Entiny::AiSummary
++
+ namespace Api {
+ 
+ struct SummaryEntry {
+@@ -75,6 +81,9 @@ public:
+ 	friend bool Entiny::AiTranscribe::Toggle(
+ 		Api::Transcribes &transcribes,
+ 		not_null<HistoryItem*> item);
++	friend bool Entiny::AiSummary::Toggle(
++		Api::Transcribes &transcribes,
++		not_null<HistoryItem*> item);
+ 
+ 	Entry &entinyEntry(FullMsgId id) { return _map[id]; }
+ 
+diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegram/SourceFiles/history/view/history_view_message.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_message_reactions.h"
+ #include "entiny/chats/entiny_side_button.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/translate/entiny_ai_summary.h"
+ #include "lang/lang_keys.h"
+ #include "mainwidget.h"
+ #include "main/main_session.h"
+@@ -7394,7 +7395,8 @@ const HistoryMessageEdited *Message::displayedEditBadge() const {
+ }
+ 
+ void Message::ensureSummarizeButton() const {
+-	if (data()->canBeSummarized()
++	if (!::Entiny::Config::HideMessageSummary.current()
++		&& (data()->canBeSummarized() || ::Entiny::AiSummary::CanShow(data()))
+ 		&& (context() != Context::MediaEditor)
+ 		/*&& item->originalText().text.size() >= kSummarizeThreshold*/) {
+ 		if (!_summarize) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "ui/rect.h"
+ #include "api/api_transcribes.h"
++#include "entiny/translate/entiny_ai_summary.h"
+ #include "entiny/translate/entiny_ai_transcribe.h"
+ #include "apiwrap.h"
+ #include "styles/style_chat.h"
+@@ -337,6 +338,9 @@ bool TranscribeButton::hasLock() const {
+ 	}
+ 	const auto transcribes = &session->api().transcribes();
+ 	if (_summarize) {
++		if (Entiny::AiSummary::CanUse(session)) {
++			return false;
++		}
+ 		return transcribes->summary(_item).premiumRequired;
+ 	} else if (Entiny::AiTranscribe::CanUse(session)) {
+ 		return false;
+@@ -381,7 +385,9 @@ ClickHandlerPtr TranscribeButton::link() {
+ 		if (!item) {
+ 			return;
+ 		}
+-		if (session->premium()) {
++		if (session->premium()
++			|| (summarize && Entiny::AiSummary::CanUse(session))
++			|| (!summarize && Entiny::AiTranscribe::CanUse(session))) {
+ 			auto &transcribes = session->api().transcribes();
+ 			return summarize
+ 				? transcribes.toggleSummary(item)

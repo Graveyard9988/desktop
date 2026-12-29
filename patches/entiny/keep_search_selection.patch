@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:35 +0200
+Subject: preserve search when selecting peers.
+
+---
+ Telegram/Resources/langs/lang.strings        |  2 ++
+ Telegram/SourceFiles/boxes/peer_list_box.cpp | 17 +++++++++++------
+ 2 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -820,6 +820,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
+ "lng_entiny_linked_channel" = "Linked channel in group profiles";
+ "lng_entiny_open_by_id" = "Find chats by numeric ID";
++"lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
+ "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
+ "lng_entiny_search_regex" = "Regex search";
+ "lng_entiny_search_case_sensitive" = "Case-sensitive search";
+@@ -10343,6 +10344,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_keep_reply_position" = "Keep your reading position when there are unread messages below.";
+ "lng_entiny_desc_keep_screen_on_recording" = "Prevents the screen from turning off while recording a voice or round video message.";
+ "lng_entiny_desc_linked_channel" = "Shows the linked broadcast channel in a discussion group's profile.";
++"lng_entiny_desc_keep_search_peer_select" = "Keeps the search text after picking someone in a contact or member picker.";
+ "lng_entiny_desc_local_custom_emoji" = "Sends Premium emoji as hidden links so other clients can still show them. Pair with Local Telegram Premium.";
+ "lng_entiny_desc_local_folders" = "Create folders beyond Telegram's limit. Extra folders stay on this device.";
+ "lng_entiny_desc_local_folders_manage" = "Create, edit or remove local folders stored on this device.";
+diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles/boxes/peer_list_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
++++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
+@@ -377,7 +377,10 @@ void PeerListBox::peerListSetRowChecked(
+ 		peerListUpdateRow(row);
+ 
+ 		// This call deletes row from _searchRows.
+-		if (_select && trackSelected && !base::IsShiftPressed()) {
++		if (_select
++			&& trackSelected
++			&& !base::IsShiftPressed()
++			&& !::Entiny::Config::KeepSearchPeerSelect.current()) {
+ 			_select->entity()->clearQuery();
+ 		}
+ 	} else {
+@@ -399,7 +402,9 @@ void PeerListBox::peerListSetForeignRowChecked(
+ 		addSelectItem(row, animated);
+ 
+ 		// This call deletes row from _searchRows.
+-		_select->entity()->clearQuery();
++		if (!::Entiny::Config::KeepSearchPeerSelect.current()) {
++			_select->entity()->clearQuery();
++		}
+ 	} else {
+ 		// The itemRemovedCallback will call changeCheckState() here.
+ 		_select->entity()->removeItem(row->id());
+@@ -2197,10 +2202,10 @@ void PeerListRow::setEntinyMutualContact(EntinyMutualContact context) {
+ 
+ bool PeerListRow::entinyShowsMutualContact() const {
+ 	namespace Config = ::Entiny::Config;
+-	const auto enabled = (_entinyMutualContact == EntinyMutualContact::Contacts)
+-		? Config::ShowMutualContactIcon.current()
+-		: (_entinyMutualContact == EntinyMutualContact::Members)
+-		&& Config::ShowMutualContactInChats.current();
++	const auto enabled = Config::ShowMutualContactIcon.current()
++		&& ((_entinyMutualContact == EntinyMutualContact::Contacts)
++			|| ((_entinyMutualContact == EntinyMutualContact::Members)
++				&& Config::ShowMutualContactInChats.current()));
+ 	if (!enabled) {
+ 		return false;
+ 	}

@@ -69,6 +69,11 @@ void BuildChats(SectionBuilder &builder) {
 		Config::HideChannelBottomBar);
 	AddEntinyToggle(
 		builder,
+		u"entiny/channel-bottom-discuss"_q,
+		tr::lng_entiny_channel_bottom_discuss(),
+		Config::ChannelBottomDiscuss);
+	AddEntinyToggle(
+		builder,
 		u"entiny/hide-reactions"_q,
 		tr::lng_entiny_hide_reactions(),
 		::Entiny::Config::HideReactions);
@@ -119,6 +124,11 @@ void BuildChats(SectionBuilder &builder) {
 		::Ui::kOptionHideAiButton);
 	AddEntinyToggle(
 		builder,
+		u"entiny/hide-message-summary"_q,
+		tr::lng_entiny_hide_message_summary(),
+		Config::HideMessageSummary);
+	AddEntinyToggle(
+		builder,
 		u"entiny/hide-rich-editor-button"_q,
 		tr::lng_entiny_hide_rich_editor_button(),
 		Config::HideRichEditorButton);
@@ -127,6 +137,11 @@ void BuildChats(SectionBuilder &builder) {
 		u"entiny/hide-title-phone"_q,
 		tr::lng_entiny_hide_title_phone(),
 		Config::HideChatTitlePhone);
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-chat-header-avatar"_q,
+		tr::lng_entiny_hide_chat_header_avatar(),
+		Config::HideChatHeaderAvatar);
 	AddEntinyToggle(
 		builder,
 		u"entiny/hide-trending-emoji"_q,
@@ -282,7 +297,7 @@ private:
 
 const auto kMeta = BuildHelper({
 	.id = HideClutter::Id(),
-	.parentId = EntinyId(),
+	.parentId = EntinyInterfaceId(),
 	.title = &tr::lng_entiny_hide_clutter,
 	.icon = &st::entinyIconHideClutter,
 }, [](SectionBuilder &builder) {

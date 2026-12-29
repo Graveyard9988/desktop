@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:25 +0200
+Subject: intercept compose requests for ai editing.
+
+---
+ Telegram/CMakeLists.txt                             |  2 ++
+ Telegram/Resources/langs/lang.strings               |  3 +++
+ Telegram/SourceFiles/history/history_widget.cpp     | 11 +++++++++++
+ .../view/controls/history_view_compose_controls.cpp | 11 +++++++++++
+ .../ui/controls/compose_ai_button_factory.cpp       | 13 +++++++++++++
+ 5 files changed, 40 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1098,6 +1098,8 @@ PRIVATE
+     entiny/chats/entiny_text_cleaner.h
+     entiny/translate/entiny_ai_client.cpp
+     entiny/translate/entiny_ai_client.h
++    entiny/translate/entiny_ai_compose.cpp
++    entiny/translate/entiny_ai_compose.h
+     entiny/translate/entiny_ai_profiles.cpp
+     entiny/translate/entiny_ai_profiles.h
+     entiny/translate/entiny_ai_transcribe.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9972,6 +9972,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
+ "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
++"lng_entiny_ai_compose" = "Rewrite composer text with the assigned AI profile";
++"lng_entiny_ai_compose_failed" = "AI rewrite failed";
+ "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
+ "lng_entiny_ai_transcribe_failed" = "AI transcription failed";
+ "lng_entiny_ai_allow_insecure" = "Allow insecure AI endpoints";
+@@ -10114,6 +10116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
+ "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
+ "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
++"lng_entiny_desc_ai_compose" = "Rewrites the current composer text through the AI profile assigned to the writing assistant.";
+ "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
+ "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
+ "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_gif_as_video.h"
+ #include "entiny/chats/entiny_calculator.h"
+ #include "entiny/translate/entiny_draft_translation.h"
++#include "entiny/translate/entiny_ai_compose.h"
+ #include "entiny/chats/entiny_input_actions.h"
+ 
+ #include "entiny/premium/entiny_local_premium.h"
+@@ -5753,6 +5754,16 @@ void HistoryWidget::showAiComposeBox() {
+ 	if (text.text.isEmpty()) {
+ 		return;
+ 	}
++	if (Entiny::AiCompose::Intercept(
++			&session(),
++			controller()->uiShow(),
++			text,
++			crl::guard(this, [=](QString result) {
++				const auto action = Ui::InputField::HistoryAction::NewEntry;
++				setFieldText({ result }, TextUpdateEvent::SaveDraft, action);
++			}))) {
++		return;
++	}
+ 	auto send = Fn<void(TextWithEntities &&, Api::SendOptions, Fn<void()>)>(
+ 		nullptr);
+ 	auto setupMenu = Fn<void(
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_message_text_style.h"
+ 
+ #include "entiny/translate/entiny_draft_translation.h"
++#include "entiny/translate/entiny_ai_compose.h"
+ #include "entiny/chats/entiny_input_actions.h"
+ 
+ #include "entiny/confirm/entiny_confirm.h"
+@@ -5562,6 +5563,16 @@ void ComposeControls::showAiComposeBox() {
+ 	if (text.text.isEmpty()) {
+ 		return;
+ 	}
++	if (Entiny::AiCompose::Intercept(
++			_session,
++			_show,
++			text,
++			crl::guard(_wrap.get(), [=](QString result) {
++				const auto action = Ui::InputField::HistoryAction::NewEntry;
++				setFieldText({ result }, TextUpdateEvent::SaveDraft, action);
++			}))) {
++		return;
++	}
+ 	auto send = Fn<void(TextWithEntities, Api::SendOptions, Fn<void()>)>();
+ 	auto setupMenu = Fn<void(
+ 		not_null<Ui::RpWidget*>,
+diff --git a/Telegram/SourceFiles/ui/controls/compose_ai_button_factory.cpp b/Telegram/SourceFiles/ui/controls/compose_ai_button_factory.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/ui/controls/compose_ai_button_factory.cpp
++++ b/Telegram/SourceFiles/ui/controls/compose_ai_button_factory.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "ui/controls/compose_ai_button_factory.h"
+ 
++#include "entiny/translate/entiny_ai_compose.h"
++
+ #include "base/options.h"
+ #include "boxes/compose_ai_box.h"
+ #include "core/mime_type.h"
+@@ -173,6 +175,17 @@ auto SetupCaptionAiButton(SetupCaptionAiButtonArgs &&args)
+ 			textWithTags.text,
+ 			TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),
+ 		};
++		if (Entiny::AiCompose::Intercept(
++				session,
++				show,
++				text,
++				crl::guard(field, [=](QString result) {
++					field->setTextWithTags(
++						{ result },
++						Ui::InputField::HistoryAction::NewEntry);
++				}))) {
++			return;
++		}
+ 		HistoryView::Controls::ShowComposeAiBox(show, {
+ 			.session = session,
+ 			.text = std::move(text),

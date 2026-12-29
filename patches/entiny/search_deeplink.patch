@@ -1,0 +1,430 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:39 +0200
+Subject: open links from search results.
+
+---
+ Telegram/CMakeLists.txt                       |   2 +
+ Telegram/Resources/langs/lang.strings         |   3 +
+ .../dialogs/dialogs_inner_widget.cpp          | 143 +++++++++++++++---
+ .../dialogs/dialogs_inner_widget.h            |  13 ++
+ 4 files changed, 142 insertions(+), 19 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1287,6 +1287,8 @@ PRIVATE
+     entiny/search/entiny_open_by_id.h
+     entiny/search/entiny_advanced_search.cpp
+     entiny/search/entiny_advanced_search.h
++    entiny/search/entiny_search_deeplink.cpp
++    entiny/search/entiny_search_deeplink.h
+     entiny/seen/entiny_last_seen.cpp
+     entiny/seen/entiny_last_seen.h
+     entiny/settings/entiny_chats_settings.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -887,6 +887,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_linked_channel_post" = "Last post";
+ "lng_entiny_prefer_media_tab" = "Prefer the Media tab";
+ "lng_entiny_open_by_id" = "Find chats by numeric ID";
++"lng_entiny_deeplink_in_search" = "Open Telegram links from chat search";
++"lng_entiny_search_open_link" = "Open {link}";
+ "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
+ "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
+ "lng_entiny_search_regex" = "Regex search";
+@@ -10336,6 +10338,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
+ "lng_entiny_desc_currency_lens" = "Tap highlighted prices to convert them to your currency.";
+ "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
++"lng_entiny_desc_deeplink_in_search" = "Shows an Open row in chat search when the query is a Telegram link or username deeplink.";
+ "lng_entiny_desc_developer_badges" = "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.";
+ "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
+ "lng_entiny_desc_disable_animated_avatars" = "Shows still photos instead of animated profile videos in chats, the chat list and profiles.";
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_sender_avatar.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/search/entiny_open_by_id.h"
++#include "entiny/search/entiny_search_deeplink.h"
+ #include "base/call_delayed.h"
+ #include "base/platform/base_platform_info.h"
+ #include "base/unixtime.h"
+@@ -869,10 +870,19 @@ int InnerWidget::hashtagsOffset() const {
+ 	return searchInChatOffset() + searchInChatSkip();
+ }
+ 
+-int InnerWidget::filteredOffset() const {
++int InnerWidget::entinyDeeplinkCount() const {
++	return _entinyDeeplink ? 1 : 0;
++}
++
++int InnerWidget::entinyDeeplinkOffset() const {
+ 	return hashtagsOffset() + (_hashtagResults.size() * st::mentionHeight);
+ }
+ 
++int InnerWidget::filteredOffset() const {
++	return entinyDeeplinkOffset()
++		+ (entinyDeeplinkCount() * st::mentionHeight);
++}
++
+ int InnerWidget::filteredIndex(int y) const {
+ 	return ranges::lower_bound(
+ 		_filterResults,
+@@ -1680,6 +1690,40 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+ 				}
+ 			}
+ 		}
++		if (_entinyDeeplink) {
++			const auto skip = entinyDeeplinkOffset();
++			auto [from, to] = Ui::RowsInRange(
++				r.y() - skip,
++				r.y() + r.height() - skip,
++				st::mentionHeight,
++				1);
++			p.translate(0, from * st::mentionHeight);
++			if (from < 1) {
++				const auto selected = isPressed()
++					? _entinyDeeplinkPressed
++					: _entinyDeeplinkSelected;
++				p.fillRect(0, 0, fullWidth, st::mentionHeight, selected ? st::mentionBgOver : currentBg());
++				const auto left = st::defaultDialogRow.padding.left();
++				const auto available = fullWidth
++					- left
++					- st::defaultDialogRow.padding.right();
++				p.setFont(st::mentionFont);
++				p.setPen(selected ? st::mentionFgOverActive : st::mentionFgActive);
++				p.drawText(
++					left,
++					st::mentionTop + st::mentionFont->ascent,
++					st::mentionFont->elided(
++						tr::lng_entiny_search_open_link(
++							tr::now,
++							lt_link,
++							_entinyDeeplink->display),
++						available));
++				p.translate(0, st::mentionHeight);
++			}
++			if (to < 1) {
++				p.translate(0, st::mentionHeight);
++			}
++		}
+ 		if (!_filterResults.empty()) {
+ 			auto skip = filteredOffset();
+ 			auto from = filteredIndex(r.y() - skip);
+@@ -2368,6 +2412,8 @@ void InnerWidget::clearIrrelevantState() {
+ 		_hashtagSelected = -1;
+ 		setHashtagPressed(-1);
+ 		_hashtagDeleteSelected = _hashtagDeletePressed = false;
++		_entinyDeeplinkSelected = false;
++		_entinyDeeplinkPressed = false;
+ 		_filteredSelected = -1;
+ 		setFilteredPressed(-1, false, false);
+ 		_peerSearchSelected = -1;
+@@ -2522,6 +2568,17 @@ void InnerWidget::selectByMouse(QPoint globalPosition) {
+ 			}
+ 			_hashtagDeleteSelected = (_hashtagSelected >= 0) && (local.x() >= w - st::mentionHeight);
+ 		}
++		{
++			const auto skip = entinyDeeplinkOffset();
++			const auto selected = _entinyDeeplink
++				&& (mouseY >= skip)
++				&& (mouseY < skip + st::mentionHeight);
++			if (_entinyDeeplinkSelected != selected) {
++				updateSelectedRow();
++				_entinyDeeplinkSelected = selected;
++				updateSelectedRow();
++			}
++		}
+ 		if (!_filterResults.empty()) {
+ 			auto skip = filteredOffset();
+ 			auto filteredSelected = (mouseY >= skip)
+@@ -2667,6 +2724,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+ 	setCollapsedPressed(_collapsedSelected);
+ 	setHashtagPressed(_hashtagSelected);
+ 	_hashtagDeletePressed = _hashtagDeleteSelected;
++	_entinyDeeplinkPressed = _entinyDeeplinkSelected;
+ 	setFilteredPressed(
+ 		_filteredSelected,
+ 		_selectedTopicJump,
+@@ -3252,6 +3310,8 @@ void InnerWidget::mousePressReleased(
+ 	setHashtagPressed(-1);
+ 	auto hashtagDeletePressed = _hashtagDeletePressed;
+ 	_hashtagDeletePressed = false;
++	const auto entinyDeeplinkPressed = _entinyDeeplinkPressed;
++	_entinyDeeplinkPressed = false;
+ 	auto filteredPressed = _filteredPressed;
+ 	setFilteredPressed(-1, false, false);
+ 	auto peerSearchPressed = _peerSearchPressed;
+@@ -3305,6 +3365,7 @@ void InnerWidget::mousePressReleased(
+ 			|| (hashtagPressed >= 0
+ 				&& hashtagPressed == _hashtagSelected
+ 				&& hashtagDeletePressed == _hashtagDeleteSelected)
++			|| (entinyDeeplinkPressed && _entinyDeeplinkSelected)
+ 			|| (filteredPressed >= 0
+ 				&& filteredPressed == _filteredSelected
+ 				&& pressedRightButton == _selectedRightButton)
+@@ -4076,6 +4137,8 @@ void InnerWidget::updateSelectedRow(Key key) {
+ 			}
+ 		} else if (_hashtagSelected >= 0) {
+ 			update(0, hashtagsOffset() + _hashtagSelected * st::mentionHeight, width(), st::mentionHeight);
++		} else if (_entinyDeeplinkSelected) {
++			update(0, entinyDeeplinkOffset(), width(), st::mentionHeight);
+ 		} else if (_filteredSelected >= 0) {
+ 			if (_filteredSelected < _filterResults.size()) {
+ 				const auto &result = _filterResults[_filteredSelected];
+@@ -4156,6 +4219,7 @@ void InnerWidget::deselectAllRows() {
+ 		= _peerSearchSelected
+ 		= _hashtagSelected
+ 		= -1;
++	_entinyDeeplinkSelected = false;
+ 	setCursor(style::cur_default);
+ }
+ 
+@@ -4628,6 +4692,7 @@ void InnerWidget::applySearchState(SearchState state) {
+ 		update();
+ 	}
+ 	_searchState = std::move(state);
++	refreshEntinyDeeplink();
+ 	_searchHashOrCashtag = IsHashOrCashtagSearchQuery(_searchState.query);
+ 	_searchWithPostsPreview = computeSearchWithPostsPreview();
+ 
+@@ -4645,7 +4710,8 @@ void InnerWidget::applySearchState(SearchState state) {
+ 		if (_filter.isEmpty()
+ 			&& !_searchState.fromPeer
+ 			&& _searchState.tags.empty()
+-			&& _searchState.tab != ChatSearchTab::PublicPosts) {
++			&& _searchState.tab != ChatSearchTab::PublicPosts
++			&& !_entinyDeeplink) {
+ 			clearFilter();
+ 		} else {
+ 			setState(WidgetState::Filtered);
+@@ -5314,7 +5380,8 @@ void InnerWidget::refreshEmpty() {
+ 		const auto empty = _filterResults.empty()
+ 			&& _searchResults.empty()
+ 			&& _peerSearchResults.empty()
+-			&& _hashtagResults.empty();
++			&& _hashtagResults.empty()
++			&& !_entinyDeeplink;
+ 		if (_searchLoading || _searchWaiting || !empty) {
+ 			if (_searchEmpty) {
+ 				_searchEmpty->hide();
+@@ -5548,6 +5615,7 @@ void InnerWidget::clearMouseSelection(bool clearSelection) {
+ 				= _previewSelected
+ 				= _searchedSelected
+ 				= _hashtagSelected = -1;
++			_entinyDeeplinkSelected = false;
+ 		}
+ 		setCursor(style::cur_default);
+ 	}
+@@ -5558,7 +5626,8 @@ WidgetState InnerWidget::state() const {
+ }
+ 
+ bool InnerWidget::hasFilteredResults() const {
+-	return !_filterResults.empty() && _hashtagResults.empty();
++	return (!_filterResults.empty() && _hashtagResults.empty())
++		|| _entinyDeeplink.has_value();
+ }
+ 
+ auto InnerWidget::searchTagsChanges() const
+@@ -5722,6 +5791,10 @@ void InnerWidget::clearFilter() {
+ 		_trackedHistories.clear();
+ 		_trackedLifetime.destroy();
+ 		_filter = QString();
++		refreshEntinyDeeplink();
++		if (_entinyDeeplink) {
++			setState(WidgetState::Filtered);
++		}
+ 		refresh(true);
+ 	}
+ }
+@@ -5769,6 +5842,7 @@ void InnerWidget::selectSkip(int32 direction) {
+ 		scrollToDefaultSelected();
+ 	} else if (_state == WidgetState::Filtered) {
+ 		if (_hashtagResults.empty()
++			&& !_entinyDeeplink
+ 			&& _filterResults.empty()
+ 			&& _peerSearchResults.empty()
+ 			&& _previewResults.empty()
+@@ -5776,31 +5850,37 @@ void InnerWidget::selectSkip(int32 direction) {
+ 			return;
+ 		}
+ 		if ((_hashtagSelected < 0 || _hashtagSelected >= _hashtagResults.size())
++			&& !_entinyDeeplinkSelected
+ 			&& (_filteredSelected < 0 || _filteredSelected >= _filterResults.size())
+ 			&& (_peerSearchSelected < 0 || _peerSearchSelected >= _peerSearchResults.size())
+ 			&& (_previewSelected < 0 || _previewSelected >= _previewResults.size())
+ 			&& (_searchedSelected < 0 || _searchedSelected >= _searchResults.size())) {
+-			if (_hashtagResults.empty() && _filterResults.empty() && _peerSearchResults.empty() && _previewResults.empty()) {
++			if (_hashtagResults.empty() && !_entinyDeeplink && _filterResults.empty() && _peerSearchResults.empty() && _previewResults.empty()) {
+ 				_searchedSelected = 0;
+-			} else if (_hashtagResults.empty() && _filterResults.empty() && _peerSearchResults.empty()) {
++			} else if (_hashtagResults.empty() && !_entinyDeeplink && _filterResults.empty() && _peerSearchResults.empty()) {
+ 				_previewSelected = 0;
+-			} else if (_hashtagResults.empty() && _filterResults.empty()) {
++			} else if (_hashtagResults.empty() && !_entinyDeeplink && _filterResults.empty()) {
+ 				_peerSearchSelected = 0;
+-			} else if (_hashtagResults.empty()) {
++			} else if (_hashtagResults.empty() && !_entinyDeeplink) {
+ 				_filteredSelected = 0;
++			} else if (_hashtagResults.empty()) {
++				_entinyDeeplinkSelected = true;
+ 			} else {
+ 				_hashtagSelected = 0;
+ 			}
+ 		} else {
++			const auto deeplinkCount = entinyDeeplinkCount();
+ 			int32 cur = base::in_range(_hashtagSelected, 0, _hashtagResults.size())
+ 				? _hashtagSelected
++				: _entinyDeeplinkSelected
++				? int(_hashtagResults.size())
+ 				: base::in_range(_filteredSelected, 0, _filterResults.size())
+-				? (_hashtagResults.size() + _filteredSelected)
++				? (_hashtagResults.size() + deeplinkCount + _filteredSelected)
+ 				: base::in_range(_peerSearchSelected, 0, _peerSearchResults.size())
+-				? (_peerSearchSelected + _filterResults.size() + _hashtagResults.size())
++				? (_peerSearchSelected + _filterResults.size() + deeplinkCount + _hashtagResults.size())
+ 				: base::in_range(_previewSelected, 0, _previewResults.size())
+-				? (_previewSelected + _peerSearchResults.size() + _filterResults.size() + _hashtagResults.size())
+-				: (_searchedSelected + _previewResults.size() + _peerSearchResults.size() + _filterResults.size() + _hashtagResults.size());
++				? (_previewSelected + _peerSearchResults.size() + _filterResults.size() + deeplinkCount + _hashtagResults.size())
++				: (_searchedSelected + _previewResults.size() + _peerSearchResults.size() + _filterResults.size() + deeplinkCount + _hashtagResults.size());
+ 			if (_deselectOnTopUp && !cur && direction < 0) {
+ 				deselectAllRows();
+ 				return;
+@@ -5809,24 +5889,29 @@ void InnerWidget::selectSkip(int32 direction) {
+ 				cur + direction,
+ 				0,
+ 				static_cast<int>(_hashtagResults.size()
++					+ deeplinkCount
+ 					+ _filterResults.size()
+ 					+ _peerSearchResults.size()
+ 					+ _previewResults.size()
+ 					+ _searchResults.size()) - 1);
++			_entinyDeeplinkSelected = false;
+ 			if (cur < _hashtagResults.size()) {
+ 				_hashtagSelected = cur;
+ 				_filteredSelected = _peerSearchSelected = _previewSelected = _searchedSelected = -1;
+-			} else if (cur < _hashtagResults.size() + _filterResults.size()) {
+-				_filteredSelected = cur - _hashtagResults.size();
++			} else if (deeplinkCount && cur == int(_hashtagResults.size())) {
++				_entinyDeeplinkSelected = true;
++				_hashtagSelected = _filteredSelected = _peerSearchSelected = _previewSelected = _searchedSelected = -1;
++			} else if (cur < _hashtagResults.size() + deeplinkCount + _filterResults.size()) {
++				_filteredSelected = cur - _hashtagResults.size() - deeplinkCount;
+ 				_hashtagSelected = _peerSearchSelected = _previewSelected = _searchedSelected = -1;
+-			} else if (cur < _hashtagResults.size() + _filterResults.size() + _peerSearchResults.size()) {
+-				_peerSearchSelected = cur - _hashtagResults.size() - _filterResults.size();
++			} else if (cur < _hashtagResults.size() + deeplinkCount + _filterResults.size() + _peerSearchResults.size()) {
++				_peerSearchSelected = cur - _hashtagResults.size() - deeplinkCount - _filterResults.size();
+ 				_hashtagSelected = _filteredSelected = _previewSelected = _searchedSelected = -1;
+-			} else if (cur < _hashtagResults.size() + _filterResults.size() + _peerSearchResults.size() + _previewResults.size()) {
+-				_previewSelected = cur - _hashtagResults.size() - _filterResults.size() - _peerSearchResults.size();
++			} else if (cur < _hashtagResults.size() + deeplinkCount + _filterResults.size() + _peerSearchResults.size() + _previewResults.size()) {
++				_previewSelected = cur - _hashtagResults.size() - deeplinkCount - _filterResults.size() - _peerSearchResults.size();
+ 				_hashtagSelected = _filteredSelected = _peerSearchSelected = _searchedSelected = -1;
+ 			} else {
+-				_searchedSelected = cur - _hashtagResults.size() - _filterResults.size() - _peerSearchResults.size() - _previewResults.size();
++				_searchedSelected = cur - _hashtagResults.size() - deeplinkCount - _filterResults.size() - _peerSearchResults.size() - _previewResults.size();
+ 				_hashtagSelected = _filteredSelected = _peerSearchSelected = _previewSelected = -1;
+ 			}
+ 		}
+@@ -5839,6 +5924,8 @@ void InnerWidget::scrollToFilteredSelected() {
+ 	if (base::in_range(_hashtagSelected, 0, _hashtagResults.size())) {
+ 		const auto from = _hashtagSelected * st::mentionHeight;
+ 		scrollToItem(from, st::mentionHeight);
++	} else if (_entinyDeeplinkSelected) {
++		scrollToItem(entinyDeeplinkOffset(), st::mentionHeight);
+ 	} else if (base::in_range(_filteredSelected, 0, _filterResults.size())) {
+ 		const auto &result = _filterResults[_filteredSelected];
+ 		const auto from = filteredOffset() + result.top;
+@@ -6130,6 +6217,22 @@ QImage *InnerWidget::cacheChatsFilterTag(
+ 	return &entry.frame;
+ }
+ 
++void InnerWidget::refreshEntinyDeeplink() {
++	_entinyDeeplink = ::Entiny::SearchDeeplink::Parse(_searchState.query);
++	if (!_entinyDeeplink) {
++		_entinyDeeplinkSelected = false;
++		_entinyDeeplinkPressed = false;
++	}
++}
++
++bool InnerWidget::chooseEntinyDeeplink() {
++	if (_state != WidgetState::Filtered || !_entinyDeeplinkSelected || !_entinyDeeplink) {
++		return false;
++	}
++	::Entiny::SearchDeeplink::Open(_controller, *_entinyDeeplink);
++	return true;
++}
++
+ bool InnerWidget::chooseHashtag() {
+ 	if (_state != WidgetState::Filtered) {
+ 		return false;
+@@ -6246,6 +6349,8 @@ bool InnerWidget::chooseRow(
+ 		PeerId pressedSublistPeerId) {
+ 	if (chooseHashtag()) {
+ 		return true;
++	} else if (chooseEntinyDeeplink()) {
++		return true;
+ 	} else if (_selectedMorePosts) {
+ 		if (_searchHashOrCashtag != HashOrCashtag::None) {
+ 			_changeSearchTabRequests.fire(ChatSearchTab::PublicPosts);
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
+@@ -24,6 +24,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/rp_widget.h"
+ #include "ui/userpic_view.h"
+ 
++#include "entiny/search/entiny_search_deeplink.h"
++
++#include <optional>
++
+ namespace style {
+ struct DialogRow;
+ struct DialogRightButton;
+@@ -348,6 +352,10 @@ private:
+ 	void refreshWithCollapsedRows(bool toTop = false);
+ 	bool needCollapsedRowsRefresh() const;
+ 	bool chooseHashtag();
++	bool chooseEntinyDeeplink();
++	void refreshEntinyDeeplink();
++	[[nodiscard]] int entinyDeeplinkCount() const;
++	[[nodiscard]] int entinyDeeplinkOffset() const;
+ 	ChosenRow computeChosenRow() const;
+ 	bool isRowActive(not_null<Row*> row, const RowDescriptor &entry) const;
+ 	bool isSearchResultActive(
+@@ -394,6 +402,7 @@ private:
+ 		return (_collapsedPressed >= 0)
+ 			|| _pressed
+ 			|| (_hashtagPressed >= 0)
++			|| _entinyDeeplinkPressed
+ 			|| (_filteredPressed >= 0)
+ 			|| (_peerSearchPressed >= 0)
+ 			|| (_previewPressed >= 0)
+@@ -406,6 +415,7 @@ private:
+ 		return (_collapsedSelected >= 0)
+ 			|| _selected
+ 			|| (_hashtagSelected >= 0)
++			|| _entinyDeeplinkSelected
+ 			|| (_filteredSelected >= 0)
+ 			|| (_peerSearchSelected >= 0)
+ 			|| (_previewSelected >= 0)
+@@ -727,6 +737,9 @@ private:
+ 	int _hashtagPressed = -1;
+ 	bool _hashtagDeleteSelected = false;
+ 	bool _hashtagDeletePressed = false;
++	std::optional<Entiny::SearchDeeplink::Action> _entinyDeeplink;
++	bool _entinyDeeplinkSelected = false;
++	bool _entinyDeeplinkPressed = false;
+ 
+ 	std::vector<FilterResult> _filterResults;
+ 	base::flat_map<Key, std::unique_ptr<Row>> _filterResultsGlobal;

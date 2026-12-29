@@ -14,15 +14,35 @@
 		"uk": "Надсилає повідомлення без звуку в режимі примари, крім «Збережених».",
 		"ru": "Отправляет сообщения без звука в режиме призрака, кроме «Избранного»."
 	},
+	"entiny/ghost-schedule-send": {
+		"en": "Schedules messages about 12 seconds ahead so sending does not show you online. Skips Saved Messages, bots and paid chats.",
+		"uk": "Відкладає надсилання приблизно на 12 с, щоб не з’являтися онлайн. Пропускає «Збережені», ботів і платні чати.",
+		"ru": "Откладывает отправку примерно на 12 с, чтобы не появляться онлайн. Не работает для «Избранного», ботов и платных чатов."
+	},
+	"entiny/ghost-live-anonymous": {
+		"en": "Join a live stream or voice chat as an available channel or group identity instead of yourself.",
+		"uk": "Входить в ефір або голосовий чат від імені доступного каналу чи групи, а не від себе.",
+		"ru": "Входит в эфир или голосовой чат от имени доступного канала или группы, а не от себя."
+	},
+	"entiny/ghost-live-fallback": {
+		"en": "Choose what to do when a live stream or voice chat cannot hide your identity: ask, join as yourself, or skip.",
+		"uk": "Визначає, що робити, коли ефір або голосовий чат не може сховати вашу особу: питати, увійти від себе чи не входити.",
+		"ru": "Определяет, что делать, если эфир или голосовой чат не может скрыть вашу личность: спрашивать, войти от себя или не входить."
+	},
 	"entiny/ghost-read-on-send": {
 		"en": "Mark a chat as read for the other side when you send a message there.",
 		"uk": "Позначає чат прочитаним для співрозмовника, коли ви надсилаєте туди повідомлення.",
 		"ru": "Помечает чат прочитанным для собеседника, когда вы отправляете туда сообщение."
 	},
+	"entiny/ghost-mark-read-locally": {
+		"en": "Reset the unread counter when you open a chat in Ghost Mode, while the chat stays unread on the server.",
+		"uk": "Скидає лічильник непрочитаних, коли ви відкриваєте чат у режимі примари, лишаючи його непрочитаним на сервері.",
+		"ru": "Сбрасывает счётчик непрочитанных при открытии чата в режиме призрака, оставляя его непрочитанным на сервере."
+	},
 	"entiny/ghost-chat-overrides": {
-		"en": "Override read receipts and typing per chat from the chat or profile menu.",
-		"uk": "Перевизначає прочитання й набір тексту для окремих чатів із меню чату чи профілю.",
-		"ru": "Переопределяет прочтение и набор текста для отдельных чатов из меню чата или профиля."
+		"en": "Override read receipts, typing and anonymous live joins per chat from the chat or profile menu.",
+		"uk": "Перевизначає прочитання, набір тексту й анонімний вхід в ефір для окремих чатів із меню чату чи профілю.",
+		"ru": "Переопределяет прочтение, набор текста и анонимный вход в эфир для отдельных чатов из меню чата или профиля."
 	},
 	"entiny/ghost-menu": {
 		"en": "Adds a quick toggle for Ghost Mode to the main menu.",
@@ -43,5 +63,10 @@
 		"en": "Apply global Ghost Mode to channels.",
 		"uk": "Застосовувати глобальний режим примари до каналів.",
 		"ru": "Применять глобальный режим призрака к каналам."
+	},
+	"entiny/ghost-hide-seen-mentions": {
+		"en": "Hide the mention badge and the jump button in chats you already opened locally in Ghost Mode.",
+		"uk": "Ховає значок згадок і кнопку переходу в чатах, уже відкритих локально в режимі примари.",
+		"ru": "Скрывает значок упоминаний и кнопку перехода в чатах, уже открытых локально в режиме призрака."
 	}
 }

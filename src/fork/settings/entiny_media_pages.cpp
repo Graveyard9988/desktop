@@ -25,6 +25,11 @@ void BuildMedia(SectionBuilder &builder) {
 	AddEntinyToggle(builder, u"entiny/clean-media-metadata"_q, tr::lng_entiny_clean_media_metadata(), ::Entiny::Config::CleanMediaMetadata);
 	AddEntinyToggle(
 		builder,
+		u"entiny/anonymous-file-names"_q,
+		tr::lng_entiny_anonymous_file_names(),
+		Config::AnonymousFileNames);
+	AddEntinyToggle(
+		builder,
 		u"entiny/send-photo-as-sticker-enabled"_q,
 		tr::lng_entiny_send_photo_as_sticker_enabled(),
 		Config::SendPhotoAsSticker);
@@ -33,6 +38,26 @@ void BuildMedia(SectionBuilder &builder) {
 		u"entiny/disable-round-mirror"_q,
 		tr::lng_entiny_disable_round_mirror(),
 		Config::DisableRoundMirror);
+	AddEntinyToggle(
+		builder,
+		u"entiny/gallery-round-video"_q,
+		tr::lng_entiny_gallery_round_video(),
+		Config::GalleryRoundVideo);
+	AddEntinyToggle(
+		builder,
+		u"entiny/play-video-files"_q,
+		tr::lng_entiny_play_video_files(),
+		Config::PlayVideoFiles);
+	AddEntinyToggle(
+		builder,
+		u"entiny/round-video-512p"_q,
+		tr::lng_entiny_round_video_512p(),
+		Config::RoundVideo512p);
+	AddEntinyToggle(
+		builder,
+		u"entiny/send-video-2k"_q,
+		tr::lng_entiny_send_video_2k(),
+		Config::SendVideo2k);
 	AddEntinyToggle(
 		builder,
 		u"entiny/rounded-stickers"_q,
@@ -48,6 +73,16 @@ void BuildMedia(SectionBuilder &builder) {
 		u"entiny/fast-file-upload"_q,
 		tr::lng_entiny_fast_file_upload(),
 		Config::FastFileUpload);
+	AddEntinyToggle(
+		builder,
+		u"entiny/fast-file-download"_q,
+		tr::lng_entiny_fast_file_download(),
+		Config::FastFileDownload);
+	AddEntinyToggle(
+		builder,
+		u"entiny/disable-animated-avatars"_q,
+		tr::lng_entiny_disable_animated_avatars(),
+		Config::DisableAnimatedAvatars);
 	AddEntinyToggle(
 		builder,
 		u"entiny/voice-enhance"_q,
@@ -70,9 +105,19 @@ void BuildMedia(SectionBuilder &builder) {
 		Config::ShortMediaPosition);
 	AddEntinyToggle(
 		builder,
+		u"entiny/seekable-gifs"_q,
+		tr::lng_entiny_seekable_gifs(),
+		Config::SeekableGifs);
+	AddEntinyToggle(
+		builder,
 		u"entiny/ask-voice-chat-identity"_q,
 		tr::lng_entiny_ask_voice_chat_identity(),
 		Config::AskVoiceChatIdentity);
+	AddEntinyToggle(
+		builder,
+		u"entiny/call-insights"_q,
+		tr::lng_entiny_call_insights(),
+		Config::CallInsights);
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_autoplay());
 	AddEntinyOption(
@@ -85,6 +130,11 @@ void BuildMedia(SectionBuilder &builder) {
 		u"entiny/stop-voice-autoplay-next"_q,
 		tr::lng_entiny_stop_voice_autoplay_next(),
 		Config::StopVoiceAutoplayNext);
+	AddEntinyToggle(
+		builder,
+		u"entiny/disable-round-video-autoplay"_q,
+		tr::lng_entiny_disable_round_video_autoplay(),
+		Config::DisableRoundVideoAutoplay);
 	AddEntinyToggle(
 		builder,
 		u"entiny/stop-song-autoplay-next"_q,
@@ -106,9 +156,19 @@ void BuildMedia(SectionBuilder &builder) {
 		Config::TransferProgressText);
 	AddEntinyToggle(
 		builder,
+		u"entiny/conversion-progress"_q,
+		tr::lng_entiny_conversion_progress(),
+		Config::ConversionProgress);
+	AddEntinyToggle(
+		builder,
 		u"entiny/saved-media-date"_q,
 		tr::lng_entiny_saved_media_date(),
 		Config::SavedMediaDate);
+	AddEntinyToggle(
+		builder,
+		u"entiny/media-share"_q,
+		tr::lng_entiny_media_share(),
+		Config::MediaShare);
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();
@@ -148,9 +208,19 @@ void BuildMedia(SectionBuilder &builder) {
 		Config::StickerPackZip);
 	AddEntinyToggle(
 		builder,
+		u"entiny/refresh-sticker-set"_q,
+		tr::lng_entiny_refresh_sticker_set_setting(),
+		Config::RefreshStickerSet);
+	AddEntinyToggle(
+		builder,
 		u"entiny/save-stickers"_q,
 		tr::lng_entiny_save_stickers(),
 		Config::SaveStickers);
+	AddEntinyToggle(
+		builder,
+		u"entiny/send-sticker-without-pack"_q,
+		tr::lng_entiny_send_sticker_without_pack(),
+		Config::SendStickerWithoutPack);
 	AddEntinyOption(
 		builder,
 		u"entiny/unlimited-recent-stickers"_q,

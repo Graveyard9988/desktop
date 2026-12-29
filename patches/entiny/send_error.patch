@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:45 +0200
+Subject: surface server errors for outgoing messages.
+
+---
+ Telegram/CMakeLists.txt                       | 2 ++
+ Telegram/Resources/langs/lang.strings         | 3 +++
+ Telegram/SourceFiles/data/data_histories.cpp  | 2 ++
+ Telegram/SourceFiles/mtproto/mtp_instance.cpp | 2 ++
+ 4 files changed, 9 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1085,6 +1085,8 @@ PRIVATE
+     entiny/chats/entiny_sender_avatar.h
+     entiny/chats/entiny_sticker_pack_zip.cpp
+     entiny/chats/entiny_sticker_pack_zip.h
++    entiny/chats/entiny_send_error.cpp
++    entiny/chats/entiny_send_error.h
+     entiny/chats/entiny_forward_all.cpp
+     entiny/chats/entiny_forward_all.h
+     entiny/chats/entiny_local_hide.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10292,6 +10292,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_warn_link_mismatch" = "Warn about misleading links";
+ "lng_entiny_link_mismatch_title" = "Check the link destination";
+ "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
++"lng_entiny_send_server_error_setting" = "Show when a message keeps failing to send";
++"lng_entiny_send_server_error" = "Telegram is having trouble delivering your message. Still retrying…";
+ "lng_entiny_desc_action_bar_snowflakes" = "Draws falling snowflakes over the chat header.";
+ "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
+ "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
+@@ -10548,6 +10550,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_send_inline_without_via" = "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+ "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
++"lng_entiny_desc_send_server_error" = "Shows a toast when Telegram keeps failing to deliver a message while the client is still retrying.";
+ "lng_entiny_desc_send_sticker_without_pack" = "Adds Send without pack to the sticker panel menu. The sticker is uploaded again without a link to its pack. Later sends reuse that upload.";
+ "lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";
+ "lng_entiny_desc_shadow_ban" = "Hides messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram.";
+diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_histories.cpp
++++ b/Telegram/SourceFiles/data/data_histories.cpp
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_saved_sublist.h"
+ #include "data/data_session.h"
+ #include "data/data_user.h"
++#include "entiny/chats/entiny_send_error.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_burn.h"
+ #include "entiny/deleted/entiny_deleted.h"
+@@ -1296,6 +1297,7 @@ int Histories::sendPreparedMessage(
+ 			}).afterRequest(
+ 				history->sendRequestId
+ 			).send();
++			::Entiny::SendError::Watch(history->sendRequestId);
+ 			return history->sendRequestId;
+ 		});
+ 	});
+diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.cpp b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/mtproto/mtp_instance.cpp
++++ b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "main/main_account.h" // Account::configUpdated.
+ #include "core/application.h"
+ #include "core/core_settings.h"
++#include "entiny/chats/entiny_send_error.h"
+ #include "entiny/config/entiny_config.h"
+ #include "lang/lang_instance.h"
+ #include "lang/lang_cloud_manager.h"
+@@ -1262,6 +1263,7 @@ bool Instance::Private::rpcErrorOccured(
+ 		const FailHandler &onFail,
+ 		const Error &error) { // return true if need to clean request data
+ 	if (IsDefaultHandledError(error)) {
++		::Entiny::SendError::Note(error, response.requestId);
+ 		const auto guard = QPointer<Instance>(_instance);
+ 		if (onFail && onFail(error, response)) {
+ 			return true;

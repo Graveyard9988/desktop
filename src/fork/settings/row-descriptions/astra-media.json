@@ -1,4 +1,9 @@
 {
+  "entiny/smart-long-captions": {
+    "en": "Type up to 65,536 characters on photos and videos. After delivery, send text beyond the caption limit as separate replies.",
+    "uk": "До 65 536 символів для фото й відео. Після надсилання текст понад ліміт буде надіслано окремими відповідями на це повідомлення.",
+    "ru": "До 65 536 символов для фото и видео. После отправки текст сверх лимита уйдёт отдельными ответами на это сообщение."
+  },
   "entiny/merge-messages": {
     "en": "Append text sent within two minutes to your previous message unless you choose Send separately.",
     "uk": "Текст протягом двох хвилин додається до вашого попереднього повідомлення, якщо не вибрати «Надіслати окремо».",

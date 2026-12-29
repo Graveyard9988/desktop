@@ -454,4 +454,13 @@ void AddAction(
 	}, &st::menuIconRestore);
 }
 
+void Restore(
+		not_null<Main::Session*> session,
+		FullMsgId id,
+		std::vector<Version> versions) {
+	Vault::ForSession<Store>(session).chat(id.peer).set(
+		id.msg,
+		versions);
+}
+
 } // namespace Entiny::Edits

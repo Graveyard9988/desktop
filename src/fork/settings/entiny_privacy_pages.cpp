@@ -1,15 +1,21 @@
 #include "entiny/settings/entiny_page_builders.h"
 
 #include "entiny/config/entiny_config.h"
+#include "entiny/privacy/entiny_mass_delete.h"
+#include "entiny/privacy/entiny_privacy_check.h"
 #include "entiny/privacy/entiny_shadow_ban_settings.h"
 #include "entiny/deleted/entiny_archive.h"
 #include "entiny/deleted/entiny_archive_media.h"
+#include "entiny/settings/entiny_chats_settings.h"
+#include "entiny/settings/entiny_ghost_mode.h"
+#include "entiny/settings/entiny_row_descriptions.h"
 #include "entiny/settings/entiny_toggle_row.h"
 #include "lang/lang_keys.h"
 #include "settings/settings_builder.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/layers/generic_box.h"
 #include "window/window_session_controller.h"
+#include "styles/style_entiny_settings.h"
 #include "styles/style_settings.h"
 
 #include <algorithm>
@@ -22,11 +28,39 @@ using Builder::SectionBuilder;
 namespace Config = ::Entiny::Config;
 
 void BuildPrivacy(SectionBuilder &builder) {
+	builder.addSkip();
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_ghost(),
+		.description = EntinyRowDescription(u"entiny/ghost-mode"_q),
+		.icon = &st::entinyIconGhost,
+		.keywords = { u"read"_q, u"typing"_q, u"online"_q, u"stories"_q, u"mentions"_q, u"last seen"_q },
+	}, EntinyGhostModeId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_anti_deletion(),
+		.description = EntinyRowDescription(u"entiny/section-anti-deletion"_q),
+		.icon = &st::entinyIconAntiDeletion,
+		.keywords = { u"deleted"_q, u"edit history"_q, u"archive"_q, u"view once"_q },
+	}, EntinyAntiDeletionId());
+	AddEntinySectionRow(builder, {
+		.title = tr::lng_entiny_anonymity(),
+		.description = EntinyRowDescription(u"entiny/section-anonymity"_q),
+		.icon = &st::entinyIconPrivacy,
+		.keywords = { u"drafts"_q, u"tracking"_q, u"streamer"_q, u"phone"_q },
+	}, EntinyAnonymityId());
+	builder.addSkip();
+}
+
+void BuildAnonymity(SectionBuilder &builder) {
 	AddEntinyToggle(
 		builder,
 		u"entiny/contact-presence-enabled"_q,
 		tr::lng_entiny_contact_presence_enabled(),
 		Config::ContactPresenceLog);
+	AddEntinyToggle(
+		builder,
+		u"entiny/preview-private-channels"_q,
+		tr::lng_entiny_preview_private_channels(),
+		Config::PreviewPrivateChannels);
 	AddEntinyToggle(
 		builder,
 		u"entiny/hide-ghost-header-indicator"_q,
@@ -42,6 +76,45 @@ void BuildPrivacy(SectionBuilder &builder) {
 		u"entiny/observe-read-times"_q,
 		tr::lng_entiny_observe_read_times(),
 		Config::ObserveReadTimes);
+	AddEntinyToggle(
+		builder,
+		u"entiny/notify-on-read"_q,
+		tr::lng_entiny_notify_on_read(),
+		Config::NotifyOnRead);
+	AddEntinyToggle(
+		builder,
+		u"entiny/read-notifications"_q,
+		tr::lng_entiny_read_notifications(),
+		Config::ReadNotifications);
+	AddEntinyToggle(
+		builder,
+		u"entiny/group-read-notifications"_q,
+		tr::lng_entiny_group_read_notifications(),
+		Config::GroupReadNotifications);
+	AddEntinyToggle(
+		builder,
+		u"entiny/read-notifications-picked"_q,
+		tr::lng_entiny_read_notifications_picked(),
+		Config::ReadNotificationsPicked);
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-my-phone"_q,
+		tr::lng_entiny_hide_my_phone(),
+		Config::HideMyPhoneNumber);
+	AddEntinyToggle(
+		builder,
+		u"entiny/hide-other-phones"_q,
+		tr::lng_entiny_hide_other_phones(),
+		Config::HideOtherPhoneNumbers);
+	const auto controller = builder.controller();
+	builder.addButton({
+		.id = u"entiny/privacy-check"_q,
+		.title = tr::lng_entiny_privacy_check(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] {
+			::Entiny::PrivacyCheck::Show(controller);
+		},
+	});
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_privacy_section());
 	AddEntinyToggle(
@@ -60,6 +133,7 @@ void BuildPrivacy(SectionBuilder &builder) {
 		tr::lng_entiny_shadow_ban(),
 		Config::ShadowBan);
 	::Entiny::ShadowBan::AddListButton(builder);
+	::Entiny::MassDelete::AddSettingsRows(builder);
 	AddEntinyToggle(
 		builder,
 		u"entiny/streamer-mode"_q,
@@ -103,6 +177,12 @@ void BuildAntiDeletion(SectionBuilder &builder) {
 		tr::lng_entiny_resend_view_once_enabled(),
 		Config::ResendViewOnce,
 		Config::SaveViewOnce.value());
+	AddEntinyToggle(
+		builder,
+		u"entiny/timed-profile-media"_q,
+		tr::lng_entiny_timed_profile_media(),
+		Config::TimedProfileMedia,
+		Config::SaveViewOnce.value());
 	builder.addSkip();
 	builder.addDivider();
 	builder.addSkip();
@@ -123,6 +203,11 @@ void BuildAntiDeletion(SectionBuilder &builder) {
 		tr::lng_entiny_skip_deleted_bots(),
 		Config::SkipDeletedBots,
 		Config::KeepDeletedMessages.value());
+	AddEntinyToggle(
+		builder,
+		u"entiny/burn-message"_q,
+		tr::lng_entiny_burn_message(),
+		Config::BurnMessage);
 	AddEntinyToggle(
 		builder,
 		u"entiny/archive-rules-enabled"_q,
@@ -203,6 +288,18 @@ void BuildAntiDeletion(SectionBuilder &builder) {
 		.title = tr::lng_entiny_archive_export_json(),
 		.st = &st::settingsButtonNoIcon,
 		.onClick = [=] { ::Entiny::Archive::ExportJson(controller); },
+	});
+	builder.addButton({
+		.id = u"entiny/archive-export-zip"_q,
+		.title = tr::lng_entiny_archive_export_zip(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] { ::Entiny::Archive::ExportZip(controller); },
+	});
+	builder.addButton({
+		.id = u"entiny/archive-import"_q,
+		.title = tr::lng_entiny_archive_import(),
+		.st = &st::settingsButtonNoIcon,
+		.onClick = [=] { ::Entiny::Archive::ImportArchive(controller); },
 	});
 	builder.addButton({
 		.id = u"entiny/archive-global-search"_q,

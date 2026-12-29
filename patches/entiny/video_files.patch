@@ -1,0 +1,144 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:57 +0200
+Subject: stream videos sent as files.
+
+---
+ Telegram/CMakeLists.txt                        |  2 ++
+ Telegram/Resources/langs/lang.strings          |  2 ++
+ Telegram/SourceFiles/data/data_document.cpp    |  7 +++++--
+ .../media/view/media_view_overlay_widget.cpp   | 18 +++++++++++++-----
+ 4 files changed, 22 insertions(+), 7 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1257,6 +1257,8 @@ PRIVATE
+     entiny/media/entiny_media_metadata.h
+     entiny/media/entiny_round_video.cpp
+     entiny/media/entiny_round_video.h
++    entiny/media/entiny_video_files.cpp
++    entiny/media/entiny_video_files.h
+     entiny/menu/entiny_menu_order.cpp
+     entiny/menu/entiny_menu_order.h
+     entiny/previews/entiny_previews.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10214,6 +10214,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
+ "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
+ "lng_entiny_disable_round_video_autoplay" = "Don't autoplay round videos in chat";
++"lng_entiny_play_video_files" = "Play video files in the app";
+ "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";
+ "lng_entiny_message_calculator" = "Calculator in messages";
+ "lng_entiny_phone_country" = "Show country under visible phone numbers";
+@@ -10510,6 +10511,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
+ "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
+ "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
++"lng_entiny_desc_play_video_files" = "Tapping a video sent as a file plays it in the built-in player while it downloads; the download button still saves it.";
+ "lng_entiny_desc_prefer_media_tab" = "Opens a profile on the Media tab when that tab is available, instead of stories or gifts.";
+ "lng_entiny_desc_preview_private_channels" = "An invite link opens the channel at once and leaves it when you close it. Admins can see you join and leave.";
+ "lng_entiny_desc_profile_info_order" = "Reorder or hide phone, bio, username and other info rows on your own profile.";
+diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/data/data_document.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_document.cpp
++++ b/Telegram/SourceFiles/data/data_document.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_document_resolver.h"
+ #include "data/data_session.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/media/entiny_video_files.h"
+ #include "entiny/saving/entiny_saving.h"
+ #include "data/data_streaming.h"
+ #include "data/data_document_media.h"
+@@ -1737,11 +1738,13 @@ bool DocumentData::useStreamingLoader() const {
+ 	return isAnimation()
+ 		|| isVideoFile()
+ 		|| isAudioFile()
+-		|| isVoiceMessage();
++		|| isVoiceMessage()
++		|| ::Entiny::VideoFiles::CanPlay(this);
+ }
+ 
+ bool DocumentData::canBeStreamed() const {
+-	return hasRemoteLocation() && supportsStreaming();
++	return hasRemoteLocation()
++		&& (supportsStreaming() || ::Entiny::VideoFiles::CanPlay(this));
+ }
+ 
+ void DocumentData::setInappPlaybackFailed() {
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/qt/qt_common_adapters.h"
+ #include "base/timer_rpl.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/media/entiny_video_files.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+@@ -3601,7 +3602,8 @@ bool OverlayWidget::canShareAtTime() const {
+ 		&& media
+ 		&& _streamed
+ 		&& (_document == media->document())
+-		&& _document->isVideoFile()
++		&& (_document->isVideoFile()
++			|| ::Entiny::VideoFiles::CanPlay(_document))
+ 		&& !media->webpage();
+ }
+ 
+@@ -3990,7 +3992,8 @@ auto OverlayWidget::sharedMediaType() const
+ 		} else if (_document) {
+ 			if (_document->isGifv()) {
+ 				return Type::GIF;
+-			} else if (_document->isVideoFile()) {
++			} else if (_document->isVideoFile()
++				|| ::Entiny::VideoFiles::CanPlay(_document)) {
+ 				return Type::PhotoVideo;
+ 			}
+ 			return Type::File;
+@@ -4969,7 +4972,8 @@ void OverlayWidget::displayDocument(
+ 			initSponsoredButton();
+ 			if (_documentMedia->canBePlayed()
+ 				&& initStreaming(startStreaming)) {
+-			} else if (_document->isVideoFile()) {
++			} else if (_document->isVideoFile()
++				|| ::Entiny::VideoFiles::CanPlay(_document)) {
+ 				_documentMedia->automaticLoad(fileOrigin(), _message);
+ 				initStreamingThumbnail();
+ 			} else if (_document->isTheme()) {
+@@ -5431,6 +5435,7 @@ bool OverlayWidget::createStreamingObjects() {
+ 		&& !video->isSilentVideo()
+ 		&& (_document->isAudioFile()
+ 			|| _document->isVideoFile()
++			|| ::Entiny::VideoFiles::CanPlay(_document)
+ 			|| _document->isVoiceMessage()
+ 			|| _document->isVideoMessage());
+ 	if (streamingRequiresControls()) {
+@@ -5460,7 +5465,8 @@ void OverlayWidget::updatePowerSaveBlocker(
+ 	Expects(_streamed != nullptr);
+ 
+ 	const auto block = (_document != nullptr)
+-		&& _document->isVideoFile()
++		&& (_document->isVideoFile()
++			|| ::Entiny::VideoFiles::CanPlay(_document))
+ 		&& !IsPausedOrPausing(state.state)
+ 		&& !IsStoppedOrStopping(state.state);
+ 
+@@ -8722,7 +8728,9 @@ void OverlayWidget::updateOver(QPoint pos) {
+ 			updateOverState(Over::Video);
+ 		} else if (_streamed
+ 			&& _document
+-			&& (_document->isVideoFile() || _document->isVideoMessage())) {
++			&& (_document->isVideoFile()
++				|| ::Entiny::VideoFiles::CanPlay(_document)
++				|| _document->isVideoMessage())) {
+ 			updateOverState(Over::Video);
+ 		} else if (!_streamed && _document && !_documentMedia->loaded()) {
+ 			updateOverState(Over::Icon);

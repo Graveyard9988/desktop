@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:13 +0200
+Subject: allow hiding post summaries.
+
+---
+ Telegram/Resources/langs/lang.strings      |  2 ++
+ Telegram/SourceFiles/data/data_session.cpp | 13 +++++++++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -633,6 +633,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_confirm_reaction_text" = "You have not joined this group. Send the reaction?";
+ "lng_entiny_hide_ai_button" = "AI button";
+ "lng_entiny_hide_paid_reaction" = "Empty paid reaction button";
++"lng_entiny_hide_message_summary" = "Message summary button";
+ "lng_entiny_hide_trending_emoji" = "Trending emoji packs";
+ "lng_entiny_hide_trending_stickers" = "Trending sticker packs";
+ "lng_entiny_streamer_mode" = "Streamer mode";
+@@ -10187,6 +10188,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_hide_gifts_tab" = "Hides the Gifts tab in user and channel profiles.";
+ "lng_entiny_desc_hide_hashtags" = "Disables the hashtag suggestion popup while typing in the message field.";
+ "lng_entiny_desc_hide_live_buttons" = "Hides buttons to start or schedule video chats and live streams; joining stays available.";
++"lng_entiny_desc_hide_message_summary" = "Hides the summarize button beside long posts.";
+ "lng_entiny_desc_hide_online_dots" = "Hides green online status dots on avatars in the chat list and frequent chats.";
+ "lng_entiny_desc_hide_paid_reaction" = "Hides the empty paid Star reaction button under posts that already have other reactions.";
+ "lng_entiny_desc_hide_pinned_forever" = "Lets you hide a chat's pinned message bar until you choose to show it again.";
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -527,6 +527,19 @@ Session::Session(not_null<Main::Session*> session)
+ 		}
+ 	}, _lifetime);
+ 
++	rpl::merge(
++		::Entiny::Config::HidePaidReactionButton.changes(),
++		::Entiny::Config::HideMessageSummary.changes()
++	) | rpl::on_next([=] {
++		auto refresh = std::vector<not_null<const HistoryItem*>>();
++		for (const auto &entry : _views) {
++			refresh.push_back(entry.first);
++		}
++		for (const auto &item : refresh) {
++			requestItemViewRefresh(item);
++		}
++	}, _lifetime);
++
+ 	rpl::merge(
+ 		::Entiny::Config::ShowEditTime.changes(),
+ 		::Entiny::Config::CompactEdited.changes()

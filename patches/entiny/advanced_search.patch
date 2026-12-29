@@ -1,0 +1,182 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:23 +0200
+Subject: filter chat searches by message properties.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  6 ++
+ .../SourceFiles/api/api_messages_search.cpp   | 60 ++++++++++++++++---
+ .../SourceFiles/api/api_messages_search.h     |  1 +
+ 4 files changed, 62 insertions(+), 7 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1211,6 +1211,8 @@ PRIVATE
+     entiny/saving/entiny_saving.h
+     entiny/search/entiny_open_by_id.cpp
+     entiny/search/entiny_open_by_id.h
++    entiny/search/entiny_advanced_search.cpp
++    entiny/search/entiny_advanced_search.h
+     entiny/seen/entiny_last_seen.cpp
+     entiny/seen/entiny_last_seen.h
+     entiny/settings/entiny_chats_settings.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -775,6 +775,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
+ "lng_entiny_linked_channel" = "Linked channel in group profiles";
+ "lng_entiny_open_by_id" = "Find chats by numeric ID";
++"lng_entiny_advanced_chat_search" = "Advanced in-chat search";
++"lng_entiny_search_regex" = "Regex search";
++"lng_entiny_search_case_sensitive" = "Case-sensitive search";
+ "lng_entiny_user_id_not_loaded" = "This user is unknown to this account.";
+ "lng_entiny_create_supergroup" = "Create new groups as supergroups";
+ "lng_entiny_jump_to_beginning" = "Calendar button to jump to the start";
+@@ -10109,6 +10112,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_link_mismatch_title" = "Check the link destination";
+ "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
+ "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
++"lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
+ "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
+ "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
+ "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
+@@ -10291,6 +10295,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_save_user_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them.";
+ "lng_entiny_desc_save_view_once" = "Keeps received view-once and self-destructing media openable and lets you save them.";
+ "lng_entiny_desc_saved_media_date" = "Saved photos, videos and files include the date and time the message was sent in their file names.";
++"lng_entiny_desc_search_case_sensitive" = "Matches chat search results with the exact letter case.";
++"lng_entiny_desc_search_regex" = "Treats the chat search query as a regular expression.";
+ "lng_entiny_desc_section_about" = "Version, links and support.";
+ "lng_entiny_desc_section_ai" = "Translator, AI providers and glossary.";
+ "lng_entiny_desc_section_anonymity" = "Hide phones, drafts, tracking and streamer options.";
+diff --git a/Telegram/SourceFiles/api/api_messages_search.cpp b/Telegram/SourceFiles/api/api_messages_search.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_messages_search.cpp
++++ b/Telegram/SourceFiles/api/api_messages_search.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "api/api_messages_search.h"
+ 
++#include "entiny/search/entiny_advanced_search.h"
+ #include "apiwrap.h"
+ #include "data/data_channel.h"
+ #include "data/data_histories.h"
+@@ -75,6 +76,20 @@ constexpr auto kSearchPerPage = 50;
+ 	return MTP_inputMessagesFilterEmpty();
+ }
+ 
++[[nodiscard]] MTPMessagesFilter PrepareEntinyFilter(int media) {
++	switch (media) {
++	case 1: return MTP_inputMessagesFilterPhotos();
++	case 2: return MTP_inputMessagesFilterVideo();
++	case 3: return MTP_inputMessagesFilterDocument();
++	case 4: return MTP_inputMessagesFilterUrl();
++	case 5: return MTP_inputMessagesFilterGif();
++	case 6: return MTP_inputMessagesFilterVoice();
++	case 7: return MTP_inputMessagesFilterMusic();
++	case 8: return MTP_inputMessagesFilterRoundVideo();
++	}
++	return MTP_inputMessagesFilterEmpty();
++}
++
+ } // namespace
+ 
+ MessagesSearch::MessagesSearch(not_null<History*> history)
+@@ -89,6 +104,7 @@ MessagesSearch::~MessagesSearch() {
+ void MessagesSearch::searchMessages(Request request) {
+ 	_request = std::move(request);
+ 	_offsetId = {};
++	_entinyExtraPages = 0;
+ 	searchRequest();
+ }
+ 
+@@ -111,25 +127,39 @@ void MessagesSearch::searchRequest() {
+ 	}
+ 	auto callback = [=](Fn<void()> finish) {
+ 		using Flag = MTPmessages_Search::Flag;
+-		const auto from = _request.from;
++		const auto parsed = ::Entiny::AdvancedSearch::Parse(
++			&_history->session(),
++			_request.query);
++		const auto from = _request.from
++			? _request.from
++			: parsed.from;
+ 		const auto fromPeer = _history->peer->isUser() ? nullptr : from;
+ 		const auto savedPeer = _history->peer->isSelf() ? from : nullptr;
++		const auto mediaFilter = ::Entiny::AdvancedSearch::MediaFilter(parsed);
++		const auto query = parsed.active
++			? ((parsed.serverQuery.isEmpty() && !mediaFilter)
++				? _request.query
++				: parsed.serverQuery)
++			: _request.query;
++		const auto filter = (_request.filter == SearchFilter::NoFilter)
++			? PrepareEntinyFilter(mediaFilter)
++			: PrepareFilter(_request.filter);
+ 		_requestId = _history->session().api().request(MTPmessages_Search(
+ 			MTP_flags((fromPeer ? Flag::f_from_id : Flag())
+ 				| (savedPeer ? Flag::f_saved_peer_id : Flag())
+ 				| (_request.topMsgId ? Flag::f_top_msg_id : Flag())
+ 				| (_request.tags.empty() ? Flag() : Flag::f_saved_reaction)),
+ 			_history->peer->input(),
+-			MTP_string(_request.query),
++			MTP_string(query),
+ 			(fromPeer ? fromPeer->input() : MTP_inputPeerEmpty()),
+ 			(savedPeer ? savedPeer->input() : MTP_inputPeerEmpty()),
+ 			MTP_vector_from_range(_request.tags | ranges::views::transform(
+ 				Data::ReactionToMTP
+ 			)),
+ 			MTP_int(_request.topMsgId), // top_msg_id
+-			PrepareFilter(_request.filter),
+-			MTP_int(0), // min_date
+-			MTP_int(0), // max_date
++			filter,
++			MTP_int(parsed.minDate), // min_date
++			MTP_int(parsed.maxDate), // max_date
+ 			MTP_int(_offsetId), // offset_id
+ 			MTP_int(0), // add_offset
+ 			MTP_int(kSearchPerPage),
+@@ -213,9 +243,25 @@ void MessagesSearch::searchReceived(
+ 		_cacheOfStartByToken.emplace(nextToken, result);
+ 	}
+ 	_requestId = 0;
+-	_offsetId = found.messages.empty()
++	const auto unfiltered = found.messages;
++	const auto parsed = ::Entiny::AdvancedSearch::Parse(
++		&_history->session(),
++		_request.query);
++	::Entiny::AdvancedSearch::Filter(
++		&_history->session(),
++		parsed,
++		found);
++	_offsetId = unfiltered.empty()
+ 		? MsgId()
+-		: found.messages.back().msg;
++		: unfiltered.back().msg;
++	if (parsed.active
++		&& found.messages.empty()
++		&& !unfiltered.empty()
++		&& _entinyExtraPages < 5) {
++		++_entinyExtraPages;
++		searchMore();
++		return;
++	}
+ 	_messagesFounds.fire(std::move(found));
+ }
+ 
+diff --git a/Telegram/SourceFiles/api/api_messages_search.h b/Telegram/SourceFiles/api/api_messages_search.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_messages_search.h
++++ b/Telegram/SourceFiles/api/api_messages_search.h
+@@ -70,6 +70,7 @@ private:
+ 
+ 	Request _request;
+ 	MsgId _offsetId;
++	int _entinyExtraPages = 0;
+ 
+ 	int _searchInHistoryRequest = 0; // Not real mtpRequestId.
+ 	mtpRequestId _requestId = 0;

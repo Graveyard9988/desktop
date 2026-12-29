@@ -3,6 +3,7 @@
 #include "data/data_peer.h"
 #include "data/data_peer_id.h"
 #include "data/data_session.h"
+#include "data/data_user.h"
 #include "entiny/config/entiny_config.h"
 #include "main/main_session.h"
 
@@ -35,7 +36,9 @@ std::vector<not_null<PeerData*>> Find(
 		}
 	};
 	if (!negative) {
-		add(peerFromUser(UserId(value)));
+		if (const auto user = Resolve(session, UserId(value))) {
+			result.push_back(user);
+		}
 		add(peerFromChannel(ChannelId(value)));
 		add(peerFromChat(ChatId(value)));
 	} else if (value > kBotApiChannelShift) {
@@ -58,8 +61,48 @@ UserData *FromMessageNumber(
 	const auto match = pattern.match(text.trimmed());
 	const auto value = match.capturedView(1).toULongLong();
 	return (value >= 1000 && value <= 999999999999ULL)
-		? session->data().userLoaded(UserId(value))
+		? Resolve(session, UserId(value))
 		: nullptr;
+}
+
+UserData *Resolve(
+		not_null<Main::Session*> session,
+		UserId id) {
+	if (const auto loaded = session->data().userLoaded(id)) {
+		return loaded;
+	} else if (!Config::OpenById.current()) {
+		return nullptr;
+	}
+	const auto bare = id.bare;
+	if (bare < 1000 || bare > 999999999999ULL) {
+		return nullptr;
+	}
+	const auto name = u"ID: %1"_q.arg(bare);
+	return session->data().processUser(MTP_user(
+		MTP_flags(
+			MTPDuser::Flag::f_first_name
+			| MTPDuser::Flag::f_status),
+		MTP_long(bare),
+		MTPlong(),
+		MTP_string(name),
+		MTPstring(),
+		MTPstring(),
+		MTPstring(),
+		MTP_userProfilePhotoEmpty(),
+		MTP_userStatusEmpty(),
+		MTPint(),
+		MTPVector<MTPRestrictionReason>(),
+		MTPstring(),
+		MTPstring(),
+		MTPEmojiStatus(),
+		MTPVector<MTPUsername>(),
+		MTPRecentStory(),
+		MTPPeerColor(),
+		MTPPeerColor(),
+		MTPint(),
+		MTPlong(),
+		MTPlong(),
+		MTPlong()));
 }
 
 } // namespace Entiny::OpenById

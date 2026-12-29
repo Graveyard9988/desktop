@@ -1,0 +1,233 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:31:02 +0200
+Subject: cover previews generated from hidden links.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  2 +
+ Telegram/SourceFiles/data/data_session.cpp    | 10 ++++
+ .../view/media/history_view_web_page.cpp      | 56 ++++++++++++++++++-
+ .../view/media/history_view_web_page.h        |  4 ++
+ 5 files changed, 73 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1135,6 +1135,8 @@ PRIVATE
+     entiny/chats/entiny_text_cleaner.h
+     entiny/chats/entiny_web_preview.cpp
+     entiny/chats/entiny_web_preview.h
++    entiny/chats/entiny_web_preview_spoiler.cpp
++    entiny/chats/entiny_web_preview_spoiler.h
+     entiny/translate/entiny_ai_client.cpp
+     entiny/translate/entiny_ai_client.h
+     entiny/translate/entiny_ai_compose.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -553,6 +553,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_chat_actions" = "Chat actions";
+ "lng_entiny_chats_profiles" = "Profiles";
+ "lng_entiny_chats_no_previews" = "Don't attach link previews";
++"lng_entiny_web_preview_spoiler" = "Spoiler link previews";
+ "lng_entiny_web_preview_replacements" = "Replace preview hosts";
+ "lng_entiny_web_preview_replace_on_paste" = "Replace preview hosts on paste";
+ "lng_entiny_web_preview_replacements_edit" = "Preview replacement rules";
+@@ -10621,4 +10622,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_warn_link_mismatch" = "Warns before opening a link when the target domain, scheme or Telegram path differs from the visible link text.";
+ "lng_entiny_desc_web_preview_replace_on_paste" = "Rewrites pasted links to the replacement preview hosts.";
+ "lng_entiny_desc_web_preview_replacements" = "Loads link previews through replacement hosts such as fixupx, kkclip and vxreddit.";
++"lng_entiny_desc_web_preview_spoiler" = "When the link that generated a web preview is hidden under a spoiler, cover the preview with a spoiler too.";
+ "lng_entiny_desc_zalgo_filter" = "Limits stacked marks in messages, names, previews and notifications without changing the original text.";
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -476,6 +476,16 @@ Session::Session(not_null<Main::Session*> session)
+ 			requestItemViewRefresh(item);
+ 		}
+ 	}, _lifetime);
++	::Entiny::Config::WebPreviewSpoiler.changes(
++	) | rpl::on_next([=] {
++		auto refresh = std::vector<not_null<const HistoryItem*>>();
++		for (const auto &entry : _views) {
++			refresh.push_back(entry.first);
++		}
++		for (const auto &item : refresh) {
++			requestItemViewRefresh(item);
++		}
++	}, _lifetime);
+ 	::Entiny::Config::ZalgoFilter.changes(
+ 	) | rpl::on_next([=] {
+ 		auto refresh = std::vector<not_null<const HistoryItem*>>();
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
+@@ -6,8 +6,10 @@ For license and copyright information please follow this link:
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/media/history_view_web_page.h"
++#include "ui/effects/spoiler_mess.h"
+ 
+ #include "entiny/chats/entiny_text_cleaner.h"
++#include "entiny/chats/entiny_web_preview_spoiler.h"
+ #include "base/unixtime.h"
+ #include "core/application.h"
+ #include "countries/countries_instance.h"
+@@ -278,6 +280,7 @@ WebPage::WebPage(
+ , _title(st::minPhotoSize - rect::m::sum::h(_st.padding))
+ , _description(st::minPhotoSize - rect::m::sum::h(_st.padding)) {
+ 	history()->owner().registerWebPageView(_data, _parent);
++	ensurePreviewSpoiler();
+ }
+ 
+ void WebPage::setupAdditionalData() {
+@@ -406,6 +409,7 @@ QSize WebPage::countOptimalSize() {
+ 	if (_data->pendingTill || _data->failed) {
+ 		return { 0, 0 };
+ 	}
++	ensurePreviewSpoiler();
+ 	setupAdditionalData();
+ 	_hasLogEntryPreview = hasLogEntryPreview() ? 1 : 0;
+ 
+@@ -938,6 +942,7 @@ void WebPage::refreshParentId(not_null<HistoryItem*> realParent) {
+ 	if (_attach) {
+ 		_attach->refreshParentId(realParent);
+ 	}
++	ensurePreviewSpoiler();
+ }
+ 
+ void WebPage::ensurePhotoMediaCreated() const {
+@@ -961,7 +966,8 @@ bool WebPage::hasHeavyPart() const {
+ 		}
+ 	}
+ 	return _photoMedia
+-		|| (_attach ? _attach->hasHeavyPart() : false);
++		|| (_attach ? _attach->hasHeavyPart() : false)
++		|| (_previewSpoiler && _previewSpoiler->animation);
+ }
+ 
+ void WebPage::unloadHeavyPart() {
+@@ -970,6 +976,10 @@ void WebPage::unloadHeavyPart() {
+ 	}
+ 	_description.unloadPersistentAnimation();
+ 	_photoMedia = nullptr;
++	if (_previewSpoiler) {
++		_previewSpoiler->background = _previewSpoiler->cornerCache = QImage();
++		_previewSpoiler->animation = nullptr;
++	}
+ 	if (const auto stickerSet = stickerSetData()) {
+ 		for (const auto &part : stickerSet->views) {
+ 			part->unloadHeavyPart();
+@@ -977,6 +987,29 @@ void WebPage::unloadHeavyPart() {
+ 	}
+ }
+ 
++void WebPage::hideSpoilers() {
++	if (_previewSpoiler) {
++		_previewSpoiler->revealed = false;
++	}
++	if (_attach) {
++		_attach->hideSpoilers();
++	}
++}
++
++void WebPage::ensurePreviewSpoiler() {
++	if (_parent->context() == Context::MediaEditor
++		|| sponsoredData()
++		|| factcheckData()
++		|| !::Entiny::WebPreviewSpoiler::Covered(_parent->data(), _data)) {
++		_previewSpoiler = nullptr;
++		return;
++	}
++	if (!_previewSpoiler) {
++		_previewSpoiler = std::make_unique<MediaSpoiler>();
++		createSpoilerLink(_previewSpoiler.get());
++	}
++}
++
+ void WebPage::draw(Painter &p, const PaintContext &context) const {
+ 	if (width() < rect::m::sum::h(st::msgPadding) + 1) {
+ 		return;
+@@ -1422,6 +1455,17 @@ void WebPage::draw(Painter &p, const PaintContext &context) const {
+ 			.elisionLines = 1,
+ 		});
+ 	}
++
++	if (_previewSpoiler) {
++		const auto revealed = _previewSpoiler->revealAnimation.value(
++			_previewSpoiler->revealed ? 1. : 0.);
++		if (revealed < 1.) {
++			p.setOpacity(1. - revealed);
++			Ui::Text::FillQuotePaint(p, outer, *cache, _st);
++			fillImageSpoiler(p, _previewSpoiler.get(), outer, context);
++			p.setOpacity(1.);
++		}
++	}
+ }
+ 
+ bool WebPage::asArticle() const {
+@@ -1457,6 +1501,14 @@ TextState WebPage::textState(QPoint point, StateRequest request) const {
+ 	if (width() < rect::m::sum::h(st::msgPadding) + 1) {
+ 		return result;
+ 	}
++	if (_previewSpoiler && !_previewSpoiler->revealed) {
++		const auto full = Rect(currentSize());
++		auto outer = full - inBubblePadding();
++		if (outer.contains(point)) {
++			result.link = _previewSpoiler->link;
++		}
++		return result;
++	}
+ 	const auto sponsored = sponsoredData();
+ 	const auto bubble = _attach ? _attach->bubbleMargins() : QMargins();
+ 	const auto full = Rect(currentSize());
+@@ -1914,6 +1966,8 @@ WebPage::~WebPage() {
+ 	if (_photoMedia) {
+ 		history()->owner().keepAlive(base::take(_photoMedia));
+ 		_parent->checkHeavyPart();
++	} else if (_previewSpoiler && _previewSpoiler->animation) {
++		_parent->checkHeavyPart();
+ 	}
+ }
+ 
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_web_page.h b/Telegram/SourceFiles/history/view/media/history_view_web_page.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_web_page.h
++++ b/Telegram/SourceFiles/history/view/media/history_view_web_page.h
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "data/stickers/data_custom_emoji.h"
+ #include "history/view/media/history_view_media.h"
++#include "history/view/media/history_view_media_spoiler.h"
+ #include "ui/userpic_view.h"
+ 
+ namespace Data {
+@@ -107,6 +108,7 @@ public:
+ 
+ 	bool hasHeavyPart() const override;
+ 	void unloadHeavyPart() override;
++	void hideSpoilers() override;
+ 
+ 	~WebPage();
+ 
+@@ -187,6 +189,7 @@ private:
+ 		int fullHeight) const;
+ 
+ 	void setupAdditionalData();
++	void ensurePreviewSpoiler();
+ 
+ 	void customEmojiResolveDone(
+ 		not_null<DocumentData*> document) override;
+@@ -201,6 +204,7 @@ private:
+ 	std::unique_ptr<Media> _attach;
+ 	mutable std::shared_ptr<Data::PhotoMedia> _photoMedia;
+ 	mutable std::unique_ptr<Ui::RippleAnimation> _ripple;
++	std::unique_ptr<MediaSpoiler> _previewSpoiler;
+ 
+ 	int _dataVersion = -1;
+ 	int _siteNameLines = 0;

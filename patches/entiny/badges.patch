@@ -1,0 +1,247 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:39 +0200
+Subject: display developer and supporter badges.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         | 11 +++++---
+ Telegram/SourceFiles/data/data_peer.cpp       | 16 +++++++-----
+ .../history/view/history_view_about_view.cpp  |  2 +-
+ .../info/profile/info_profile_actions.cpp     |  2 +-
+ .../info/profile/info_profile_badge.cpp       | 26 ++++++++++++-------
+ .../info/profile/info_profile_badge.h         |  4 +++
+ .../info/profile/info_profile_top_bar.cpp     |  1 +
+ Telegram/SourceFiles/main/main_session.cpp    |  2 ++
+ 9 files changed, 45 insertions(+), 21 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1095,6 +1095,8 @@ PRIVATE
+     entiny/restrictions/entiny_gif_as_video.h
+     entiny/stickers/entiny_saved_gifs.cpp
+     entiny/stickers/entiny_saved_gifs.h
++    entiny/profile/entiny_badges.cpp
++    entiny/profile/entiny_badges.h
+     entiny/profile/entiny_local_names.cpp
+     entiny/profile/entiny_local_names.h
+     entiny/profile/entiny_phone_country.h
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9941,9 +9941,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_disable_link_preview" = "Hide link preview";
+ "lng_entiny_profile_numeric_id" = "Account ID";
+ "lng_entiny_profile_estimated_registration" = "Estimated registration date";
+-"lng_entiny_developer_badges" = "Show entinyGram developer badges";
+-"lng_entiny_developer_badge" = "entinyGram developer badge";
+-"lng_entiny_developer_badge_info" = "This user develops entinyGram";
++"lng_entiny_developer_badges" = "Show entinyGram badges";
++"lng_entiny_developer_badge" = "entinyGram badge";
++"lng_entiny_developer_badge_info" = "This account is recognized by the entinyGram team.";
++"lng_entiny_supporter_number" = "number";
++"lng_entiny_supporter_since" = "with us since";
++"lng_entiny_supporter_card_note" = "Thanks for the support! entinyGram is free for everyone, and the badge is a thank-you, not paid features.";
+ "lng_entiny_menu_restart_shortcut" = "Restart shortcut in the main menu";
+ "lng_entiny_proxy_save_only" = "Save without connecting";
+ "lng_entiny_deleted_archive_empty" = "No deleted messages have been saved in this chat";
+@@ -10167,7 +10170,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_crash_restart" = "Automatically restart the app if it closes unexpectedly.";
+ "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
+ "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
+-"lng_entiny_desc_developer_badges" = "Shows optional developer badges on profiles listed in the bundled entinyGram registry.";
++"lng_entiny_desc_developer_badges" = "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.";
+ "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
+ "lng_entiny_desc_disable_call_debug_upload" = "Stops the app from sending call debug logs to Telegram when the server requests them after a call.";
+ "lng_entiny_desc_disable_chat_themes" = "Ignore custom per-chat themes and wallpapers set by other users.";
+diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_peer.cpp
++++ b/Telegram/SourceFiles/data/data_peer.cpp
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "entiny/profile/entiny_contact_changes.h"
++#include "entiny/profile/entiny_badges.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/profile/entiny_local_names.h"
+ #include "lang/lang_keys.h"
+@@ -1741,15 +1742,18 @@ void PeerData::setStoriesHidden(bool hidden) {
+ }
+ 
+ Ui::BotVerifyDetails *PeerData::botVerifyDetails() const {
+-	if (::Entiny::Config::HideVerificationBadge.current()) {
+-		return nullptr;
+-	}
++	auto stock = (Ui::BotVerifyDetails*)nullptr;
+ 	if (const auto user = asUser()) {
+-		return user->botVerifyDetails();
++		stock = user->botVerifyDetails();
+ 	} else if (const auto channel = asChannel()) {
+-		return channel->botVerifyDetails();
++		stock = channel->botVerifyDetails();
+ 	}
+-	return nullptr;
++	if (stock) {
++		return ::Entiny::Config::HideVerificationBadge.current()
++			? nullptr
++			: stock;
++	}
++	return ::Entiny::Badges::Details(this);
+ }
+ 
+ Data::Forum *PeerData::forum() const {
+diff --git a/Telegram/SourceFiles/history/view/history_view_about_view.cpp b/Telegram/SourceFiles/history/view/history_view_about_view.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_about_view.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_about_view.cpp
+@@ -504,7 +504,7 @@ auto GenerateNewPeerInfo(
+ 			normalFg,
+ 			copy));
+ 
+-		const auto details = user->botVerifyDetails();
++		const auto details = user->PeerData::botVerifyDetails();
+ 		const auto text = details
+ 			? Data::SingleCustomEmoji(
+ 				details->iconId
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
+@@ -2407,7 +2407,7 @@ void DetailsFiller::addMainApp(not_null<UserData*> user) {
+ 			user,
+ 			Data::PeerUpdate::Flag::VerifyInfo)
+ 	) | rpl::map([=](TextWithEntities text, auto) {
+-		if (const auto verify = user->botVerifyDetails()) {
++		if (const auto verify = user->PeerData::botVerifyDetails()) {
+ 			text = text.append(u"\n\n"_q).append(verify->description);
+ 		}
+ 		return text;
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp b/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/stickers/data_custom_emoji.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/profile/entiny_badges.h"
+ #include "info/profile/info_profile_values.h"
+ #include "info/profile/info_profile_emoji_status_panel.h"
+ #include "lang/lang_keys.h"
+@@ -218,7 +219,14 @@ void Badge::setContent(Content content) {
+ 
+ 	if (_content.badge == BadgeType::EntinyDeveloper) {
+ 		_view->setClickedCallback([=] {
+-			Ui::Toast::Show(_parent->window(), tr::lng_entiny_developer_badge_info(tr::now));
++			if (_entinyPeer) {
++				::Entiny::Badges::Show(_entinyPeer);
++				return;
++			}
++			Ui::Toast::Show({
++				.title = tr::lng_entiny_developer_badge(tr::now),
++				.text = { tr::lng_entiny_developer_badge_info(tr::now) },
++			});
+ 		});
+ 	} else if (!HasPremiumClick(_content) || !_premiumClickCallback) {
+ 		_view->setAttribute(Qt::WA_TransparentForMouseEvents);
+@@ -229,6 +237,10 @@ void Badge::setContent(Content content) {
+ 	_updated.fire({});
+ }
+ 
++void Badge::setEntinyPeer(not_null<PeerData*> peer) {
++	_entinyPeer = peer;
++}
++
+ void Badge::setPremiumClickCallback(Fn<void()> callback) {
+ 	_premiumClickCallback = std::move(callback);
+ 	if (_view && HasPremiumClick(_content)) {
+@@ -326,20 +338,16 @@ rpl::producer<Badge::Content> VerifiedContentForPeer(
+ 
+ rpl::producer<Badge::Content> BotVerifyBadgeForPeer(
+ 		not_null<PeerData*> peer) {
+-	const auto developer = peer->id == peerFromUser(UserId(650849996))
+-		|| peer->id == peerFromUser(UserId(8926481003));
+ 	return rpl::combine(
+ 		peer->session().changes().peerFlagsValue(
+ 			peer, Data::PeerUpdate::Flag::VerifyInfo),
+-		developer
+-			? ::Entiny::Config::DeveloperBadges.value()
+-			: rpl::single(false)
+-	) | rpl::map([=](const auto &, bool enabled) {
++		::Entiny::Config::DeveloperBadges.value()
++	) | rpl::map([=](const auto &, bool) {
+ 		const auto info = peer->botVerifyDetails();
+-		if (!info && enabled) {
++		if (info && ::Entiny::Badges::IsLocal(peer)) {
+ 			return Badge::Content{
+ 				.badge = BadgeType::EntinyDeveloper,
+-				.emojiStatusId = { DocumentId(5260594734346313076ULL) },
++				.emojiStatusId = { info->iconId },
+ 			};
+ 		}
+ 		return Badge::Content{
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_badge.h b/Telegram/SourceFiles/info/profile/info_profile_badge.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_badge.h
++++ b/Telegram/SourceFiles/info/profile/info_profile_badge.h
+@@ -18,6 +18,8 @@ namespace Data {
+ enum class CustomEmojiSizeTag : uchar;
+ } // namespace Data
+ 
++class PeerData;
++
+ namespace Main {
+ class Session;
+ } // namespace Main
+@@ -71,6 +73,7 @@ public:
+ 	[[nodiscard]] Ui::RpWidget *widget() const;
+ 
+ 	void setPremiumClickCallback(Fn<void()> callback);
++	void setEntinyPeer(not_null<PeerData*> peer);
+ 	void setOverrideStyle(const style::InfoPeerBadge *st);
+ 	[[nodiscard]] rpl::producer<> updated() const;
+ 	void move(int left, int top, int bottom);
+@@ -91,6 +94,7 @@ private:
+ 	base::flags<BadgeType> _allowed;
+ 	Content _content;
+ 	Fn<void()> _premiumClickCallback;
++	PeerData *_entinyPeer = nullptr;
+ 	Fn<bool()> _animationPaused;
+ 	object_ptr<Ui::AbstractButton> _view = { nullptr };
+ 	rpl::event_stream<> _updated;
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+@@ -546,6 +546,7 @@ TopBar::TopBar(
+ 			_verified->updated());
+ 	}
+ 	if (_botVerify) {
++		_botVerify->setEntinyPeer(_peer);
+ 		badgeUpdates = rpl::merge(
+ 			std::move(badgeUpdates),
+ 			_botVerify->updated());
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "main/main_session.h"
+ #include "entiny/chats/entiny_message_details.h"
++#include "entiny/profile/entiny_badges.h"
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/deleted/entiny_archive.h"
+ #include "entiny/folders/entiny_folder_groups.h"
+@@ -202,6 +203,7 @@ Session::Session(
+ 	::Entiny::Archive::WatchRecent(this);
+ 	::Entiny::MessageDetails::WatchObservedReads(this);
+ 	::Entiny::ContactPresence::WatchSetting(this);
++	::Entiny::Badges::Start(this);
+ 	::Entiny::SystemFolders::Start(this);
+ 	::Entiny::FolderGroups::Start(this);
+ 	::Entiny::LocalFolders::Start(this);

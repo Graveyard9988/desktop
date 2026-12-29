@@ -1,0 +1,148 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:31 +0200
+Subject: allow revealing a hidden sender selector.
+
+---
+ Telegram/Resources/langs/lang.strings         |  2 +-
+ .../SourceFiles/history/history_widget.cpp    | 26 ++++++++++++++++---
+ Telegram/SourceFiles/history/history_widget.h |  1 +
+ .../history_view_compose_controls.cpp         | 26 ++++++++++++++++---
+ .../controls/history_view_compose_controls.h  |  1 +
+ 5 files changed, 49 insertions(+), 7 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10310,7 +10310,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_hide_reactions" = "Hides reaction chips under message bubbles while keeping Saved Messages tags visible.";
+ "lng_entiny_desc_hide_reply_background" = "Removes the tinted background fill and decorative pattern from reply blocks.";
+ "lng_entiny_desc_hide_rich_editor_button" = "Hides the article editor icon in the message field while keeping shortcuts and paste working.";
+-"lng_entiny_desc_hide_send_as" = "Hides the Send As avatar button in the message field without changing the selected sender.";
++"lng_entiny_desc_hide_send_as" = "Hides the Send As avatar button in the message field without changing the selected sender. Right-click the emoji button to show it again.";
+ "lng_entiny_desc_hide_server_promo" = "Hides promotional suggestion banners sent by Telegram servers above the chat list.";
+ "lng_entiny_desc_hide_share_button" = "Hides the round share button displayed next to channel posts and forwarded messages.";
+ "lng_entiny_desc_hide_similar_channels" = "Hides the recommended similar channels card shown after joining a channel.";
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -1799,13 +1799,33 @@ void HistoryWidget::sendTextAsFile(
+ void HistoryWidget::initTabbedSelector() {
+ 	refreshTabbedPanel();
+ 
+-	_tabbedSelectorToggle->addClickHandler([=] {
++	_tabbedSelectorToggle->setAcceptBoth();
++	_tabbedSelectorToggle->clicks(
++	) | rpl::filter([](Qt::MouseButton button) {
++		return (button == Qt::LeftButton);
++	}) | rpl::on_next([=] {
+ 		if (_tabbedPanel && _tabbedPanel->isHidden()) {
+ 			_tabbedPanel->showAnimated();
+ 		} else {
+ 			toggleTabbedSelectorMode();
+ 		}
+-	});
++	}, lifetime());
++	_tabbedSelectorToggle->clicks(
++	) | rpl::filter([](Qt::MouseButton button) {
++		return (button == Qt::RightButton);
++	}) | rpl::on_next([=] {
++		if (!::Entiny::Config::HideSendAs.current() || !_peer) {
++			return;
++		}
++		_sendAsForcedVisible = !_sendAsForcedVisible;
++		const auto was = (_sendAs != nullptr);
++		refreshSendAsToggle();
++		if (was != (_sendAs != nullptr)) {
++			updateControlsVisibility();
++			updateControlsGeometry();
++			orderWidgets();
++		}
++	}, lifetime());
+ 
+ 	const auto selector = controller()->tabbedSelector();
+ 
+@@ -4403,7 +4423,7 @@ void HistoryWidget::refreshSendAsToggle() {
+ 
+ 	const auto key = Main::SendAsKey{ _peer, Main::SendAsType::Message };
+ 	if (_editMsgId
+-		|| ::Entiny::Config::HideSendAs.current()
++		|| (::Entiny::Config::HideSendAs.current() && !_sendAsForcedVisible)
+ 		|| !session().sendAsPeers().shouldChoose(key)) {
+ 		_sendAs.destroy();
+ 		return;
+diff --git a/Telegram/SourceFiles/history/history_widget.h b/Telegram/SourceFiles/history/history_widget.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.h
++++ b/Telegram/SourceFiles/history/history_widget.h
+@@ -954,6 +954,7 @@ private:
+ 	object_ptr<Ui::IconButton> _attachToggle;
+ 	object_ptr<Ui::IconButton> _replaceMedia = { nullptr };
+ 	object_ptr<Ui::SendAsButton> _sendAs = { nullptr };
++	bool _sendAsForcedVisible = false;
+ 	object_ptr<Ui::EmojiButton> _tabbedSelectorToggle;
+ 	object_ptr<Ui::IconButton> _botKeyboardShow;
+ 	object_ptr<Ui::IconButton> _botKeyboardHide;
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
+@@ -4091,13 +4091,31 @@ void ComposeControls::initTabbedSelector() {
+ 		setTabbedPanel(nullptr);
+ 	}
+ 
+-	_tabbedSelectorToggle->addClickHandler([=] {
++	_tabbedSelectorToggle->setAcceptBoth();
++	_tabbedSelectorToggle->clicks(
++	) | rpl::filter([](Qt::MouseButton button) {
++		return (button == Qt::LeftButton);
++	}) | rpl::on_next([=] {
+ 		if (_tabbedPanel && _tabbedPanel->isHidden()) {
+ 			_tabbedPanel->showAnimated();
+ 		} else {
+ 			toggleTabbedSelectorMode();
+ 		}
+-	});
++	}, _wrap->lifetime());
++	_tabbedSelectorToggle->clicks(
++	) | rpl::filter([](Qt::MouseButton button) {
++		return (button == Qt::RightButton);
++	}) | rpl::on_next([=] {
++		if (!::Entiny::Config::HideSendAs.current() || !_history) {
++			return;
++		}
++		_sendAsForcedVisible = !_sendAsForcedVisible;
++		if (updateSendAsButton(nullptr)) {
++			updateControlsVisibility();
++			updateControlsGeometry(_wrap->size());
++			orderControls();
++		}
++	}, _wrap->lifetime());
+ 
+ 	const auto wrap = _wrap.get();
+ 
+@@ -5848,7 +5866,9 @@ bool ComposeControls::updateSendAsButton(
+ 		: Main::SendAsType::Message;
+ 	if (!_features.sendAs
+ 		|| !peer
+-		|| (!videoStream && ::Entiny::Config::HideSendAs.current())
++		|| (!videoStream
++			&& ::Entiny::Config::HideSendAs.current()
++			&& !_sendAsForcedVisible)
+ 		|| isEditingMessage()
+ 		|| !session().sendAsPeers().shouldChoose({ peer, type })) {
+ 		if (!_sendAs) {
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
++++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.h
+@@ -599,6 +599,7 @@ private:
+ 	std::unique_ptr<BotMenuButton> _botMenu;
+ 	PeerId _botMenuPeer = 0;
+ 	std::unique_ptr<Ui::SendAsButton> _sendAs;
++	bool _sendAsForcedVisible = false;
+ 	rpl::variable<bool> _videoStreamAdmin;
+ 	std::unique_ptr<Ui::SilentToggle> _silent;
+ 	std::unique_ptr<Controls::TTLButton> _ttlInfo;

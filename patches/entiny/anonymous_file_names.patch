@@ -1,0 +1,82 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:30 +0200
+Subject: anonymize uploaded file names.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  2 ++
+ .../SourceFiles/storage/localimageloader.cpp  | 20 +++++++++++++++++++
+ 3 files changed, 24 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1185,6 +1185,8 @@ PRIVATE
+     entiny/links/entiny_tracking.cpp
+     entiny/links/entiny_tracking.h
+     entiny/media/entiny_voice_enhance.h
++    entiny/media/entiny_anonymous_file_name.cpp
++    entiny/media/entiny_anonymous_file_name.h
+     entiny/media/entiny_media_metadata.cpp
+     entiny/media/entiny_media_metadata.h
+     entiny/media/entiny_round_video.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -432,6 +432,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_hide_premium" = "Telegram Premium";
+ "lng_entiny_merge_messages" = "Merge my messages";
+ "lng_entiny_clean_media_metadata" = "Remove metadata before sending";
++"lng_entiny_anonymous_file_names" = "Anonymous file names";
+ "lng_entiny_send_separately" = "Send separately";
+ "lng_entiny_metadata_failed" = "Could not remove metadata. The file was not sent.";
+ "lng_entiny_hide_ads" = "Sponsored messages (ads)";
+@@ -10121,6 +10122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
+ "lng_entiny_desc_ai_compose" = "Rewrites the current composer text through the AI profile assigned to the writing assistant.";
+ "lng_entiny_desc_ai_summary" = "Adds a summarize button on long incoming posts and fills it through the AI profile assigned to summaries.";
++"lng_entiny_desc_anonymous_file_names" = "Send photos and videos attached as files under a neutral name instead of the original file name. Other files keep their names.";
+ "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
+ "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
+ "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
+diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/localimageloader.cpp
++++ b/Telegram/SourceFiles/storage/localimageloader.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "storage/localimageloader.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/media/entiny_anonymous_file_name.h"
+ #include "entiny/media/entiny_media_metadata.h"
+ #include "entiny/media/entiny_round_video.h"
+ 
+@@ -1238,6 +1239,25 @@ void FileLoadTask::process(ProcessArgs &&args) {
+ 		_type = SendMediaType::File;
+ 	}
+ 
++	if (!isSticker && !_archive && !isVoice && !isRound) {
++		const auto source = !_displayName.isEmpty()
++			? _displayName
++			: (!_filepath.isEmpty()
++				? QFileInfo(_filepath).fileName()
++				: filename);
++		if (const auto anonymous = ::Entiny::AnonymousFileNames::Resolve(
++				source,
++				_forceFile || (_type == SendMediaType::File))) {
++			filename = *anonymous;
++			_displayName = *anonymous;
++			if (!attributes.isEmpty()
++				&& attributes[0].type() == mtpc_documentAttributeFilename) {
++				attributes[0] = MTP_documentAttributeFilename(
++					MTP_string(*anonymous));
++			}
++		}
++	}
++
+ 	if (_entinyCleanMetadata && !isVoice && !_archive && !_result->animationJob) {
+ 		auto &bytes = (_type == SendMediaType::Photo) ? filedata : _content;
+ 		if (!Entiny::CleanMediaMetadata(bytes, _filepath, filename, *_result)) {

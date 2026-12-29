@@ -40,6 +40,8 @@ void RemovedChatsBox(
 	not_null<::Window::SessionController*> controller);
 
 void ExportJson(not_null<Window::SessionController*> controller);
+void ExportZip(not_null<Window::SessionController*> controller);
+void ImportArchive(not_null<Window::SessionController*> controller);
 void GlobalSearchBox(
 	not_null<Ui::GenericBox*> box,
 	not_null<Window::SessionController*> controller);

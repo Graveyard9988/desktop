@@ -1,7 +1,9 @@
 #include "entiny/translate/entiny_ai_profiles.h"
 
+#include "entiny/translate/entiny_ai_client.h"
 #include "entiny/vault/entiny_vault_file.h"
 #include "lang/lang_keys.h"
+#include "main/main_session.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/layers/generic_box.h"
 #include "ui/widgets/buttons.h"
@@ -22,14 +24,7 @@ namespace Entiny::AiProfiles {
 namespace {
 
 constexpr auto kMaxProfiles = 8;
-constexpr auto kTasks = 3;
-
-struct Profile {
-	QString name;
-	QString endpoint;
-	QString model;
-	QString key;
-};
+constexpr auto kTasks = 4;
 
 struct Store {
 	explicit Store(not_null<Main::Session*> session)
@@ -60,8 +55,14 @@ struct Store {
 			profiles.emplace(id, std::move(profile));
 		}
 		for (auto &id : tasks) {
+			if (stream.atEnd()) {
+				break;
+			}
 			auto value = quint32();
 			stream >> value;
+			if (stream.status() != QDataStream::Ok) {
+				break;
+			}
 			id = profiles.contains(value) ? value : 0;
 		}
 	}
@@ -129,8 +130,9 @@ void Editor(
 			.key = key->getLastText().trimmed(),
 		};
 		const auto url = QUrl(result.endpoint, QUrl::StrictMode);
-		if (!url.isValid() || url.scheme() != u"https"_q || url.host().isEmpty()
-			|| !url.userInfo().isEmpty() || url.hasFragment() || url.hasQuery()) {
+		if (!AiClient::EndpointAllowed(result.endpoint)
+			|| url.hasFragment()
+			|| url.hasQuery()) {
 			address->showError();
 			return;
 		}
@@ -210,6 +212,26 @@ void ChooseForTask(
 
 } // namespace
 
+std::optional<Profile> ForTask(
+		not_null<Main::Session*> session,
+		int task) {
+	if (!session->entinyReady() || task < 0 || task >= kTasks) {
+		return std::nullopt;
+	}
+	const auto &store = Vault::ForSession<Store>(session);
+	const auto id = store.tasks[task];
+	const auto i = store.profiles.find(id);
+	if (!id || i == store.profiles.end()) {
+		return std::nullopt;
+	}
+	return Profile{
+		.name = i->second.name,
+		.endpoint = i->second.endpoint,
+		.model = i->second.model,
+		.key = i->second.key,
+	};
+}
+
 void Show(
 		not_null<Ui::GenericBox*> box,
 		not_null<Window::SessionController*> controller) {
@@ -230,6 +252,7 @@ void Show(
 		tr::lng_entiny_ai_task_translate,
 		tr::lng_entiny_ai_task_compose,
 		tr::lng_entiny_ai_task_transcribe,
+		tr::lng_entiny_ai_task_summary,
 	};
 	for (auto task = 0; task != kTasks; ++task) {
 		const auto label = labels[task];

@@ -4,10 +4,16 @@ Date: Fri, 27 Nov 2026 19:39:45 +0200
 Subject: add a setting that marks mutual contacts in the status line of their profile. it is off by default.
 
 ---
- Telegram/CMakeLists.txt                                       | 2 ++
- Telegram/Resources/langs/lang.strings                         | 2 ++
- .../SourceFiles/info/profile/info_profile_status_label.cpp    | 4 +++-
- 3 files changed, 7 insertions(+), 1 deletion(-)
+ Telegram/CMakeLists.txt                              |  2 ++
+ Telegram/Resources/langs/lang.strings                |  2 ++
+ Telegram/SourceFiles/boxes/contacts_box.cpp          |  1 +
+ Telegram/SourceFiles/boxes/gift_credits_box.cpp      |  6 ++++--
+ .../SourceFiles/boxes/peers/add_participants_box.cpp |  5 ++++-
+ .../SourceFiles/boxes/select_future_owner_box.cpp    |  7 +++++--
+ Telegram/SourceFiles/boxes/star_gift_box.cpp         | 12 +++++++++---
+ .../calls/group/calls_group_invite_controller.cpp    |  2 ++
+ .../boosts/giveaway/giveaway_list_controllers.cpp    |  4 +++-
+ 9 files changed, 32 insertions(+), 9 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
@@ -35,25 +41,152 @@ index 0000000..0000000 100644
  "lng_start_msgs" = "Start Messaging";
  
  "lng_intro_next" = "Next";
-diff --git a/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp b/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
+diff --git a/Telegram/SourceFiles/boxes/contacts_box.cpp b/Telegram/SourceFiles/boxes/contacts_box.cpp
 index 0000000..0000000 100644
---- a/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
-+++ b/Telegram/SourceFiles/info/profile/info_profile_status_label.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_peer_values.h"
- #include "data/data_session.h"
- #include "data/data_user.h"
-+#include "entiny/chats/entiny_mutual_contact.h"
- #include "lang/lang_keys.h"
- #include "main/main_session.h"
- #include "ui/widgets/labels.h"
-@@ -198,7 +199,8 @@ void StatusLabel::refresh() {
+--- a/Telegram/SourceFiles/boxes/contacts_box.cpp
++++ b/Telegram/SourceFiles/boxes/contacts_box.cpp
+@@ -166,6 +166,7 @@ std::unique_ptr<PeerListRow> ContactsListController::createRow(
+ 		[=](not_null<PeerListRow*> row) {
+ 			delegate()->peerListUpdateRow(row);
+ 		});
++	result->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Contacts);
+ 	if (_selected.contains(result->id())) {
+ 		result->setSelected(true, anim::type::instant);
+ 	}
+diff --git a/Telegram/SourceFiles/boxes/gift_credits_box.cpp b/Telegram/SourceFiles/boxes/gift_credits_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/gift_credits_box.cpp
++++ b/Telegram/SourceFiles/boxes/gift_credits_box.cpp
+@@ -54,8 +54,10 @@ namespace {
+ 
+ 		void prepare() override {
+ 			for (const auto &user : _users) {
+-				delegate()->peerListAppendRow(
+-					std::make_unique<PeerListRow>(user));
++				auto row = std::make_unique<PeerListRow>(user);
++				row->setEntinyMutualContact(
++					PeerListRow::EntinyMutualContact::Contacts);
++				delegate()->peerListAppendRow(std::move(row));
+ 			}
+ 			delegate()->peerListRefreshRows();
  		}
- 		return tr::lng_chat_status_unaccessible(tr::now, WithEntities);
- 	}();
--	_label->setMarkedText(statusText);
-+	_label->setMarkedText(
-+		::Entiny::Chats::MarkMutualContact(_peer, std::move(statusText)));
- 	if (hasMembersLink && _membersLinkCallback) {
- 		_label->setLink(
- 			1,
+diff --git a/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp b/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
++++ b/Telegram/SourceFiles/boxes/peers/add_participants_box.cpp
+@@ -874,6 +874,7 @@ std::unique_ptr<PeerListRow> AddParticipantsBoxController::createRow(
+ 	const auto already = isAlreadyIn(user);
+ 	const auto maybeLockedSt = already ? nullptr : &computeListSt().item;
+ 	auto result = std::make_unique<RecipientRow>(user, maybeLockedSt);
++	result->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Contacts);
+ 	if (already) {
+ 		result->setDisabledState(PeerListRow::State::DisabledChecked);
+ 	}
+@@ -1735,7 +1736,9 @@ bool AddSpecialBoxController::prependRow(not_null<UserData*> user) {
+ 
+ std::unique_ptr<PeerListRow> AddSpecialBoxController::createRow(
+ 		not_null<PeerData*> participant) const {
+-	return std::make_unique<PeerListRow>(participant);
++	auto row = std::make_unique<PeerListRow>(participant);
++	row->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Members);
++	return row;
+ }
+ 
+ AddSpecialBoxSearchController::AddSpecialBoxSearchController(
+diff --git a/Telegram/SourceFiles/boxes/select_future_owner_box.cpp b/Telegram/SourceFiles/boxes/select_future_owner_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/select_future_owner_box.cpp
++++ b/Telegram/SourceFiles/boxes/select_future_owner_box.cpp
+@@ -163,6 +163,8 @@ void ParticipantsController::loadMoreRows() {
+ 						continue;
+ 					}
+ 					auto row = std::make_unique<PeerListRow>(user);
++					row->setEntinyMutualContact(
++						PeerListRow::EntinyMutualContact::Members);
+ 					const auto promotedSince = participant.promotedSince();
+ 					row->setCustomStatus(
+ 						(promotedSince
+@@ -240,8 +242,9 @@ void LegacyParticipantsController::prepare() {
+ 			&& _chat->admins.contains(user)) {
+ 			continue;
+ 		}
+-		delegate()->peerListAppendRow(
+-			std::make_unique<PeerListRow>(user));
++		auto row = std::make_unique<PeerListRow>(user);
++		row->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Members);
++		delegate()->peerListAppendRow(std::move(row));
+ 	}
+ 	delegate()->peerListRefreshRows();
+ }
+diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles/boxes/star_gift_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
++++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
+@@ -2134,6 +2134,8 @@ Controller::Controller(not_null<Main::Session*> session, PickCallback pick)
+ 
+ 			for (const auto &user : usersWithBirthdays) {
+ 				auto row = std::make_unique<PeerRow>(user);
++				row->setEntinyMutualContact(
++					PeerListRow::EntinyMutualContact::Contacts);
+ 				if (auto s = status(user->birthday()); !s.isEmpty()) {
+ 					row->setCustomStatus(std::move(s));
+ 				}
+@@ -2153,8 +2155,10 @@ Controller::Controller(not_null<Main::Session*> session, PickCallback pick)
+ 		session,
+ 		[=](not_null<PeerListController*> controller) {
+ 			for (const auto &user : _frequentUsers) {
+-				controller->delegate()->peerListAppendRow(
+-					std::make_unique<PeerRow>(user));
++				auto row = std::make_unique<PeerRow>(user);
++				row->setEntinyMutualContact(
++					PeerListRow::EntinyMutualContact::Contacts);
++				controller->delegate()->peerListAppendRow(std::move(row));
+ 			}
+ 			controller->delegate()->peerListRefreshRows();
+ 		},
+@@ -2271,7 +2275,9 @@ std::unique_ptr<PeerListRow> Controller::createRow(
+ 		|| user->isInaccessible()) {
+ 		return nullptr;
+ 	}
+-	return std::make_unique<PeerRow>(user);
++	auto row = std::make_unique<PeerRow>(user);
++	row->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Contacts);
++	return row;
+ }
+ 
+ void Controller::prepareViewHook() {
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp b/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
+@@ -535,6 +535,7 @@ std::unique_ptr<PeerListRow> ConfInviteController::createRow(
+ 		return nullptr;
+ 	}
+ 	auto result = std::make_unique<ConfInviteRow>(user, _st);
++	result->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Contacts);
+ 	if (_alreadyIn.contains(user)) {
+ 		result->setAlreadyIn(true);
+ 	}
+@@ -768,6 +769,7 @@ std::unique_ptr<PeerListRow> InviteController::createRow(
+ 	auto result = std::make_unique<Row>(
+ 		user,
+ 		Type{ .chatStyle = _chatStyle.get(), .circleCache = &_pillCircleCache });
++	result->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Members);
+ 	_rowAdded.fire_copy(user);
+ 	_inGroup.emplace(user);
+ 	if (isAlreadyIn(user)) {
+diff --git a/Telegram/SourceFiles/info/channel_statistics/boosts/giveaway/giveaway_list_controllers.cpp b/Telegram/SourceFiles/info/channel_statistics/boosts/giveaway/giveaway_list_controllers.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/channel_statistics/boosts/giveaway/giveaway_list_controllers.cpp
++++ b/Telegram/SourceFiles/info/channel_statistics/boosts/giveaway/giveaway_list_controllers.cpp
+@@ -143,7 +143,9 @@ std::unique_ptr<PeerListRow> AwardMembersListController::createRow(
+ 		.chatStyle = _chatStyle.get(),
+ 		.circleCache = &_pillCircleCache,
+ 	};
+-	return std::make_unique<Row>(participant, type);
++	auto row = std::make_unique<Row>(participant, type);
++	row->setEntinyMutualContact(PeerListRow::EntinyMutualContact::Members);
++	return row;
+ }
+ 
+ base::unique_qptr<Ui::PopupMenu> AwardMembersListController::rowContextMenu(

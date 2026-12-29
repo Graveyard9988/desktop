@@ -26,5 +26,19 @@ void Save(
 	not_null<QWidget*> parent,
 	not_null<Main::Session*> session,
 	FullMsgId id, bool removed = false);
+[[nodiscard]] QByteArray Bytes(
+	not_null<Main::Session*> session,
+	FullMsgId id,
+	bool removed = false);
+[[nodiscard]] QString Name(
+	not_null<Main::Session*> session,
+	FullMsgId id,
+	bool removed = false);
+void Restore(
+	not_null<Main::Session*> session,
+	FullMsgId id,
+	bool removed,
+	const QString &name,
+	const QByteArray &bytes);
 
 }

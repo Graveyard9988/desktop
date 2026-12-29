@@ -1,0 +1,828 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:10 +0200
+Subject: filter displayed names and message text.
+
+---
+ Telegram/Resources/langs/lang.strings         |  4 ++-
+ Telegram/SourceFiles/api/api_chat_invite.cpp  |  2 +-
+ .../SourceFiles/boxes/delete_messages_box.cpp |  4 +--
+ .../boxes/moderate_messages_box.cpp           |  2 +-
+ .../boxes/peers/edit_participant_box.cpp      |  4 +--
+ .../boxes/peers/edit_participants_box.cpp     |  4 +--
+ Telegram/SourceFiles/boxes/url_auth_box.cpp   |  2 +-
+ Telegram/SourceFiles/calls/calls_top_bar.cpp  |  2 +-
+ .../group/calls_group_invite_controller.cpp   |  2 +-
+ .../calls/group/calls_group_panel.cpp         |  2 +-
+ .../chat_helpers/field_autocomplete.cpp       |  2 +-
+ .../SourceFiles/core/phone_click_handler.cpp  |  4 +--
+ Telegram/SourceFiles/data/data_peer.cpp       | 33 ++++++++++++++-----
+ Telegram/SourceFiles/data/data_peer.h         |  4 +++
+ Telegram/SourceFiles/data/data_session.cpp    | 15 +++++++++
+ Telegram/SourceFiles/data/data_story.cpp      |  7 +++-
+ Telegram/SourceFiles/data/data_story.h        |  1 +
+ Telegram/SourceFiles/data/data_user.cpp       | 13 ++++++++
+ Telegram/SourceFiles/data/data_user.h         |  4 +++
+ Telegram/SourceFiles/history/history.cpp      | 15 +++++++--
+ .../history_inner_widget_accessibility.cpp    |  9 +++--
+ Telegram/SourceFiles/history/history_item.cpp |  6 ++--
+ .../history/history_item_components.cpp       |  4 +--
+ .../history/view/history_view_element.cpp     |  1 +
+ .../history/view/history_view_reply.cpp       |  2 +-
+ .../history/view/history_view_send_action.cpp | 14 ++++----
+ .../view/media/history_view_contact.cpp       |  5 ++-
+ .../media/history_view_userpic_suggestion.cpp |  2 +-
+ .../view/media/history_view_web_page.cpp      | 12 ++++---
+ .../profile/info_profile_inner_widget.cpp     |  2 +-
+ .../info/profile/info_profile_top_bar.cpp     |  2 +-
+ .../overview/overview_voice_search.cpp        |  2 +-
+ .../ui/controls/userpic_button.cpp            |  2 +-
+ .../window/notifications_manager.cpp          |  5 +--
+ 34 files changed, 136 insertions(+), 58 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -712,6 +712,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_forward_all_failed" = "Could not load the messages to forward";
+ "lng_entiny_no_forward_limit" = "Forward all messages";
+ "lng_entiny_regex_clean" = "Text cutting";
++"lng_entiny_regex_hide" = "Hide matching messages";
+ "lng_entiny_regex_page" = "Regex filters";
+ "lng_entiny_regex_clean_info" = "Matches are cut out of message text and captions on screen. The stored message is not changed.";
+ "lng_entiny_regex_pattern" = "Pattern";
+@@ -10273,6 +10274,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_proxy_list_menu" = "Adds sort, check all and copy all links to the proxy list menu.";
+ "lng_entiny_desc_quote_protected" = "Insert a protected message as a blockquote with the chat name in another chat's input field.";
+ "lng_entiny_desc_regex_clean" = "Removes text matching your regex rules from displayed messages and captions.";
++"lng_entiny_desc_regex_hide" = "Hides messages that match your regex rules instead of only cutting the matched text.";
+ "lng_entiny_desc_registration_date" = "Shows an estimated account registration month in user profiles based on the user ID.";
+ "lng_entiny_desc_remember_last_seen" = "When Telegram shows an approximate status, show the last exact time saved on this device. It may be outdated.";
+ "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
+@@ -10341,4 +10343,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_unread_chats_first" = "Keeps all unread chats above read chats, including muted ones.";
+ "lng_entiny_desc_voice_enhance" = "Applies adaptive gain to boost quiet voice messages while recording.";
+ "lng_entiny_desc_warn_link_mismatch" = "Warns before opening a link when the target domain, scheme or Telegram path differs from the visible link text.";
+-"lng_entiny_desc_zalgo_filter" = "Limits stacked combining marks in displayed messages and captions without changing the original text.";
++"lng_entiny_desc_zalgo_filter" = "Limits stacked marks in messages, names, previews and notifications without changing the original text.";
+diff --git a/Telegram/SourceFiles/api/api_chat_invite.cpp b/Telegram/SourceFiles/api/api_chat_invite.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_chat_invite.cpp
++++ b/Telegram/SourceFiles/api/api_chat_invite.cpp
+@@ -597,7 +597,7 @@ void ConfirmInviteBox(
+ 				st::confirmInviteUserPhotoSize + padding);
+ 			name->setText(participant.user->firstName.isEmpty()
+ 				? participant.user->name()
+-				: participant.user->firstName);
++				: participant.user->displayFirstName());
+ 			name->moveToLeft(
+ 				baseLeft + i * userWidth + (padding / 2),
+ 				st::confirmInviteUserNameTop - st::confirmInviteUserPhotoTop);
+diff --git a/Telegram/SourceFiles/boxes/delete_messages_box.cpp b/Telegram/SourceFiles/boxes/delete_messages_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/delete_messages_box.cpp
++++ b/Telegram/SourceFiles/boxes/delete_messages_box.cpp
+@@ -352,7 +352,7 @@ auto DeleteMessagesBox::revokeText(not_null<PeerData*> peer) const
+ 			result.checkbox = tr::lng_delete_for_other_check(
+ 				tr::now,
+ 				lt_user,
+-				{ user->firstName },
++				{ user->displayFirstName() },
+ 				tr::rich);
+ 		} else {
+ 			result.checkbox.text = tr::lng_delete_for_everyone_check(tr::now);
+@@ -393,7 +393,7 @@ auto DeleteMessagesBox::revokeText(not_null<PeerData*> peer) const
+ 			result.checkbox = tr::lng_delete_for_other_check(
+ 				tr::now,
+ 				lt_user,
+-				{ user->firstName },
++				{ user->displayFirstName() },
+ 				tr::rich);
+ 		} else {
+ 			result.checkbox.text = tr::lng_delete_for_everyone_check(tr::now);
+diff --git a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
++++ b/Telegram/SourceFiles/boxes/moderate_messages_box.cpp
+@@ -1684,7 +1684,7 @@ void DeleteChatBox(
+ 					? tr::lng_delete_for_other_check(
+ 						tr::now,
+ 						lt_user,
+-						TextWithEntities{ maybeUser->firstName },
++						TextWithEntities{ maybeUser->displayFirstName() },
+ 						tr::rich)
+ 					: tr::lng_delete_for_everyone_check(
+ 						tr::now,
+diff --git a/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp b/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
++++ b/Telegram/SourceFiles/boxes/peers/edit_participant_box.cpp
+@@ -729,7 +729,7 @@ void EditAdminBox::prepare() {
+ 								.text = tr::lng_profile_sure_remove_admin(
+ 									tr::now,
+ 									lt_user,
+-									user()->firstName),
++									user()->displayFirstName()),
+ 								.confirmed = confirmed,
+ 								.confirmText = tr::lng_box_remove(),
+ 							}));
+@@ -1119,7 +1119,7 @@ void EditRestrictedBox::prepare() {
+ 						.text = tr::lng_profile_sure_kick(
+ 							tr::now,
+ 							lt_user,
+-							user()->firstName),
++							user()->displayFirstName()),
+ 						.confirmed = confirmed,
+ 						.confirmText = tr::lng_box_remove(),
+ 					}));
+diff --git a/Telegram/SourceFiles/boxes/peers/edit_participants_box.cpp b/Telegram/SourceFiles/boxes/peers/edit_participants_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/peers/edit_participants_box.cpp
++++ b/Telegram/SourceFiles/boxes/peers/edit_participants_box.cpp
+@@ -2321,7 +2321,7 @@ void ParticipantsBoxController::kickParticipant(not_null<PeerData*> participant)
+ 		: tr::lng_profile_sure_kick_channel)(
+ 			tr::now,
+ 			lt_user,
+-			user ? user->firstName : participant->name());
++			user ? user->displayFirstName() : participant->name());
+ 	showBox(
+ 		Ui::MakeConfirmBox({
+ 			.text = text,
+@@ -2346,7 +2346,7 @@ void ParticipantsBoxController::removeAdmin(not_null<UserData*> user) {
+ 			.text = tr::lng_profile_sure_remove_admin(
+ 				tr::now,
+ 				lt_user,
+-				user->firstName),
++				user->displayFirstName()),
+ 			.confirmed = crl::guard(this, [=] { removeAdminSure(user); }),
+ 			.confirmText = tr::lng_box_remove(),
+ 		}));
+diff --git a/Telegram/SourceFiles/boxes/url_auth_box.cpp b/Telegram/SourceFiles/boxes/url_auth_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/url_auth_box.cpp
++++ b/Telegram/SourceFiles/boxes/url_auth_box.cpp
+@@ -441,7 +441,7 @@ void RequestButton(
+ 			url,
+ 			displayName,
+ 			session->user()->name(),
+-			bot ? bot->firstName : QString(),
++			bot ? bot->displayFirstName() : QString(),
+ 			callback),
+ 		Ui::LayerOption::KeepOther);
+ }
+diff --git a/Telegram/SourceFiles/calls/calls_top_bar.cpp b/Telegram/SourceFiles/calls/calls_top_bar.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/calls_top_bar.cpp
++++ b/Telegram/SourceFiles/calls/calls_top_bar.cpp
+@@ -659,7 +659,7 @@ void TopBar::setInfoLabels() {
+ 	if (const auto call = _call.get()) {
+ 		const auto user = call->user();
+ 		const auto fullName = user->name();
+-		const auto shortName = user->firstName;
++		const auto shortName = user->displayFirstName();
+ 		_fullInfoLabel->setText(fullName);
+ 		_shortInfoLabel->setText(shortName);
+ 	} else if (const auto group = _groupCall.get()) {
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp b/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_group_invite_controller.cpp
+@@ -921,7 +921,7 @@ object_ptr<Ui::BoxContent> PrepareInviteBox(
+ 				showToast(tr::lng_group_call_invite_done_user(
+ 					tr::now,
+ 					lt_user,
+-					tr::bold(result.invited.front()->firstName),
++					tr::bold(result.invited.front()->displayFirstName()),
+ 					tr::marked));
+ 			} else if (result.invited.size() > 1) {
+ 				showToast(tr::lng_group_call_invite_done_many(
+diff --git a/Telegram/SourceFiles/calls/group/calls_group_panel.cpp b/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
++++ b/Telegram/SourceFiles/calls/group/calls_group_panel.cpp
+@@ -1870,7 +1870,7 @@ void Panel::kickParticipant(not_null<PeerData*> participantPeer) {
+ 						: tr::lng_profile_sure_kick)(
+ 							tr::now,
+ 							lt_user,
+-							participantPeer->asUser()->firstName)),
++							participantPeer->asUser()->displayFirstName())),
+ 				st::groupCallBoxLabel),
+ 			style::margins(
+ 				st::boxRowPadding.left(),
+diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
++++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+@@ -2041,7 +2041,7 @@ void InitFieldAutocomplete(
+ 			&& data.method == FieldAutocomplete::ChooseMethod::ByClick;
+ 		if (data.mention.isEmpty() || ctrlClick) {
+ 			field->insertTag(
+-				user->firstName.isEmpty() ? user->name() : user->firstName,
++				user->firstName.isEmpty() ? user->name() : user->displayFirstName(),
+ 				PrepareMentionTag(user));
+ 		} else {
+ 			field->insertTag('@' + data.mention);
+diff --git a/Telegram/SourceFiles/core/phone_click_handler.cpp b/Telegram/SourceFiles/core/phone_click_handler.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/phone_click_handler.cpp
++++ b/Telegram/SourceFiles/core/phone_click_handler.cpp
+@@ -138,13 +138,13 @@ ResolvePhoneAction::ResolvePhoneAction(
+ QString ResolvePhoneAction::firstName() const {
+ 	const auto peer = _peer.current();
+ 	const auto user = peer ? peer->asUser() : nullptr;
+-	return user ? user->firstName : QString();
++	return user ? user->displayFirstName() : QString();
+ }
+ 
+ QString ResolvePhoneAction::lastName() const {
+ 	const auto peer = _peer.current();
+ 	const auto user = peer ? peer->asUser() : nullptr;
+-	return user ? user->lastName : QString();
++	return user ? user->displayLastName() : QString();
+ }
+ 
+ void ResolvePhoneAction::paint(Painter &p) {
+diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data/data_peer.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_peer.cpp
++++ b/Telegram/SourceFiles/data/data_peer.cpp
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "entiny/profile/entiny_contact_changes.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/profile/entiny_local_names.h"
+ #include "lang/lang_keys.h"
+ #include "apiwrap.h"
+@@ -71,6 +72,16 @@ using UpdateFlag = Data::PeerUpdate::Flag;
+ 	return session->appConfig().ignoredRestrictionReasons();
+ }
+ 
++[[nodiscard]] const QString &ShownName(
++		QString &cache,
++		const QString &value) {
++	if (!::Entiny::Config::ZalgoFilter.current()) {
++		return value;
++	}
++	cache = ::Entiny::TextCleaner::Plain(value);
++	return (cache == value) ? value : cache;
++}
++
+ [[nodiscard]] int ParseRegistrationDate(const QString &text) {
+ 	// MM.YYYY
+ 	if (text.size() != 7 || text[2] != '.') {
+@@ -807,7 +818,7 @@ bool PeerData::autoTranslation() const {
+ 
+ const QString &PeerData::about() const {
+ 	const auto local = ::Entiny::LocalNames::About(*this);
+-	return local ? *local : _about;
++	return ShownName(_entinyShownAbout, local ? *local : _about);
+ }
+ 
+ bool PeerData::setAbout(const QString &newAbout) {
+@@ -1377,14 +1388,14 @@ const QString &PeerData::topBarNameText() const {
+ 	if (const auto to = migrateTo()) {
+ 		return to->topBarNameText();
+ 	} else if (const auto local = ::Entiny::LocalNames::Name(*this)) {
+-		return *local;
++		return ShownName(_entinyShownTopBar, *local);
+ 	} else if (const auto user = asUser()) {
+ 		if (!user->nameOrPhone.isEmpty()
+ 			&& !::Entiny::Config::HideChatTitlePhone.current()) {
+-			return user->nameOrPhone;
++			return ShownName(_entinyShownTopBar, user->nameOrPhone);
+ 		}
+ 	}
+-	return _name;
++	return ShownName(_entinyShownTopBar, _name);
+ }
+ 
+ void PeerData::entinyRefreshLocalName() {
+@@ -1393,7 +1404,9 @@ void PeerData::entinyRefreshLocalName() {
+ 	invalidateEmptyUserpic();
+ 	fillNames();
+ 	session().changes().nameUpdated(this, std::move(oldFirstLetters));
+-	session().changes().peerUpdated(this, UpdateFlag::Name | UpdateFlag::About);
++	session().changes().peerUpdated(
++		this,
++		UpdateFlag::Name | UpdateFlag::About | UpdateFlag::Username);
+ }
+ 
+ int PeerData::nameVersion() const {
+@@ -1407,20 +1420,22 @@ const QString &PeerData::name() const {
+ 		return broadcast->name();
+ 	}
+ 	const auto local = ::Entiny::LocalNames::Name(*this);
+-	return local ? *local : _name;
++	return ShownName(_entinyShownName, local ? *local : _name);
+ }
+ 
+ const QString &PeerData::shortName() const {
+ 	if (const auto local = ::Entiny::LocalNames::ShortName(*this)) {
+-		return *local;
++		return ShownName(_entinyShownShortName, *local);
+ 	} else if (const auto user = asUser()) {
+-		return user->firstName.isEmpty() ? user->lastName : user->firstName;
++		return ShownName(
++			_entinyShownShortName,
++			user->firstName.isEmpty() ? user->lastName : user->firstName);
+ 	} else if (const auto to = migrateTo()) {
+ 		return to->shortName();
+ 	} else if (const auto broadcast = monoforumBroadcast()) {
+ 		return broadcast->shortName();
+ 	}
+-	return _name;
++	return ShownName(_entinyShownShortName, _name);
+ }
+ 
+ QString PeerData::username() const {
+diff --git a/Telegram/SourceFiles/data/data_peer.h b/Telegram/SourceFiles/data/data_peer.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_peer.h
++++ b/Telegram/SourceFiles/data/data_peer.h
+@@ -675,6 +675,10 @@ private:
+ 	uint8 _userpicHasVideo : 1 = 0;
+ 
+ 	QString _about;
++	mutable QString _entinyShownName;
++	mutable QString _entinyShownShortName;
++	mutable QString _entinyShownTopBar;
++	mutable QString _entinyShownAbout;
+ 	QString _themeToken;
+ 	std::unique_ptr<Data::WallPaper> _wallPaper;
+ 
+diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_session.cpp
++++ b/Telegram/SourceFiles/data/data_session.cpp
+@@ -473,6 +473,21 @@ Session::Session(not_null<Main::Session*> session)
+ 			requestItemViewRefresh(item);
+ 		}
+ 	}, _lifetime);
++	::Entiny::Config::ZalgoFilter.changes(
++	) | rpl::on_next([=] {
++		auto refresh = std::vector<not_null<const HistoryItem*>>();
++		for (const auto &entry : _views) {
++			refresh.push_back(entry.first);
++		}
++		for (const auto &item : refresh) {
++			requestItemViewRefresh(item);
++		}
++		for (const auto &[id, peer] : _peers) {
++			session->changes().peerUpdated(
++				peer.get(),
++				PeerUpdate::Flag::Name | PeerUpdate::Flag::About);
++		}
++	}, _lifetime);
+ 
+ 	const auto refreshBlocked = [=](PeerData *peer) {
+ 		auto refresh = std::vector<not_null<const HistoryItem*>>();
+diff --git a/Telegram/SourceFiles/data/data_story.cpp b/Telegram/SourceFiles/data/data_story.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_story.cpp
++++ b/Telegram/SourceFiles/data/data_story.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_stories.h"
+ #include "data/data_thread.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/config/entiny_config.h"
+ #include "history/history_item.h"
+ #include "lang/lang_keys.h"
+@@ -558,7 +559,11 @@ void Story::setCaption(TextWithEntities &&caption) {
+ 
+ const TextWithEntities &Story::caption() const {
+ 	static const auto empty = TextWithEntities();
+-	return unsupported() ? empty : _caption;
++	if (unsupported()) {
++		return empty;
++	}
++	_entinyCaption = ::Entiny::TextCleaner::Filter(_caption);
++	return _entinyCaption;
+ }
+ 
+ Data::ReactionId Story::sentReactionId() const {
+diff --git a/Telegram/SourceFiles/data/data_story.h b/Telegram/SourceFiles/data/data_story.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_story.h
++++ b/Telegram/SourceFiles/data/data_story.h
+@@ -286,6 +286,7 @@ private:
+ 	Data::ReactionId _sentReactionId;
+ 	StoryMedia _media;
+ 	TextWithEntities _caption;
++	mutable TextWithEntities _entinyCaption;
+ 	std::vector<not_null<PeerData*>> _recentViewers;
+ 	std::vector<not_null<PeerData*>> _privacyAllowed;
+ 	std::vector<not_null<PeerData*>> _privacyDisallowed;
+diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data/data_user.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_user.cpp
++++ b/Telegram/SourceFiles/data/data_user.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_text_entities.h"
+ #include "base/timer_rpl.h"
+ #include "core/application.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/profile/entiny_contact_changes.h"
+ #include "entiny/seen/entiny_last_seen.h"
+@@ -171,6 +172,18 @@ UserData::UserData(not_null<Data::Session*> owner, PeerId id)
+ 
+ UserData::~UserData() = default;
+ 
++QString UserData::displayFirstName() const {
++	return ::Entiny::TextCleaner::Plain(firstName);
++}
++
++QString UserData::displayLastName() const {
++	return ::Entiny::TextCleaner::Plain(lastName);
++}
++
++QString UserData::displayNameOrPhone() const {
++	return ::Entiny::TextCleaner::Plain(nameOrPhone);
++}
++
+ bool UserData::canShareThisContact() const {
+ 	return canShareThisContactFast()
+ 		|| !owner().findContactPhone(peerToUser(id)).isEmpty();
+diff --git a/Telegram/SourceFiles/data/data_user.h b/Telegram/SourceFiles/data/data_user.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_user.h
++++ b/Telegram/SourceFiles/data/data_user.h
+@@ -337,6 +337,10 @@ public:
+ 	QString lastName;
+ 	QString nameOrPhone;
+ 
++	[[nodiscard]] QString displayFirstName() const;
++	[[nodiscard]] QString displayLastName() const;
++	[[nodiscard]] QString displayNameOrPhone() const;
++
+ 	std::unique_ptr<BotInfo> botInfo;
+ 
+ 	[[nodiscard]] Api::DisallowedGiftTypes disallowedGiftTypes() const {
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "entiny/chats/entiny_local_pins.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ 
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_item_preview.h"
+@@ -1722,13 +1723,14 @@ void History::newItemAdded(not_null<HistoryItem*> item, NewAddType type) {
+ 			peer->updateFullForced();
+ 		}
+ 	} else {
+-		if (item->unread(this)) {
++		if (item->unread(this)
++			&& !::Entiny::TextCleaner::Hides(item)) {
+ 			if (unreadCountKnown()) {
+ 				setUnreadCount(unreadCount() + 1);
+ 			} else if (!isForum()) {
+ 				owner().histories().requestDialogEntry(this);
+ 			}
+-		} else {
++		} else if (!item->unread(this)) {
+ 			inboxRead(item);
+ 		}
+ 	}
+@@ -2964,7 +2966,14 @@ void History::resolveChatListMessageGroup() {
+ }
+ 
+ HistoryItem *History::chatListMessage() const {
+-	return _chatListMessage.value_or(nullptr);
++	const auto item = _chatListMessage.value_or(nullptr);
++	if (!item
++		|| !::Entiny::TextCleaner::Hides(item)
++		|| !loadedAtBottom()) {
++		return item;
++	}
++	return ::Entiny::TextCleaner::ChatListPreview(
++		const_cast<History*>(this));
+ }
+ 
+ bool History::chatListMessageKnown() const {
+diff --git a/Telegram/SourceFiles/history/history_inner_widget_accessibility.cpp b/Telegram/SourceFiles/history/history_inner_widget_accessibility.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget_accessibility.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget_accessibility.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/history_inner_widget_accessibility.h"
+ 
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "base/unixtime.h"
+ #include "data/data_document.h"
+ #include "data/data_game.h"
+@@ -200,8 +201,8 @@ QString MessageAccessibilityName(
+ 				poll->totalVoters));
+ 		} else if (const auto contact = media->sharedContact()) {
+ 			const auto contactName = langFullName(
+-				contact->firstName,
+-				contact->lastName);
++				::Entiny::TextCleaner::Plain(contact->firstName),
++				::Entiny::TextCleaner::Plain(contact->lastName));
+ 			if (!contactName.isEmpty()) {
+ 				mediaParts.push_back(contactName);
+ 			}
+@@ -854,7 +855,9 @@ QString MessageSubItemValue(
+ 		if (!contact) {
+ 			return {};
+ 		}
+-		return langFullName(contact->firstName, contact->lastName);
++		return langFullName(
++			::Entiny::TextCleaner::Plain(contact->firstName),
++			::Entiny::TextCleaner::Plain(contact->lastName));
+ 	}
+ 	case MessageSubItem::ContactPhone: {
+ 		const auto media = data->media();
+diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_item.cpp
++++ b/Telegram/SourceFiles/history/history_item.cpp
+@@ -7109,7 +7109,7 @@ void HistoryItem::setServiceMessageByAction(const MTPmessageAction &action) {
+ 		const auto peer = isSelf ? history()->peer : _from;
+ 		const auto user = peer->asUser();
+ 		const auto name = (user && !user->firstName.isEmpty())
+-			? user->firstName
++			? user->displayFirstName()
+ 			: peer->name();
+ 		result.links.push_back(peer->createOpenLink());
+ 		result.text = (isSelf
+@@ -7178,7 +7178,7 @@ void HistoryItem::setServiceMessageByAction(const MTPmessageAction &action) {
+ 		const auto peer = isSelf ? history()->peer : _from;
+ 		const auto user = peer->asUser();
+ 		const auto name = (user && !user->firstName.isEmpty())
+-			? user->firstName
++			? user->displayFirstName()
+ 			: peer->name();
+ 		auto result = PreparedServiceText{};
+ 		if (!isSelf) {
+@@ -7836,7 +7836,7 @@ void HistoryItem::setServiceMessageByAction(const MTPmessageAction &action) {
+ 		const auto peer = isSelf ? history()->peer : _from;
+ 		const auto user = peer->asUser();
+ 		const auto name = (user && !user->firstName.isEmpty())
+-			? user->firstName
++			? user->displayFirstName()
+ 			: peer->name();
+ 		result.links.push_back(peer->createOpenLink());
+ 		result.text = (isSelf
+diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram/SourceFiles/history/history_item_components.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_item_components.cpp
++++ b/Telegram/SourceFiles/history/history_item_components.cpp
+@@ -187,7 +187,7 @@ void HistoryMessageGuestChat::create(
+ 		PeerId visitorId) {
+ 	visitor = owner->peer(visitorId);
+ 	const auto firstName = visitor->isUser()
+-		? visitor->asUser()->firstName
++		? visitor->asUser()->displayFirstName()
+ 		: visitor->name();
+ 	maxWidth = st::msgServiceNameFont->width(
+ 		tr::lng_guest_chat_for(tr::now, lt_user, firstName));
+@@ -206,7 +206,7 @@ void HistoryMessageGuestChat::resize(int32 availw) const {
+ 		width = 0;
+ 	} else {
+ 		const auto firstName = visitor->isUser()
+-			? visitor->asUser()->firstName
++			? visitor->asUser()->displayFirstName()
+ 			: visitor->name();
+ 		text = tr::lng_guest_chat_for(tr::now, lt_user, firstName);
+ 		if (availw < maxWidth) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_transcribes.h"
+ #include "entiny/chats/entiny_chats.h"
+ #include "entiny/chats/entiny_local_hide.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/privacy/entiny_shadow_ban.h"
+ #include "entiny/gifts/entiny_gifts.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
+diff --git a/Telegram/SourceFiles/history/view/history_view_reply.cpp b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_reply.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_reply.cpp
+@@ -613,7 +613,7 @@ QString Reply::senderName(
+ 		not_null<PeerData*> peer,
+ 		bool shorten) const {
+ 	const auto user = shorten ? peer->asUser() : nullptr;
+-	return user ? user->firstName : peer->name();
++	return user ? user->displayFirstName() : peer->name();
+ }
+ 
+ bool Reply::isNameUpdated(
+diff --git a/Telegram/SourceFiles/history/view/history_view_send_action.cpp b/Telegram/SourceFiles/history/view/history_view_send_action.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_send_action.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_send_action.cpp
+@@ -245,16 +245,16 @@ bool SendActionPainter::updateNeedsAnimating(crl::time now, bool force) {
+ 			newTypingString = tr::lng_users_typing(
+ 				tr::now,
+ 				lt_user,
+-				begin(_typing)->first->firstName,
++				begin(_typing)->first->displayFirstName(),
+ 				lt_second_user,
+-				(end(_typing) - 1)->first->firstName);
++				(end(_typing) - 1)->first->displayFirstName());
+ 		} else if (typingCount) {
+ 			newTypingString = _history->peer->isUser()
+ 				? tr::lng_typing(tr::now)
+ 				: tr::lng_user_typing(
+ 					tr::now,
+ 					lt_user,
+-					begin(_typing)->first->firstName);
++					begin(_typing)->first->displayFirstName());
+ 		} else if (!_sendActions.empty()) {
+ 			// Handles all actions except game playing.
+ 			using Type = Api::SendProgressType;
+@@ -301,7 +301,7 @@ bool SendActionPainter::updateNeedsAnimating(crl::time now, bool force) {
+ 				const auto isNamed = !_history->peer->isUser();
+ 				newTypingString = sendActionString(
+ 					action.type,
+-					isNamed ? user->firstName : QString());
++					isNamed ? user->displayFirstName() : QString());
+ 				if (!newTypingString.isEmpty()) {
+ 					_sendActionAnimation.start(action.type);
+ 
+@@ -347,16 +347,16 @@ bool SendActionPainter::updateNeedsAnimating(crl::time now, bool force) {
+ 					newTypingString = tr::lng_users_playing_game(
+ 						tr::now,
+ 						lt_user,
+-						begin(_sendActions)->first->firstName,
++						begin(_sendActions)->first->displayFirstName(),
+ 						lt_second_user,
+-						(end(_sendActions) - 1)->first->firstName);
++						(end(_sendActions) - 1)->first->displayFirstName());
+ 				} else {
+ 					newTypingString = _history->peer->isUser()
+ 						? tr::lng_playing_game(tr::now)
+ 						: tr::lng_user_playing_game(
+ 							tr::now,
+ 							lt_user,
+-							begin(_sendActions)->first->firstName);
++							begin(_sendActions)->first->displayFirstName());
+ 				}
+ 				_sendActionAnimation.start(Type::PlayGame);
+ 			}
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_contact.cpp b/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_contact.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/media/history_view_contact.h"
+ 
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "boxes/add_contact_box.h"
+ #include "core/click_handler_types.h" // ClickHandlerContext
+ #include "data/data_media_types.h"
+@@ -214,7 +215,9 @@ Contact::Contact(
+ 
+ 	_nameLine.setText(
+ 		st::webPageTitleStyle,
+-		langFullName(data.firstName, data.lastName),
++		langFullName(
++			::Entiny::TextCleaner::Plain(data.firstName),
++			::Entiny::TextCleaner::Plain(data.lastName)),
+ 		Ui::WebpageTextTitleOptions());
+ 
+ 	_phoneLine.setText(
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_userpic_suggestion.cpp b/Telegram/SourceFiles/history/view/media/history_view_userpic_suggestion.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_userpic_suggestion.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_userpic_suggestion.cpp
+@@ -47,7 +47,7 @@ void ShowUserpicSuggestion(
+ 	const auto photo = media->owner();
+ 	const auto from = peer->asUser();
+ 	const auto name = (from && !from->firstName.isEmpty())
+-		? from->firstName
++		? from->displayFirstName()
+ 		: peer->name();
+ 	if (photo->hasVideo()) {
+ 		const auto done = [=](Fn<void()> close) {
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_web_page.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/media/history_view_web_page.h"
+ 
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "base/unixtime.h"
+ #include "core/application.h"
+ #include "countries/countries_instance.h"
+@@ -552,9 +553,10 @@ QSize WebPage::countOptimalSize() {
+ 	}
+ 
+ 	// init layout
+-	const auto title = TextUtilities::SingleLine(_data->title.isEmpty()
+-		? _data->author
+-		: _data->title);
++	const auto title = TextUtilities::SingleLine(
++		::Entiny::TextCleaner::Plain(_data->title.isEmpty()
++			? _data->author
++			: _data->title));
+ 	using Flag = MediaWebPageFlag;
+ 	if (_data->hasLargeMedia && (_flags & Flag::ForceLargeMedia)) {
+ 		_asArticle = 0;
+@@ -628,7 +630,7 @@ QSize WebPage::countOptimalSize() {
+ 		&& !_data->description.text.isEmpty()
+ 		&& !_data->uniqueGift
+ 		&& !_data->auction) {
+-		const auto &text = _data->description;
++		const auto text = ::Entiny::TextCleaner::Filter(_data->description);
+ 		using Type = Core::TextContextDetails::HashtagMentionType;
+ 		auto context = Core::TextContext({
+ 			.session = &history()->session(),
+@@ -647,7 +649,7 @@ QSize WebPage::countOptimalSize() {
+ 			Ui::WebpageTextDescriptionOptions(),
+ 			context);
+ 	}
+-	const auto siteName = _data->displayedSiteName();
++	const auto siteName = ::Entiny::TextCleaner::Plain(_data->displayedSiteName());
+ 	if (!siteName.isEmpty()) {
+ 		_siteNameLines = 1;
+ 		_siteName.setMarkedText(
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
+@@ -97,7 +97,7 @@ void AddUnofficialSecurityRiskWarning(
+ 					lt_icon,
+ 					rpl::single(std::move(icon)),
+ 					lt_name,
+-					rpl::single(TextWithEntities{ user->firstName }),
++					rpl::single(TextWithEntities{ user->displayFirstName() }),
+ 					tr::marked),
+ 				st::defaultDividerLabel.label,
+ 				st::defaultPopupMenu,
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+@@ -1661,7 +1661,7 @@ Fn<void()> TopBar::setupUserpicButton(
+ 	const auto editorData = [=](ChosenType type) {
+ 		const auto user = _peer->asUser();
+ 		const auto name = (user && !user->firstName.isEmpty())
+-			? user->firstName
++			? user->displayFirstName()
+ 			: _peer->name();
+ 		const auto phrase = (type == ChosenType::Suggest)
+ 			? &tr::lng_profile_suggest_sure
+diff --git a/Telegram/SourceFiles/overview/overview_voice_search.cpp b/Telegram/SourceFiles/overview/overview_voice_search.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/overview/overview_voice_search.cpp
++++ b/Telegram/SourceFiles/overview/overview_voice_search.cpp
+@@ -66,7 +66,7 @@ struct VoiceSearchSource {
+ 		: nullptr) {
+ 		const auto name = user->firstName.isEmpty()
+ 			? user->name()
+-			: user->firstName;
++			: user->displayFirstName();
+ 		auto result = TextWithEntities{ st::wrap_rtl(name) };
+ 		result.append(st::rtl() ? u" ← "_q : u" → "_q).append(
+ 			std::move(title));
+diff --git a/Telegram/SourceFiles/ui/controls/userpic_button.cpp b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/ui/controls/userpic_button.cpp
++++ b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
+@@ -330,7 +330,7 @@ void UserpicButton::choosePhotoLocally() {
+ 	const auto editorData = [=](ChosenType type) {
+ 		const auto user = _peer ? _peer->asUser() : nullptr;
+ 		const auto name = (user && !user->firstName.isEmpty())
+-			? user->firstName
++			? user->displayFirstName()
+ 			: _peer
+ 			? _peer->name()
+ 			: QString();
+diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/SourceFiles/window/notifications_manager.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/window/notifications_manager.cpp
++++ b/Telegram/SourceFiles/window/notifications_manager.cpp
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/data_document.h"
+ #include "data/data_poll.h"
++#include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/privacy/entiny_shadow_ban.h"
+ #include "base/unixtime.h"
+@@ -1299,8 +1300,8 @@ TextWithEntities Manager::ComposeReactionNotification(
+ 		return simple(tr::lng_reaction_document);
+ 	} else if (const auto contact = media->sharedContact()) {
+ 		const auto name = langFullName(
+-			contact->firstName,
+-			contact->lastName);
++			::Entiny::TextCleaner::Plain(contact->firstName),
++			::Entiny::TextCleaner::Plain(contact->lastName));
+ 		return tr::lng_reaction_contact(
+ 			tr::now,
+ 			lt_reaction,

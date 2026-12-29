@@ -19,9 +19,9 @@ index 0000000..0000000 100644
  "lng_entiny_delete_rule" = "Deleted messages";
  "lng_entiny_edit_rule" = "Edit history";
  "lng_entiny_archive_default" = "Default";
-@@ -10212,6 +10213,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10211,6 +10212,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_show_mutual_contact_icon" = "Mark mutual contacts with an icon in the contacts list.";
  "lng_entiny_desc_show_mutual_contact_in_chats" = "Also show the mutual contact icon in group and channel member lists.";
- "lng_entiny_desc_show_mutual_contacts" = "Indicates in a user's profile status line when you are mutual contacts.";
  "lng_entiny_desc_show_sensitive" = "Display sensitive media without the blur cover.";
 +"lng_entiny_desc_skip_deleted_bots" = "Deleted bot messages remain in the archive.";
  "lng_entiny_desc_small_gifs" = "Displays GIF previews at a more compact size in chats.";

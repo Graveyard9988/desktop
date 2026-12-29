@@ -1,0 +1,116 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:30 +0200
+Subject: notify when outgoing messages are read.
+
+---
+ Telegram/CMakeLists.txt                          |  2 ++
+ Telegram/Resources/langs/lang.strings            | 10 ++++++++++
+ Telegram/SourceFiles/api/api_updates.cpp         |  3 +++
+ Telegram/SourceFiles/window/window_peer_menu.cpp |  3 +++
+ 4 files changed, 18 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1163,6 +1163,8 @@ PRIVATE
+     entiny/chats/entiny_input_actions.h
+     entiny/chats/entiny_message_details.cpp
+     entiny/chats/entiny_message_details.h
++    entiny/chats/entiny_read_notifications.cpp
++    entiny/chats/entiny_read_notifications.h
+     entiny/chats/entiny_long_captions.cpp
+     entiny/chats/entiny_long_captions.h
+     entiny/chats/entiny_long_messages.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10119,6 +10119,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
+ "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
+ "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
++"lng_entiny_notify_on_read" = "Read receipt alerts";
++"lng_entiny_read_notifications" = "Silent read notifications in private chats";
++"lng_entiny_group_read_notifications" = "Silent read notifications in groups";
++"lng_entiny_read_notifications_picked" = "Only chats selected from the chat menu";
++"lng_entiny_message_was_read" = "Your message was read";
++"lng_entiny_read_receipt_alert" = "{user} marked your message as read";
+ "lng_entiny_observed_read_at" = "Read observed on this device";
+ "lng_entiny_external_http" = "External HTTP providers";
+ "lng_entiny_external_http_off" = "Do not allow";
+@@ -10354,6 +10360,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_ghost_story_alert" = "When ghost mode is on but not hiding story views, ask before opening an unread story.";
+ "lng_entiny_desc_google_translate_fallback" = "If Google Translate fails, retry with Bing, then MyMemory. Your text is sent there instead.";
+ "lng_entiny_desc_group_chat_actions" = "Groups entinyGram chat actions such as Ghost Mode overrides and deleted messages into one submenu.";
++"lng_entiny_desc_group_read_notifications" = "Alerts when someone reads your messages in a group.";
+ "lng_entiny_desc_hidden_forum_topics" = "Lets you hide selected forum topics locally in the topic list, tabs and side panel and restore them at any time.";
+ "lng_entiny_desc_hide_ads" = "Hides sponsored ads in channels and prevents loading promotional messages.";
+ "lng_entiny_desc_hide_ai_button" = "Hides the AI tools button in message and media caption input fields.";
+@@ -10459,6 +10466,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_no_cloud_drafts" = "Keeps unsent text and article drafts on this computer instead of syncing them to Telegram's cloud.";
+ "lng_entiny_desc_no_forward_limit" = "Adds an action to forward all forwardable messages from a chat and select all loaded media.";
+ "lng_entiny_desc_no_forward_selection_cap" = "Removes the 100-item selection cap in chats, shared media and global media search.";
++"lng_entiny_desc_notify_on_read" = "Show an in-app alert for new read receipts in unmuted private chats.";
+ "lng_entiny_desc_observe_read_times" = "Saves when this device sees your outgoing messages read and shows that time in message details.";
+ "lng_entiny_desc_only_selected_deleted" = "Only save deleted messages in chats set to Always save.";
+ "lng_entiny_desc_only_selected_edits" = "Only save edit history in chats set to Always save.";
+@@ -10478,6 +10486,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_proxy_connect_choice" = "Ask whether to connect or just save when adding a proxy from a link.";
+ "lng_entiny_desc_proxy_list_menu" = "Adds sort, check all and copy all links to the proxy list menu.";
+ "lng_entiny_desc_quote_protected" = "Insert a protected message as a blockquote with the chat name in another chat's input field.";
++"lng_entiny_desc_read_notifications" = "Alerts when someone reads your messages in a private chat, even if the chat is in the background.";
++"lng_entiny_desc_read_notifications_picked" = "Limits silent read alerts to chats you pick from the chat menu.";
+ "lng_entiny_desc_regex_clean" = "Removes text matching your regex rules from displayed messages and captions.";
+ "lng_entiny_desc_regex_hide" = "Hides messages that match your regex rules instead of only cutting the matched text.";
+ "lng_entiny_desc_registration_date" = "Shows an estimated account registration month in user profiles based on the user ID.";
+diff --git a/Telegram/SourceFiles/api/api_updates.cpp b/Telegram/SourceFiles/api/api_updates.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_updates.cpp
++++ b/Telegram/SourceFiles/api/api_updates.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_updates.h"
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/chats/entiny_message_details.h"
++#include "entiny/chats/entiny_read_notifications.h"
+ 
+ #include "api/api_authorizations.h"
+ #include "api/api_user_names.h"
+@@ -1483,6 +1484,7 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
+ 		if (const auto history = _session->data().historyLoaded(peer)) {
+ 			if (!requestingDifference()) {
+ 				::Entiny::MessageDetails::RecordObservedRead(history, d.vmax_id().v);
++				::Entiny::ReadNotifications::OnRead(history, d.vmax_id().v);
+ 			}
+ 			history->outboxRead(d.vmax_id().v);
+ 			if (!requestingDifference()) {
+@@ -1987,6 +1989,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+ 		if (const auto history = session().data().historyLoaded(peer)) {
+ 			if (!requestingDifference() && !_handlingChannelDifference) {
+ 				::Entiny::MessageDetails::RecordObservedRead(history, d.vmax_id().v);
++				::Entiny::ReadNotifications::OnRead(history, d.vmax_id().v);
+ 			}
+ 			history->outboxRead(d.vmax_id().v);
+ 			if (!requestingDifference()) {
+diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/window/window_peer_menu.cpp
++++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_local_pins.h"
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
++#include "entiny/chats/entiny_read_notifications.h"
+ 
+ #include "base/call_delayed.h"
+ #include "entiny/chats/entiny_silent_broadcast.h"
+@@ -2078,6 +2079,8 @@ void Filler::fillHistoryActions() {
+ 		_peer, collect(u"silent_bell"_q, reorder));
+ 	::Entiny::Ghost::AddOverridesAction(
+ 		_peer, collect(u"ghost_overrides"_q, group));
++	::Entiny::ReadNotifications::AddAction(
++		_peer, collect(u"read_notify"_q, group || reorder));
+ 	::Entiny::TypingSpoof::AddAction(_controller, _request.key, _addAction);
+ 	::Entiny::TextCleaner::AddRulesAction(_controller, _peer, _addAction);
+ 	::Entiny::Plugins::AddPeerActions(_controller, _peer, _addAction, false);

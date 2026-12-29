@@ -74,11 +74,18 @@ void AddInputActions(
 		Fn<HistoryView::Controls::WebpageProcessor*()> preview,
 		Fn<void()> saveDraft) {
 	field->addContextMenuHook([=](Ui::InputField::ContextMenuRequest request) {
-		if (!Config::InputActions.current()) {
-			return;
-		}
 		request.customizePopupMenu([=](not_null<Ui::PopupMenu*> menu) {
 			const auto current = preview();
+			if (current && !current->disabled() && !current->links().empty()) {
+				menu->addAction(tr::lng_entiny_refetch_web_preview(tr::now), [=] {
+					if (preview() == current) {
+						current->checkNow(true);
+					}
+				});
+			}
+			if (!Config::InputActions.current()) {
+				return;
+			}
 			if (!field->empty()) {
 				menu->addAction(tr::lng_entiny_find_replace(tr::now), [=] {
 					const auto snapshot = field->getTextWithTags();

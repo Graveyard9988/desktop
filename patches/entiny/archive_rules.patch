@@ -55,7 +55,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_observe_read_times" = "Saves when this device sees your outgoing messages read and shows that time in message details.";
 +"lng_entiny_desc_only_selected_deleted" = "Only save deleted messages in chats set to Always save.";
 +"lng_entiny_desc_only_selected_edits" = "Only save edit history in chats set to Always save.";
- "lng_entiny_desc_open_by_id" = "Lets you find known users or chats by typing their numeric ID into chat search.";
+ "lng_entiny_desc_open_by_id" = "Lets you find users or chats by typing their numeric ID into chat search, including users this account has not seen yet.";
  "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
  "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp

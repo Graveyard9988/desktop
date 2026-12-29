@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:36 +0200
+Subject: allow disabling round video autoplay.
+
+---
+ Telegram/Resources/langs/lang.strings                        | 2 ++
+ Telegram/SourceFiles/history/view/media/history_view_gif.cpp | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10190,6 +10190,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_full_wipe_action" = "Clear and restart";
+ "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
+ "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
++"lng_entiny_disable_round_video_autoplay" = "Don't autoplay round videos in chat";
+ "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";
+ "lng_entiny_message_calculator" = "Calculator in messages";
+ "lng_entiny_phone_country" = "Show country under visible phone numbers";
+@@ -10341,6 +10342,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_disable_chat_themes" = "Ignore custom per-chat themes and wallpapers set by other users.";
+ "lng_entiny_desc_disable_deleted_replies" = "Prevents replying to or quoting locally kept deleted messages, clears the reply bar if a message is deleted while composing, and strips the reply before sending.";
+ "lng_entiny_desc_disable_round_mirror" = "Turns off horizontal mirroring in round video previews and recordings.";
++"lng_entiny_desc_disable_round_video_autoplay" = "Stops silent autoplay of round videos in the chat. Tapping a round video still plays it.";
+ "lng_entiny_desc_disable_set_reactions" = "Removes the reaction bar from the message menu and disables double-click and hover reactions.";
+ "lng_entiny_desc_fast_file_download" = "Uses a larger download window to speed up receiving files.";
+ "lng_entiny_desc_fast_file_upload" = "Uses a larger upload window to speed up sending files.";
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+@@ -593,6 +593,9 @@ bool Gif::autoplayEnabled() const {
+ 		return false;
+ 	} else if (_realParent->isSponsored()) {
+ 		return true;
++	} else if (_data->isVideoMessage()
++		&& ::Entiny::Config::DisableRoundVideoAutoplay.current()) {
++		return false;
+ 	}
+ 	return Data::AutoDownload::ShouldAutoPlay(
+ 		_data->session().settings().autoDownload(),

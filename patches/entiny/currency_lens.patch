@@ -1,0 +1,188 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:58 +0200
+Subject: convert currency amounts from messages.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  6 +++++
+ .../SourceFiles/core/click_handler_types.cpp  | 22 +++++++++++++++++++
+ .../history/history_inner_widget.cpp          |  5 +++++
+ Telegram/SourceFiles/history/history_item.cpp |  5 ++++-
+ .../view/history_view_context_menu.cpp        |  5 +++++
+ Telegram/SourceFiles/main/main_session.cpp    |  2 ++
+ 7 files changed, 46 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1147,6 +1147,8 @@ PRIVATE
+     entiny/chats/entiny_input_actions.h
+     entiny/chats/entiny_message_details.cpp
+     entiny/chats/entiny_message_details.h
++    entiny/chats/entiny_currency_lens.cpp
++    entiny/chats/entiny_currency_lens.h
+     entiny/chats/entiny_conversion_progress.h
+     entiny/chats/entiny_mutual_contact.cpp
+     entiny/chats/entiny_mutual_contact.h
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -677,6 +677,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_local_folders" = "Local folders";
+ "lng_entiny_local_folders_info" = "Create folders beyond Telegram's limit. Extra folders stay on this device.";
+ "lng_entiny_local_folders_manage" = "Manage local folders";
++"lng_entiny_currency_lens" = "Prices in messages";
++"lng_entiny_currency_lens_target" = "Target currency";
++"lng_entiny_currency_lens_prices" = "Convert prices";
++"lng_entiny_currency_lens_unavailable" = "Exchange rate unavailable";
++"lng_entiny_currency_lens_auto" = "Automatic";
+ "lng_entiny_conversion_progress" = "Conversion progress";
+ "lng_entiny_conversion_progress_value" = "{percent}%";
+ "lng_entiny_hide_hashtags" = "Hashtag suggestions";
+@@ -10201,6 +10206,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_crash_report" = "Show a window with the crash log to copy or open after an unexpected exit.";
+ "lng_entiny_desc_crash_restart" = "Automatically restart the app if it closes unexpectedly.";
+ "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
++"lng_entiny_desc_currency_lens" = "Tap highlighted prices to convert them to your currency.";
+ "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
+ "lng_entiny_desc_developer_badges" = "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.";
+ "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
+diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/SourceFiles/core/click_handler_types.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/click_handler_types.cpp
++++ b/Telegram/SourceFiles/core/click_handler_types.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "base/unixtime.h"
+ #include "entiny/chats/entiny_chats.h"
++#include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/confirm/entiny_confirm.h"
+ #include "entiny/links/entiny_link_mismatch.h"
+ #include "lang/lang_keys.h"
+@@ -53,6 +54,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include <QtCore/QDateTime>
+ #include <QtCore/QLocale>
++#include <QtCore/QUrl>
++#include <QtCore/QUrlQuery>
+ 
+ namespace {
+ 
+@@ -533,6 +536,25 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+ 		return;
+ 	}
+ 
++	if (url.startsWith(u"internal:entiny_currency_lens"_q, Qt::CaseInsensitive)) {
++		const auto my = context.value<ClickHandlerContext>();
++		const auto controller = my.sessionWindow.get();
++		const auto use = controller
++			? controller
++			: Core::App().activeWindow()
++			? Core::App().activeWindow()->sessionController()
++			: nullptr;
++		if (use) {
++			const auto original = QUrlQuery(QUrl(url)).queryItemValue(
++				u"text"_q,
++				QUrl::FullyDecoded);
++			if (const auto item = use->session().data().message(my.itemId)) {
++				::Entiny::CurrencyLens::ConvertClicked(use, item, original);
++			}
++		}
++		return;
++	}
++
+ 	if (url.startsWith(u"tg://"_q, Qt::CaseInsensitive)
+ 		|| url.startsWith(u"internal:"_q, Qt::CaseInsensitive)) {
+ 		UrlClickHandler::Open(url, QVariant::fromValue([&] {
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_protected_quote.h"
+ #include "entiny/restrictions/entiny_media_resend.h"
+ #include "entiny/chats/entiny_bookmarks.h"
++#include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+ #include "history/history_item_helpers.h"
+@@ -3986,6 +3987,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 			_menu.get(),
+ 			_controller,
+ 			_dragStateItem);
++		::Entiny::CurrencyLens::AddAction(
++			_menu.get(),
++			_controller,
++			_dragStateItem);
+ 	}
+ 
+ 	if (_dragStateItem) {
+diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFiles/history/history_item.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_item.cpp
++++ b/Telegram/SourceFiles/history/history_item.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/history_item.h"
+ 
++#include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/reactions/entiny_local_reactions.h"
+ 
+@@ -4303,7 +4304,9 @@ TextWithEntities HistoryItem::translatedTextWithLocalEntities() const {
+ 		}
+ 	}
+ 
+-	return ::Entiny::TextCleaner::Clean(*this, std::move(result));
++	return ::Entiny::CurrencyLens::Apply(
++		const_cast<HistoryItem*>(this),
++		::Entiny::TextCleaner::Clean(*this, std::move(result)));
+ }
+ 
+ auto HistoryItem::translatedRichPage() const
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_protected_quote.h"
+ #include "entiny/restrictions/entiny_media_resend.h"
+ #include "entiny/chats/entiny_bookmarks.h"
++#include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+@@ -2022,6 +2023,10 @@ void FillContextMenuItems(
+ 			result,
+ 			list->controller(),
+ 			request.item);
++		::Entiny::CurrencyLens::AddAction(
++			result,
++			list->controller(),
++			request.item);
+ 	}
+ 
+ 	const auto wasAmount = result->actions().size();
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/profile/entiny_badges.h"
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/deleted/entiny_archive.h"
++#include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/folders/entiny_folder_groups.h"
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
+@@ -208,6 +209,7 @@ Session::Session(
+ 	::Entiny::SystemFolders::Start(this);
+ 	::Entiny::FolderGroups::Start(this);
+ 	::Entiny::LocalFolders::Start(this);
++	::Entiny::CurrencyLens::Start(this);
+ 	::Entiny::ChannelPreview::Start(this);
+ 
+ 	_api->requestTermsUpdate();

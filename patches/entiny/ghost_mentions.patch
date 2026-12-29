@@ -1,0 +1,207 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:19 +0200
+Subject: hide seen mentions in unread counters.
+
+---
+ Telegram/Resources/langs/lang.strings                      | 2 ++
+ Telegram/SourceFiles/data/data_forum_topic.cpp             | 7 ++++++-
+ Telegram/SourceFiles/data/data_saved_sublist.cpp           | 3 +++
+ Telegram/SourceFiles/history/history.cpp                   | 7 ++++++-
+ Telegram/SourceFiles/history/history_widget.cpp            | 7 +++++++
+ .../SourceFiles/history/view/history_view_chat_section.cpp | 7 +++++++
+ .../history/view/history_view_corner_buttons.cpp           | 5 ++++-
+ Telegram/SourceFiles/main/main_session.cpp                 | 2 ++
+ 8 files changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -456,6 +456,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_ghost_post_views" = "Do not send post views";
+ "lng_entiny_ghost_typing" = "Hide typing and upload progress";
+ "lng_entiny_ghost_online" = "Appear offline";
++"lng_entiny_ghost_hide_seen_mentions" = "Hide seen mentions";
+ "lng_entiny_ghost_limits" = "Sending a message can still show you online for a while. Unread counters may come back after a restart.";
+ "lng_entiny_protected" = "Restrictions bypass";
+ "lng_entiny_protected_copy" = "Copy and save from protected chats";
+@@ -10249,6 +10250,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_gallery_round_video" = "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.";
+ "lng_entiny_desc_ghost_chat_indicators" = "Shows an indicator in the chat list and chat header whenever Ghost Mode affects a chat.";
+ "lng_entiny_desc_ghost_chat_overrides" = "Override read receipts, typing and anonymous live joins per chat from the chat or profile menu.";
++"lng_entiny_desc_ghost_hide_seen_mentions" = "Hide the mention badge and the jump button in chats you already opened locally in Ghost Mode.";
+ "lng_entiny_desc_ghost_live_anonymous" = "Join a live stream or voice chat as an available channel or group identity instead of yourself.";
+ "lng_entiny_desc_ghost_live_fallback" = "Choose what to do when a live stream or voice chat cannot hide your identity: ask, join as yourself, or skip.";
+ "lng_entiny_desc_ghost_mark_read_locally" = "Reset the unread counter when you open a chat in Ghost Mode, while the chat stays unread on the server.";
+diff --git a/Telegram/SourceFiles/data/data_forum_topic.cpp b/Telegram/SourceFiles/data/data_forum_topic.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_forum_topic.cpp
++++ b/Telegram/SourceFiles/data/data_forum_topic.cpp
+@@ -942,7 +942,9 @@ Dialogs::UnreadState ForumTopic::unreadStateFor(
+ 	const auto muted = this->muted();
+ 	result.messages = count;
+ 	result.chats = count ? 1 : 0;
+-	result.mentions = unreadMentions().has() ? 1 : 0;
++	result.mentions = ::Entiny::Ghost::HideSeenMentions(this)
++		? 0
++		: (unreadMentions().has() ? 1 : 0);
+ 	result.reactions = unreadReactions().has() ? 1 : 0;
+ 	result.messagesMuted = muted ? result.messages : 0;
+ 	result.chatsMuted = muted ? result.chats : 0;
+@@ -980,6 +982,9 @@ const base::flat_set<QChar> &ForumTopic::chatListFirstLetters() const {
+ }
+ 
+ void ForumTopic::hasUnreadMentionChanged(bool has) {
++	if (::Entiny::Ghost::HideSeenMentions(this)) {
++		return;
++	}
+ 	auto was = chatListUnreadState();
+ 	if (has) {
+ 		was.mentions = 0;
+diff --git a/Telegram/SourceFiles/data/data_saved_sublist.cpp b/Telegram/SourceFiles/data/data_saved_sublist.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_saved_sublist.cpp
++++ b/Telegram/SourceFiles/data/data_saved_sublist.cpp
+@@ -965,6 +965,9 @@ HistoryView::SendActionPainter *SavedSublist::sendActionPainter() {
+ }
+ 
+ void SavedSublist::hasUnreadMentionChanged(bool has) {
++	if (::Entiny::Ghost::HideSeenMentions(this)) {
++		return;
++	}
+ 	auto was = chatListUnreadState();
+ 	if (has) {
+ 		was.mentions = 0;
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -2634,6 +2634,9 @@ void History::hasUnreadMentionChanged(bool has) {
+ 	if (isForum()) {
+ 		return;
+ 	}
++	if (::Entiny::Ghost::HideSeenMentions(this)) {
++		return;
++	}
+ 	auto was = chatListUnreadState();
+ 	if (has) {
+ 		was.mentions = 0;
+@@ -2908,7 +2911,9 @@ Dialogs::UnreadState History::computeUnreadState() const {
+ 	result.messages = count;
+ 	result.chats = count ? 1 : 0;
+ 	result.marks = mark ? 1 : 0;
+-	result.mentions = unreadMentions().has() ? 1 : 0;
++	result.mentions = ::Entiny::Ghost::HideSeenMentions(this)
++		? 0
++		: (unreadMentions().has() ? 1 : 0);
+ 	result.reactions = unreadReactions().has() ? 1 : 0;
+ 	result.polls = unreadPollVotes().has() ? 1 : 0;
+ 	result.messagesMuted = muted ? result.messages : 0;
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/chats/entiny_merge_messages.h"
+ #include "entiny/chats/entiny_pinned_return.h"
+ #include "entiny/confirm/entiny_confirm.h"
+@@ -885,6 +886,11 @@ HistoryWidget::HistoryWidget(
+ 		}
+ 	}, lifetime());
+ 
++	::Entiny::Ghost::SeenMentionsChanges(
++	) | rpl::on_next([=] {
++		_cornerButtons.updateUnreadThingsVisibility();
++	}, lifetime());
++
+ 	::Entiny::Config::HideBotMenu.changes(
+ 	) | rpl::on_next([=] {
+ 		if (updateCmdStartShown()) {
+@@ -4988,6 +4994,7 @@ void HistoryWidget::unreadCountUpdated() {
+ 			? _history->chatListUnreadState().messages
+ 			: _history->chatListBadgesState().unreadCounter);
+ 	}
++	_cornerButtons.updateUnreadThingsVisibility();
+ }
+ 
+ void HistoryWidget::closeCurrent() {
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/translate/entiny_draft_translation.h"
+ 
+ #include "entiny/chats/entiny_pinned_return.h"
+@@ -1040,6 +1041,11 @@ ChatWidget::ChatWidget(
+ 		}, lifetime());
+ 	}
+ 
++	::Entiny::Ghost::SeenMentionsChanges(
++	) | rpl::on_next([=] {
++		_cornerButtons.updateUnreadThingsVisibility();
++	}, lifetime());
++
+ 	if (mode() == Mode::History || mode() == Mode::Replies) {
+ 		using MessageUpdateFlag = Data::MessageUpdate::Flag;
+ 		session().changes().messageUpdates(
+@@ -4541,6 +4547,7 @@ void ChatWidget::unreadCountUpdated() {
+ 				: std::optional<int>())
+ 			: std::optional<int>());
+ 	}
++	_cornerButtons.updateUnreadThingsVisibility();
+ }
+ 
+ void ChatWidget::restoreState(not_null<ChatMemento*> memento) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp b/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_corner_buttons.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/history_view_corner_buttons.h"
+ 
++#include "entiny/ghost/entiny_ghost.h"
++
+ #include "ui/chat/chat_style.h"
+ #include "ui/controls/jump_down_button.h"
+ #include "ui/widgets/elastic_scroll.h"
+@@ -476,7 +478,8 @@ void CornerButtons::updateUnreadThingsVisibility() {
+ 			(count > 0) && _delegate->cornerButtonsUnreadMayBeShown());
+ 	};
+ 	if (_delegate->cornerButtonsHas(Type::Mentions)
+-		&& unreadThings.trackMentions(thread)) {
++		&& unreadThings.trackMentions(thread)
++		&& !::Entiny::Ghost::HideSeenMentions(thread)) {
+ 		if (const auto count = thread->unreadMentions().count(0)) {
+ 			_mentions.widget->setUnreadCount(count);
+ 			updateAccessibleDescription(_mentions);
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "main/main_session.h"
+ #include "entiny/chats/entiny_message_details.h"
++#include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/profile/entiny_badges.h"
+ #include "entiny/profile/entiny_contact_presence.h"
+ #include "entiny/deleted/entiny_archive.h"
+@@ -206,6 +207,7 @@ Session::Session(
+ 	::Entiny::MessageDetails::WatchObservedReads(this);
+ 	::Entiny::ContactPresence::WatchSetting(this);
+ 	::Entiny::Badges::Start(this);
++	::Entiny::Ghost::WatchSeenMentions(this);
+ 	::Entiny::SystemFolders::Start(this);
+ 	::Entiny::FolderGroups::Start(this);
+ 	::Entiny::LocalFolders::Start(this);

@@ -1,0 +1,140 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:34 +0200
+Subject: forward rich posts as copies.
+
+---
+ Telegram/CMakeLists.txt                            |  2 ++
+ Telegram/Resources/langs/lang.strings              |  5 +++++
+ Telegram/SourceFiles/apiwrap.cpp                   | 14 +++++++++++++-
+ Telegram/SourceFiles/apiwrap.h                     |  2 +-
+ .../view/controls/history_view_forward_panel.cpp   |  7 +++++++
+ 5 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1070,6 +1070,8 @@ PRIVATE
+     entiny/chats/entiny_channel_preview.h
+     entiny/chats/entiny_attach_saved.cpp
+     entiny/chats/entiny_attach_saved.h
++    entiny/chats/entiny_rich_copy.cpp
++    entiny/chats/entiny_rich_copy.h
+     entiny/chats/entiny_media_share.cpp
+     entiny/chats/entiny_media_share.h
+     entiny/chats/entiny_inline_without_via.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -662,6 +662,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_attach_saved_messages" = "Saved Messages in attachments";
+ "lng_entiny_attach_saved" = "Saved Messages";
+ "lng_entiny_attach_saved_empty" = "No files, photos, videos or music in Saved Messages.";
++"lng_entiny_rich_post_forward_copy" = "Copy rich posts when hiding the sender";
++"lng_entiny_rich_forward_text" = "This account cannot send rich posts. Forward the post as plain text?";
++"lng_entiny_rich_forward_send" = "Send copy";
++"lng_entiny_rich_forward_edit" = "Edit first";
+ "lng_entiny_media_share" = "Share file";
+ "lng_entiny_media_share_copied" = "File copied. Paste it into another app.";
+ "lng_entiny_media_share_saving" = "Saving the file. It will be copied when it is ready.";
+@@ -10499,6 +10503,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_remember_last_seen" = "When Telegram shows an approximate status, show the last exact time saved on this device. It may be outdated.";
+ "lng_entiny_desc_remember_poll_settings" = "Restores the last multiple answers, open answers and shuffle choices when you create a poll.";
+ "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
++"lng_entiny_desc_rich_post_forward_copy" = "Lets you hide the sender or caption when forwarding a rich post. The post is sent as a copy. Free accounts are asked before it is converted to text.";
+ "lng_entiny_desc_rounded_stickers" = "Rounds the corners of regular image stickers in chats.";
+ "lng_entiny_desc_save_any_story" = "Allows saving any story without Premium requirements or author restrictions.";
+ "lng_entiny_desc_save_contact_photos" = "With Save user info enabled, keep up to 10 previous photos per contact on this device.";
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "entiny/media/entiny_round_video.h"
+ #include "entiny/chats/entiny_inline_without_via.h"
++#include "entiny/chats/entiny_rich_copy.h"
+ #include "entiny/chats/entiny_forward_comment.h"
+ 
+ #include "api/api_authorizations.h"
+@@ -4017,6 +4018,16 @@ FullMsgId ApiWrap::forwardMessages(
+ 		Fn<void(const MessageIdsList&)> sentCallback) {
+ 	Expects(!draft.items.empty());
+ 	::Entiny::Ghost::ApplySchedule(action);
++	auto copied = MessageIdsList();
++	if (::Entiny::RichCopy::Forward(
++			this,
++			Data::ResolvedForwardDraft(draft),
++			action,
++			std::move(successCallback),
++			sentCallback,
++			&copied)) {
++		return copied.empty() ? FullMsgId() : copied.front();
++	}
+ 
+ 	auto &histories = _session->data().histories();
+ 
+@@ -4614,7 +4625,7 @@ void ApiWrap::sendShortcutMessages(
+ 	}).send();
+ }
+ 
+-void ApiWrap::sendRichMessage(
++FullMsgId ApiWrap::sendRichMessage(
+ 		std::shared_ptr<const Iv::RichPage> page,
+ 		const MTPInputRichMessage &richMessage,
+ 		SendAction action) {
+@@ -4675,6 +4686,7 @@ void ApiWrap::sendRichMessage(
+ 		(action.options.scheduled
+ 			? Data::HistoryUpdate::Flag::ScheduledSent
+ 			: Data::HistoryUpdate::Flag::MessageSent));
++	return newId;
+ }
+ 
+ void ApiWrap::sendRichMessage(
+diff --git a/Telegram/SourceFiles/apiwrap.h b/Telegram/SourceFiles/apiwrap.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/apiwrap.h
++++ b/Telegram/SourceFiles/apiwrap.h
+@@ -416,7 +416,7 @@ public:
+ 		not_null<HistoryItem*> item,
+ 		const MTPInputRichMessage &richMessage,
+ 		SendAction action);
+-	void sendRichMessage(
++	FullMsgId sendRichMessage(
+ 		std::shared_ptr<const Iv::RichPage> page,
+ 		const MTPInputRichMessage &richMessage,
+ 		SendAction action);
+diff --git a/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp b/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
++++ b/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_media_types.h"
+ #include "data/data_forum_topic.h"
+ #include "data/data_user.h"
++#include "entiny/config/entiny_config.h"
+ #include "iv/editor/iv_editor_session.h"
+ #include "main/main_session.h"
+ #include "ui/chat/forward_options_box.h"
+@@ -408,6 +409,9 @@ bool CanHideForwardAuthor(
+ 	if (HasOnlyForcedForwardedInfo(list)) {
+ 		return false;
+ 	}
++	if (::Entiny::Config::RichPostForwardCopy.current() && HasRichPage(list)) {
++		return true;
++	}
+ 	if (!Iv::Editor::CanAuthorRichMessages(session) && HasRichPage(list)) {
+ 		return false;
+ 	}
+@@ -417,6 +421,9 @@ bool CanHideForwardAuthor(
+ bool HideForwardAuthorPremiumRequired(
+ 		not_null<Main::Session*> session,
+ 		const HistoryItemsList &list) {
++	if (::Entiny::Config::RichPostForwardCopy.current()) {
++		return false;
++	}
+ 	return Iv::Editor::CanAuthorRichMessages(session)
+ 		&& !list.empty()
+ 		&& !session->premium()

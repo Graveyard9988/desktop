@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:18 +0200
+Subject: restore locally retained history items.
+
+---
+ Telegram/SourceFiles/history/history.cpp | 10 ++++++++++
+ Telegram/SourceFiles/history/history.h   |  1 +
+ 2 files changed, 11 insertions(+)
+
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "entiny/chats/entiny_local_pins.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ 
+ #include "history/view/history_view_element.h"
+@@ -4315,6 +4316,15 @@ void History::checkLocalMessages() {
+ 	} else {
+ 		checkNewPeerMessages();
+ 	}
++	::Entiny::Deleted::Restore(this);
++}
++
++void History::entinyInsertKept(not_null<HistoryItem*> item) {
++	if (item->history() == this
++		&& !item->mainView()
++		&& item->isHistoryEntry()) {
++		insertMessageToBlocks(item);
++	}
+ }
+ 
+ HistoryStreamedDrafts &History::streamedDrafts() {
+diff --git a/Telegram/SourceFiles/history/history.h b/Telegram/SourceFiles/history/history.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.h
++++ b/Telegram/SourceFiles/history/history.h
+@@ -183,6 +183,7 @@ public:
+ 		HistoryItemCommonFields &&fields,
+ 		not_null<GameData*> game);
+ 	not_null<HistoryItem*> addNewLocalMessage(not_null<HistoryItem*> item);
++	void entinyInsertKept(not_null<HistoryItem*> item);
+ 
+ 	not_null<HistoryItem*> addSponsoredMessage(
+ 		MsgId id,

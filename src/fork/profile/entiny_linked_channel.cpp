@@ -2,6 +2,11 @@
 
 #include "data/data_changes.h"
 #include "data/data_channel.h"
+#include "data/data_histories.h"
+#include "data/data_session.h"
+#include "history/history.h"
+#include "history/history_item.h"
+#include "history/view/history_view_item_preview.h"
 #include "info/profile/info_profile_icon.h"
 #include "info/profile/info_profile_text.h"
 #include "info/profile/info_profile_values.h"
@@ -67,6 +72,76 @@ namespace Entiny::Profile {
 		return false;
 	});
 	raw->entity()->add(std::move(line.wrap));
+
+	struct LastPost {
+		MsgId id;
+		rpl::variable<TextWithEntities> text;
+		rpl::variable<bool> shown = false;
+		rpl::lifetime lifetime;
+	};
+	const auto last = raw->lifetime().make_state<LastPost>();
+	auto post = ::Info::Profile::CreateTextWithLabel(
+		raw,
+		tr::lng_entiny_linked_channel_post(tr::marked),
+		last->text.value(),
+		st::infoLabel,
+		st::infoLabeled,
+		st::infoProfilePersonalChannelPadding);
+	post.wrap->toggleOn(last->shown.value());
+	post.text->setClickHandlerFilter([=](
+			const ClickHandlerPtr &,
+			Qt::MouseButton) {
+		if (const auto linked = group->discussionLink()) {
+			if (last->id) {
+				window->showPeerHistory(
+					linked,
+					::Window::SectionShow::Way::Forward,
+					last->id);
+				return false;
+			}
+			window->showPeerHistory(
+				linked,
+				::Window::SectionShow::Way::Forward);
+		}
+		return false;
+	});
+	raw->entity()->add(std::move(post.wrap));
+
+	const auto applyLast = [=](ChannelData *linked) {
+		if (!linked) {
+			last->id = MsgId();
+			last->text = TextWithEntities();
+			last->shown = false;
+			return;
+		}
+		const auto history = linked->owner().history(linked);
+		const auto fill = [=] {
+			if (const auto item = history->lastMessage()) {
+				last->id = item->id;
+				auto preview = item->toPreview({
+					.hideSender = true,
+					.generateImages = false,
+				});
+				last->text = preview.text.text.isEmpty()
+					? item->notificationText()
+					: std::move(preview.text);
+				last->shown = true;
+			} else {
+				last->id = MsgId();
+				last->text = TextWithEntities();
+				last->shown = false;
+			}
+		};
+		if (history->lastMessageKnown()) {
+			fill();
+		}
+		history->owner().histories().requestDialogEntry(
+			history,
+			crl::guard(raw, fill));
+	};
+	rpl::duplicate(
+		channel
+	) | rpl::on_next(applyLast, last->lifetime);
 
 	object_ptr<::Info::Profile::FloatingIcon>(
 		raw,

@@ -103,15 +103,19 @@ namespace details {
 		Info::Profile::PhoneValue(user),
 		Config::PhoneCountry.value(),
 		Config::StreamerMode.value(),
-		hidden()
+		hidden(),
+		user->isSelf()
+			? Config::HideMyPhoneNumber.value()
+			: Config::HideOtherPhoneNumbers.value()
 	) | rpl::map([=](
 			const QString &label,
 			const QString &anonymous,
 			const TextWithEntities &visible,
 			bool enabled,
 			bool streamer,
-			bool masked) {
-		if (!enabled || streamer || masked || visible.text.isEmpty()) {
+			bool masked,
+			bool hidePhone) {
+		if (!enabled || streamer || masked || hidePhone || visible.text.isEmpty()) {
 			return label;
 		}
 		const auto digits = QStringView(user->phone());

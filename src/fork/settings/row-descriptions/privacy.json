@@ -1,8 +1,33 @@
 {
+	"entiny/section-anonymity": {
+		"en": "Hide phones, drafts, tracking and streamer options.",
+		"uk": "Приховування номерів, чернетки, стеження та режим стрімера.",
+		"ru": "Скрытие номеров, черновики, слежка и режим стримера."
+	},
+	"entiny/section-anti-deletion": {
+		"en": "Keep deleted messages, edit history and view-once media.",
+		"uk": "Збереження видалених повідомлень, історії редагувань і одноразових медіа.",
+		"ru": "Сохранение удалённых сообщений, истории правок и одноразовых медиа."
+	},
+	"entiny/hide-my-phone": {
+		"en": "Hides your phone number in your own profile and in the side menu.",
+		"uk": "Приховує ваш номер телефону у власному профілі та в бічному меню.",
+		"ru": "Скрывает ваш номер телефона в собственном профиле и в боковом меню."
+	},
+	"entiny/hide-other-phones": {
+		"en": "Hides other users' phone numbers in their profiles.",
+		"uk": "Приховує номери телефонів інших користувачів у їхніх профілях.",
+		"ru": "Скрывает номера телефонов других пользователей в их профилях."
+	},
 	"entiny/contact-presence-enabled": {
 		"en": "Records observed online and offline changes for chosen contacts in an encrypted local log.",
 		"uk": "Записує помічені зміни статусів онлайн і офлайн для вибраних контактів у зашифрований локальний журнал.",
 		"ru": "Записывает замеченные смены статусов онлайн и офлайн для выбранных контактов в зашифрованный локальный журнал."
+	},
+	"entiny/preview-private-channels": {
+		"en": "An invite link opens the channel at once and leaves it when you close it. Admins can see you join and leave.",
+		"uk": "Посилання-запрошення одразу відкриває канал і виходить із нього при закритті. Адміністратори бачать вхід і вихід.",
+		"ru": "Ссылка-приглашение сразу открывает канал и выходит из него при закрытии. Администраторы видят вход и выход."
 	},
 	"entiny/hide-ghost-header-indicator": {
 		"en": "Hides the Ghost Mode icon in chat headers while keeping it active.",
@@ -19,10 +44,30 @@
 		"uk": "Зберігає час, коли клієнт бачить прочитання ваших повідомлень, і показує його в деталях повідомлення.",
 		"ru": "Сохраняет время, когда клиент замечает прочтение ваших сообщений, и показывает его в деталях сообщения."
 	},
+	"entiny/notify-on-read": {
+		"en": "Show an in-app alert for new read receipts in unmuted private chats.",
+		"uk": "Показувати в застосунку сповіщення про прочитання в приватних чатах з увімкненими сповіщеннями.",
+		"ru": "Показывать в приложении уведомления о прочтении в личных чатах с включёнными уведомлениями."
+	},
+	"entiny/read-notifications": {
+		"en": "Alerts when someone reads your messages in a private chat, even if the chat is in the background.",
+		"uk": "Сповіщає, коли хтось прочитує ваші повідомлення в особистому чаті, навіть якщо чат у фоні.",
+		"ru": "Уведомляет, когда кто-то прочитывает ваши сообщения в личном чате, даже если чат в фоне."
+	},
+	"entiny/group-read-notifications": {
+		"en": "Alerts when someone reads your messages in a group.",
+		"uk": "Сповіщає, коли хтось прочитує ваші повідомлення в групі.",
+		"ru": "Уведомляет, когда кто-то прочитывает ваши сообщения в группе."
+	},
+	"entiny/read-notifications-picked": {
+		"en": "Limits silent read alerts to chats you pick from the chat menu.",
+		"uk": "Обмежує тихі сповіщення про прочитання чатами, вибраними в меню чату.",
+		"ru": "Ограничивает тихие уведомления о прочтении чатами, выбранными в меню чата."
+	},
 	"entiny/no-cloud-drafts": {
-		"en": "Keeps unsent text drafts on this computer instead of syncing them to Telegram's cloud.",
-		"uk": "Зберігає чернетки локально на цьому комп’ютері замість синхронізації з хмарою Telegram.",
-		"ru": "Хранит черновики локально на этом компьютере вместо синхронизации с облаком Telegram."
+		"en": "Keeps unsent text and article drafts on this computer instead of syncing them to Telegram's cloud.",
+		"uk": "Зберігає чернетки тексту й статей локально на цьому комп’ютері замість синхронізації з хмарою Telegram.",
+		"ru": "Хранит черновики текста и статей локально на этом компьютере вместо синхронизации с облаком Telegram."
 	},
 	"entiny/streamer-mode": {
 		"en": "Hides main windows, the media viewer and in-app notifications from screen capture.",
@@ -54,10 +99,20 @@
 		"uk": "Дозволяє повторно надіслати збережені одноразові медіа з кешу або «Завантажень» у вихідному форматі.",
 		"ru": "Позволяет повторно отправить сохранённые одноразовые медиа из кеша или «Загрузок» в исходном формате."
 	},
+	"entiny/timed-profile-media": {
+		"en": "Puts kept view-once photos and videos into the profile media tabs and counters.",
+		"uk": "Додає збережені одноразові фото й відео до вкладок і лічильників медіа профілю.",
+		"ru": "Добавляет сохранённые одноразовые фото и видео во вкладки и счётчики медиа профиля."
+	},
 	"entiny/keep-deleted": {
 		"en": "Keeps deleted messages in chats marked as deleted and saves them encrypted on this device.",
 		"uk": "Залишає видалені повідомлення в чатах із позначкою та зберігає їх зашифрованими на цьому пристрої.",
 		"ru": "Оставляет удалённые сообщения в чатах с пометкой и сохраняет их в зашифрованном виде на этом устройстве."
+	},
+	"entiny/burn-message": {
+		"en": "Adds Burn to your messages: deletes them for the other side while keeping your copy in the chat.",
+		"uk": "Додає «Спалити» для власних повідомлень: видаляє їх у співрозмовника, залишаючи локальну копію в чаті.",
+		"ru": "Добавляет «Сжечь» для своих сообщений: удаляет их у собеседника, оставляя локальную копию в чате."
 	},
 	"entiny/keep-archived-media": {
 		"en": "Preserves downloaded attachments from deleted messages in the encrypted archive so they can be saved again.",
@@ -98,5 +153,15 @@
 		"en": "Stops the app from sending call debug logs to Telegram when the server requests them after a call.",
 		"uk": "Забороняє додатку надсилати Telegram налагоджувальні журнали дзвінка, коли сервер запитує їх після завершення.",
 		"ru": "Запрещает приложению отправлять Telegram отладочные журналы звонка, когда сервер запрашивает их после завершения."
+	},
+	"entiny/mass-delete": {
+		"en": "Adds actions to delete all profile photos, your messages in a chat, or your reactions.",
+		"uk": "Додає дії для видалення всіх фото профілю, власних повідомлень у чаті або власних реакцій.",
+		"ru": "Добавляет действия для удаления всех фото профиля, своих сообщений в чате или своих реакций."
+	},
+	"entiny/mass-delete-photos": {
+		"en": "Delete every profile photo on this account.",
+		"uk": "Видаляє всі фото профілю цього акаунта.",
+		"ru": "Удаляет все фото профиля этого аккаунта."
 	}
 }

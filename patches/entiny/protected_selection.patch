@@ -1,0 +1,306 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:29 +0200
+Subject: forward protected message selections.
+
+---
+ Telegram/Resources/langs/lang.strings         |  2 +-
+ .../history/history_inner_widget.cpp          | 16 +++++++++---
+ .../SourceFiles/history/history_widget.cpp    | 20 +++++++++-----
+ .../view/history_view_context_menu.cpp        |  9 ++++++-
+ .../history/view/history_view_list_widget.cpp | 26 +++++++++++++------
+ .../downloads/info_downloads_provider.cpp     |  6 ++++-
+ .../info_global_media_provider.cpp            |  6 ++++-
+ .../info/media/info_media_list_widget.cpp     |  7 +++++
+ .../info/media/info_media_provider.cpp        |  6 ++++-
+ 9 files changed, 76 insertions(+), 22 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10471,7 +10471,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_profile_info_order" = "Reorder or hide phone, bio, username and other info rows on your own profile.";
+ "lng_entiny_desc_profile_restrictions" = "Shows a profile row when voice messages or calls are blocked, writing needs Premium or Stars, or read time is hidden.";
+ "lng_entiny_desc_protected_copy" = "Allow copying text and saving media in chats where saving content is restricted.";
+-"lng_entiny_desc_protected_forward" = "Forward text from protected chats as a new message to another chat.";
++"lng_entiny_desc_protected_forward" = "Forward text, photos, videos and albums from protected chats as a new message, including a selection of several messages.";
+ "lng_entiny_desc_protected_screenshots" = "Allow taking screenshots while viewing protected media in the media viewer.";
+ "lng_entiny_desc_proxy_aggressive_rotation" = "Try the next proxy server before availability checks finish.";
+ "lng_entiny_desc_proxy_cleanup" = "Adds a menu item in proxy settings to delete unavailable proxies except the active one.";
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -2440,7 +2440,11 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
+ 		}
+ 		if (uponSelected && !_controller->adaptive().isOneColumn()) {
+ 			auto selectedState = getSelectionState();
+-			if (selectedState.count > 0 && selectedState.count == selectedState.canForwardCount) {
++			if (selectedState.count > 0
++				&& selectedState.count == selectedState.canForwardCount
++				&& ranges::all_of(_selected, [](not_null<HistoryItem*> item) {
++					return item->allowsForward();
++				})) {
+ 				session().data().setMimeForwardIds(getSelectedForwardItems());
+ 				mimeData->setData(u"application/x-td-forward"_q, "1");
+ 			}
+@@ -2461,7 +2465,10 @@ std::unique_ptr<QMimeData> HistoryInner::prepareDrag() {
+ 			: HistoryView::TopBarWidget::SelectedState();
+ 		if (forwardSelectionState.count > 0
+ 			&& (forwardSelectionState.count
+-				== forwardSelectionState.canForwardCount)) {
++				== forwardSelectionState.canForwardCount)
++			&& ranges::all_of(_selected, [](not_null<HistoryItem*> item) {
++				return item->allowsForward();
++			})) {
+ 			forwardIds = getSelectedForwardItems();
+ 		} else if (_mouseCursorState == CursorState::Date) {
+ 			const auto item = _mouseActionItem;
+@@ -5470,7 +5477,10 @@ auto HistoryInner::getSelectionState() const
+ 		if (item->isEphemeral() || item->canDelete()) {
+ 			++result.canDeleteCount;
+ 		}
+-		if (item->allowsForward()) {
++		if (item->allowsForward()
++			|| Entiny::ProtectedQuote::CanSelectForward(
++				_widget->controller(),
++				item)) {
+ 			++result.canForwardCount;
+ 		}
+ 	}
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_message_text_style.h"
+ 
+ #include "entiny/restrictions/entiny_gif_as_video.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ #include "entiny/chats/entiny_calculator.h"
+ #include "entiny/translate/entiny_draft_translation.h"
+ #include "entiny/plugins/entiny_runtime.h"
+@@ -11511,6 +11512,18 @@ void HistoryWidget::forwardSelected(bool noQuote) {
+ 		return;
+ 	}
+ 	auto ids = _list->getSelectedForwardItems();
++	const auto weak = base::make_weak(this);
++	const auto done = [=] {
++		if (const auto strong = weak.get()) {
++			strong->clearSelected();
++		}
++	};
++	if (Entiny::ProtectedQuote::ForwardSelected(
++			controller(),
++			ids,
++			done)) {
++		return;
++	}
+ 	const auto options = noQuote
+ 		? Data::ForwardOptions::NoSenderNames
+ 		: Data::ForwardOptions::PreserveInfo;
+@@ -11519,15 +11532,10 @@ void HistoryWidget::forwardSelected(bool noQuote) {
+ 		controller()->showToast(tr::lng_forward_cant(tr::now));
+ 		return;
+ 	}
+-	const auto weak = base::make_weak(this);
+ 	Window::ShowForwardMessagesBox(
+ 		controller(),
+ 		Data::ForwardDraft{ std::move(ids), options },
+-		[=] {
+-			if (const auto strong = weak.get()) {
+-				strong->clearSelected();
+-			}
+-		});
++		done);
+ }
+ 
+ void HistoryWidget::confirmDeleteSelected() {
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -599,9 +599,16 @@ bool AddForwardSelectedAction(
+ 				strong->cancelSelection();
+ 			}
+ 		};
++		auto ids = ExtractIdsList(request.selectedItems);
++		if (Entiny::ProtectedQuote::ForwardSelected(
++				request.navigation->parentController(),
++				ids,
++				callback)) {
++			return;
++		}
+ 		Window::ShowForwardMessagesBox(
+ 			request.navigation,
+-			ExtractIdsList(request.selectedItems),
++			std::move(ids),
+ 			callback);
+ 	}, &st::menuIconForward);
+ 	return true;
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ 
+ #include "entiny/restrictions/entiny_restrictions.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ #include "history/view/history_view_about_view.h"
+ #include "base/unixtime.h"
+ #include "base/qt/qt_key_modifiers.h"
+@@ -2035,7 +2036,8 @@ bool ListWidget::addToSelection(
+ 		return false;
+ 	}
+ 	iterator->second.canDelete = item->canDelete() || item->isEphemeral();
+-	iterator->second.canForward = item->allowsForward();
++	iterator->second.canForward = item->allowsForward()
++		|| Entiny::ProtectedQuote::CanSelectForward(controller(), item);
+ 	iterator->second.canSendNow = item->allowsSendNow();
+ 	iterator->second.canReschedule = item->allowsReschedule();
+ 	iterator->second.ephemeral = item->isEphemeral();
+@@ -5948,7 +5950,8 @@ std::unique_ptr<QMimeData> ListWidget::prepareDrag() {
+ 	}();
+ 	const auto canForwardAll = [&] {
+ 		for (const auto &[itemId, data] : _selected) {
+-			if (!data.canForward) {
++			const auto item = session().data().message(itemId);
++			if (!data.canForward || !item || !item->allowsForward()) {
+ 				return false;
+ 			}
+ 		}
+@@ -7325,6 +7328,18 @@ void ConfirmForwardSelectedItems(not_null<ListWidget*> widget, bool noQuote) {
+ 	}
+ 	auto ids = widget->getSelectedIds();
+ 	const auto navigation = widget->controller();
++	const auto weak = base::make_weak(widget);
++	const auto done = [=] {
++		if (const auto strong = weak.get()) {
++			strong->cancelSelection();
++		}
++	};
++	if (Entiny::ProtectedQuote::ForwardSelected(
++			navigation,
++			ids,
++			done)) {
++		return;
++	}
+ 	const auto options = noQuote
+ 		? Data::ForwardOptions::NoSenderNames
+ 		: Data::ForwardOptions::PreserveInfo;
+@@ -7335,15 +7350,10 @@ void ConfirmForwardSelectedItems(not_null<ListWidget*> widget, bool noQuote) {
+ 		navigation->showToast(tr::lng_forward_cant(tr::now));
+ 		return;
+ 	}
+-	const auto weak = base::make_weak(widget);
+ 	Window::ShowForwardMessagesBox(
+ 		navigation,
+ 		Data::ForwardDraft{ std::move(ids), options },
+-		[=] {
+-			if (const auto strong = weak.get()) {
+-				strong->cancelSelection();
+-			}
+-		});
++		done);
+ }
+ 
+ void ConfirmSendNowSelectedItems(not_null<ListWidget*> widget) {
+diff --git a/Telegram/SourceFiles/info/downloads/info_downloads_provider.cpp b/Telegram/SourceFiles/info/downloads/info_downloads_provider.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/downloads/info_downloads_provider.cpp
++++ b/Telegram/SourceFiles/info/downloads/info_downloads_provider.cpp
+@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "info/downloads/info_downloads_provider.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ 
+ #include "info/media/info_media_widget.h"
+ #include "info/media/info_media_list_section.h"
+@@ -492,7 +493,10 @@ ListItemSelectionData Provider::computeSelectionData(
+ 		TextSelection selection) {
+ 	auto result = ListItemSelectionData(selection);
+ 	result.canDelete = true;
+-	result.canForward = item->allowsForward()
++	result.canForward = (item->allowsForward()
++			|| Entiny::ProtectedQuote::CanSelectForward(
++				_controller->parentController(),
++				item))
+ 		&& (&item->history()->session() == &_controller->session());
+ 	return result;
+ }
+diff --git a/Telegram/SourceFiles/info/global_media/info_global_media_provider.cpp b/Telegram/SourceFiles/info/global_media/info_global_media_provider.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/global_media/info_global_media_provider.cpp
++++ b/Telegram/SourceFiles/info/global_media/info_global_media_provider.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "info/global_media/info_global_media_provider.h"
+ 
+ #include "apiwrap.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ #include "base/algorithm.h"
+ #include "info/media/info_media_widget.h"
+ #include "info/media/info_media_list_section.h"
+@@ -658,7 +659,10 @@ Media::ListItemSelectionData Provider::computeSelectionData(
+ 		TextSelection selection) {
+ 	auto result = Media::ListItemSelectionData(selection);
+ 	result.canDelete = item->canDelete();
+-	result.canForward = item->allowsForward();
++	result.canForward = item->allowsForward()
++		|| Entiny::ProtectedQuote::CanSelectForward(
++			_controller->parentController(),
++			item);
+ 	return result;
+ }
+ 
+diff --git a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
++++ b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ #include "menu/menu_item_download_files.h"
+ 
+ #include <limits>
+@@ -1917,6 +1918,12 @@ void ListWidget::forwardItems(MessageIdsList &&items) {
+ 				strong->clearSelected();
+ 			}
+ 		};
++		if (Entiny::ProtectedQuote::ForwardSelected(
++				_controller->parentController(),
++				items,
++				callback)) {
++			return;
++		}
+ 		setActionBoxWeak(Window::ShowForwardMessagesBox(
+ 			_controller,
+ 			std::move(items),
+diff --git a/Telegram/SourceFiles/info/media/info_media_provider.cpp b/Telegram/SourceFiles/info/media/info_media_provider.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/media/info_media_provider.cpp
++++ b/Telegram/SourceFiles/info/media/info_media_provider.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "apiwrap.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
++#include "entiny/restrictions/entiny_protected_quote.h"
+ 
+ #include <limits>
+ #include "entiny/spoilers/entiny_spoilers.h"
+@@ -599,7 +600,10 @@ ListItemSelectionData Provider::computeSelectionData(
+ 		TextSelection selection) {
+ 	auto result = ListItemSelectionData(selection);
+ 	result.canDelete = item->canDelete();
+-	result.canForward = item->allowsForward();
++	result.canForward = item->allowsForward()
++		|| Entiny::ProtectedQuote::CanSelectForward(
++			_controller->parentController(),
++			item);
+ 	return result;
+ }
+ 

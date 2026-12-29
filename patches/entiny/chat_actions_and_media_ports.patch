@@ -5,14 +5,14 @@ Subject: port chat menu actions, saving selected media, wider messages, recent s
 
 ---
  Telegram/Resources/langs/lang.strings         | 10 ++++
- .../SourceFiles/core/local_url_handlers.cpp   | 21 ++++++++
+ .../SourceFiles/core/local_url_handlers.cpp   | 23 +++++++++
  Telegram/SourceFiles/dialogs/dialogs_key.h    |  1 +
  .../view/history_view_chat_section.cpp        |  1 +
  .../info/media/info_media_list_widget.cpp     | 11 +++++
  .../menu/menu_item_download_files.cpp         | 25 ++++++----
  .../menu/menu_item_download_files.h           |  7 +++
  .../SourceFiles/window/window_peer_menu.cpp   | 48 +++++++++++++++++--
- 8 files changed, 113 insertions(+), 11 deletions(-)
+ 8 files changed, 115 insertions(+), 11 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
@@ -67,15 +67,16 @@ diff --git a/Telegram/SourceFiles/core/local_url_handlers.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/local_url_handlers.cpp
 +++ b/Telegram/SourceFiles/core/local_url_handlers.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "core/local_url_handlers.h"
  
 +#include "entiny/config/entiny_config.h"
++#include "entiny/search/entiny_open_by_id.h"
  #include "core/deep_links/deep_links_router.h"
  #include "api/api_confirm_phone.h"
  #include "api/api_chat_filters.h"
-@@ -1907,6 +1908,26 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
+@@ -1907,6 +1909,27 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
  			u"^resolve/?\\?(.+)(#|$)"_q,
  			ResolveUsernameOrPhone
  		},
@@ -90,7 +91,8 @@ index 0000000..0000000 100644
 +				if (!id || id > PeerId::kChatTypeMask) {
 +					return false;
 +				}
-+				if (const auto user = controller->session().data().userLoaded(
++				if (const auto user = ::Entiny::OpenById::Resolve(
++						&controller->session(),
 +						UserId(id))) {
 +					controller->showPeerInfo(user);
 +				} else {

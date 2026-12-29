@@ -2,8 +2,6 @@
 
 #include "entiny/config/entiny_config.h"
 #include "entiny/settings/entiny_settings.h"
-#include "entiny/settings/entiny_chats_settings.h"
-#include "entiny/settings/entiny_ghost_mode.h"
 #include "entiny/settings/entiny_toggle_row.h"
 #include "lang/lang_keys.h"
 #include "settings/settings_builder.h"
@@ -22,19 +20,6 @@ using namespace Builder;
 void BuildProtected(SectionBuilder &builder) {
 	namespace Config = ::Entiny::Config;
 
-	builder.addSkip();
-	builder.addSectionButton({
-		.title = tr::lng_entiny_ghost(),
-		.targetSection = EntinyGhostModeId(),
-		.icon = { &st::entinyIconGhost },
-	});
-	builder.addSectionButton({
-		.title = tr::lng_entiny_anti_deletion(),
-		.targetSection = EntinyAntiDeletionId(),
-		.icon = { &st::entinyIconAntiDeletion },
-	});
-	builder.addSkip();
-	builder.addDivider();
 	builder.addSkip();
 	builder.addSubsectionTitle(tr::lng_entiny_content_protection());
 	AddEntinyToggle(
@@ -84,6 +69,12 @@ void BuildProtected(SectionBuilder &builder) {
 		tr::lng_entiny_save_user_info(),
 		Config::SaveUserInfo);
 	builder.addDividerText(tr::lng_entiny_save_user_info_info());
+	AddEntinyToggle(
+		builder,
+		u"entiny/save-contact-photos"_q,
+		tr::lng_entiny_save_contact_photos(),
+		Config::SaveContactPhotos,
+		Config::SaveUserInfo.value());
 	AddEntinyToggle(
 		builder,
 		u"entiny/remember-last-seen"_q,
@@ -153,7 +144,7 @@ const auto kMeta = BuildHelper({
 	.id = ProtectedContent::Id(),
 	.parentId = EntinyId(),
 	.title = &tr::lng_entiny_protected,
-	.icon = &st::entinyIconGhost,
+	.icon = &st::entinyIconLock,
 }, [](SectionBuilder &builder) {
 	BuildProtected(builder);
 });

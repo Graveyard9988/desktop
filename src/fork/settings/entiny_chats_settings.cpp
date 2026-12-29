@@ -52,11 +52,18 @@ const BuildHelper Category<Title, Icon, Build, Parent>::Meta({
 	.icon = Icon(),
 }, Build);
 
+using InterfaceSettings = Category<
+	&tr::lng_entiny_interface,
+	[] { return &st::entinyIconAppearance; },
+	BuildInterface>;
+[[maybe_unused]] const auto &kInterfaceMeta = InterfaceSettings::Meta;
+
 using HomeSettings = Category<
 	&tr::lng_entiny_home,
 	[] { return &st::entinyIconHome; },
-	BuildHome>;
-[[maybe_unused]] const auto &kHomeMeta = HomeSettings::Meta;
+	BuildHome,
+	EntinyInterfaceId>;
+template const BuildHelper HomeSettings::Meta;
 
 using DialogsSettings = Category<
 	&tr::lng_entiny_chats_list,
@@ -68,8 +75,9 @@ template const BuildHelper DialogsSettings::Meta;
 using ProfileSettings = Category<
 	&tr::lng_entiny_profile_accounts,
 	[] { return &st::entinyIconProfile; },
-	BuildProfile>;
-[[maybe_unused]] const auto &kProfileMeta = ProfileSettings::Meta;
+	BuildProfile,
+	EntinyInterfaceId>;
+template const BuildHelper ProfileSettings::Meta;
 
 using MediaSettings = Category<
 	&tr::lng_entiny_media_calls,
@@ -78,21 +86,36 @@ using MediaSettings = Category<
 [[maybe_unused]] const auto &kMediaMeta = MediaSettings::Meta;
 
 using PrivacySettings = Category<
-	&tr::lng_entiny_privacy_freedom,
+	&tr::lng_entiny_privacy,
 	[] { return &st::entinyIconPrivacy; },
 	BuildPrivacy>;
 [[maybe_unused]] const auto &kPrivacyMeta = PrivacySettings::Meta;
 
+using AnonymitySettings = Category<
+	&tr::lng_entiny_anonymity,
+	[] { return &st::entinyIconPrivacy; },
+	BuildAnonymity,
+	EntinyPrivacyId>;
+template const BuildHelper AnonymitySettings::Meta;
+
+using SystemHubSettings = Category<
+	&tr::lng_entiny_system,
+	[] { return &st::entinyIconSystem; },
+	BuildSystemHub>;
+[[maybe_unused]] const auto &kSystemHubMeta = SystemHubSettings::Meta;
+
 using NetworkSettings = Category<
 	&tr::lng_entiny_network_notifications,
 	[] { return &st::entinyIconNetwork; },
-	BuildNetwork>;
-[[maybe_unused]] const auto &kNetworkMeta = NetworkSettings::Meta;
+	BuildNetwork,
+	EntinySystemHubId>;
+template const BuildHelper NetworkSettings::Meta;
 
 using ProxySettings = Category<
 	&tr::lng_entiny_proxy_page,
 	[] { return &st::entinyIconProxy; },
-	BuildProxy>;
+	BuildProxy,
+	EntinySystemHubId>;
 template const BuildHelper ProxySettings::Meta;
 
 using AiSettings = Category<
@@ -116,7 +139,7 @@ using AntiDeletionSettings = Category<
 	&tr::lng_entiny_anti_deletion,
 	[] { return &st::entinyIconAntiDeletion; },
 	BuildAntiDeletion,
-	EntinyProtectedContentId>;
+	EntinyPrivacyId>;
 template const BuildHelper AntiDeletionSettings::Meta;
 
 using RegexSettings = Category<
@@ -129,14 +152,16 @@ template const BuildHelper RegexSettings::Meta;
 using AppearanceSettings = Category<
 	&tr::lng_entiny_appearance,
 	[] { return &st::entinyIconAppearance; },
-	BuildAppearance>;
-[[maybe_unused]] const auto &kAppearanceMeta = AppearanceSettings::Meta;
+	BuildAppearance,
+	EntinyInterfaceId>;
+template const BuildHelper AppearanceSettings::Meta;
 
 using SystemSettings = Category<
 	&tr::lng_entiny_app_management,
 	[] { return &st::entinyIconSystem; },
-	BuildSystem>;
-[[maybe_unused]] const auto &kSystemMeta = SystemSettings::Meta;
+	BuildSystem,
+	EntinySystemHubId>;
+template const BuildHelper SystemSettings::Meta;
 
 using PluginsSettings = Category<
 	&tr::lng_entiny_plugins,
@@ -189,6 +214,10 @@ Type EntinyChatsId() {
 	return ChatsSettings::Id();
 }
 
+Type EntinyInterfaceId() {
+	return InterfaceSettings::Id();
+}
+
 Type EntinyHomeId() {
 	return HomeSettings::Id();
 }
@@ -207,6 +236,10 @@ Type EntinyMediaId() {
 
 Type EntinyPrivacyId() {
 	return PrivacySettings::Id();
+}
+
+Type EntinyAnonymityId() {
+	return AnonymitySettings::Id();
 }
 
 Type EntinyNetworkId() {
@@ -235,6 +268,10 @@ Type EntinyRegexId() {
 
 Type EntinyAppearanceId() {
 	return AppearanceSettings::Id();
+}
+
+Type EntinySystemHubId() {
+	return SystemHubSettings::Id();
 }
 
 Type EntinySystemId() {

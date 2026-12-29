@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:10 +0200
+Subject: send stickers without their pack.
+
+---
+ Telegram/CMakeLists.txt                             |  2 ++
+ Telegram/Resources/langs/lang.strings               |  4 ++++
+ .../chat_helpers/stickers_list_widget.cpp           |  3 +++
+ Telegram/SourceFiles/storage/localimageloader.cpp   | 13 ++++++++++++-
+ Telegram/SourceFiles/storage/localimageloader.h     |  1 +
+ 5 files changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1107,6 +1107,8 @@ PRIVATE
+     entiny/restrictions/entiny_gif_as_video.h
+     entiny/stickers/entiny_saved_gifs.cpp
+     entiny/stickers/entiny_saved_gifs.h
++    entiny/stickers/entiny_packless_sticker.cpp
++    entiny/stickers/entiny_packless_sticker.h
+     entiny/profile/entiny_badges.cpp
+     entiny/profile/entiny_badges.h
+     entiny/profile/entiny_local_names.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -891,6 +891,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_download_sticker_pack_zip" = "Download pack as ZIP";
+ "lng_entiny_sticker_pack_zip_failed" = "Failed to download the pack";
+ "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
++"lng_entiny_send_sticker_without_pack" = "Allow sending stickers without their pack";
++"lng_entiny_send_without_pack" = "Send without pack";
++"lng_entiny_send_without_pack_failed" = "Could not load the sticker to send it without its pack";
+ "lng_entiny_unlimited_recent_stickers" = "Show all recent stickers";
+ "lng_entiny_avatar_profile" = "Avatars in the chat list open profiles";
+ "lng_entiny_proxy_aggressive_rotation" = "Aggressive rotation";
+@@ -10490,6 +10493,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_send_inline_without_via" = "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+ "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
++"lng_entiny_desc_send_sticker_without_pack" = "Adds Send without pack to the sticker panel menu. The sticker is uploaded again without a link to its pack. Later sends reuse that upload.";
+ "lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";
+ "lng_entiny_desc_shadow_ban" = "Hides messages from selected users, bots and channels across groups, comments and notifications without blocking them on Telegram.";
+ "lng_entiny_desc_short_media_position" = "Saves where you stopped in audio and video files longer than 10 seconds.";
+diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
++++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "chat_helpers/stickers_list_widget.h"
+ #include "entiny/stickers/entiny_saved_gifs.h"
++#include "entiny/stickers/entiny_packless_sticker.h"
+ #include "entiny/config/entiny_config.h"
+ 
+ #include "base/options.h"
+@@ -3115,6 +3116,8 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
+ 		SendMenu::DefaultCallback(_show, send),
+ 		icons);
+ 
++	::Entiny::PacklessSticker::AddMenuItem(menu, _show, document);
++
+ 	const auto show = _show;
+ 	const auto toggleFavedSticker = [=] {
+ 		Api::ToggleFavedSticker(
+diff --git a/Telegram/SourceFiles/storage/localimageloader.cpp b/Telegram/SourceFiles/storage/localimageloader.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/localimageloader.cpp
++++ b/Telegram/SourceFiles/storage/localimageloader.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/media/entiny_anonymous_file_name.h"
+ #include "entiny/media/entiny_media_metadata.h"
+ #include "entiny/media/entiny_round_video.h"
++#include "entiny/stickers/entiny_packless_sticker.h"
+ 
+ #include "api/api_text_entities.h"
+ #include "api/api_sending.h"
+@@ -530,7 +531,8 @@ FileLoadTask::FileLoadTask(Args &&args)
+ , _animationAsGif(args.animationAsGif)
+ , _archive(std::move(args.archive))
+ , _temporaryPath(std::move(args.temporaryPath))
+-, _entinyCleanMetadata(Entiny::Config::CleanMediaMetadata.current()) {
++, _entinyCleanMetadata(Entiny::Config::CleanMediaMetadata.current())
++, _entinyPacklessWebm(Entiny::PacklessSticker::SendingWebm()) {
+ 	Expects(_to.options.scheduled
+ 		|| _to.options.shortcutId
+ 		|| !_to.replaceMediaOf
+@@ -635,6 +637,7 @@ bool FileLoadTask::IsVideoFile(
+ 	static const auto mimes = {
+ 		u"video/mp4"_q,
+ 		u"video/quicktime"_q,
++		u"video/webm"_q,
+ 	};
+ 	static const auto extensions = {
+ 		u".mp4"_q,
+@@ -1141,6 +1144,14 @@ void FileLoadTask::process(ProcessArgs &&args) {
+ 					MTPint(),
+ 					MTP_double(startTs / 1000.),
+ 					MTPstring()));
++				if (_entinyPacklessWebm && video->isWebmSticker) {
++					attributes.push_back(MTP_documentAttributeSticker(
++						MTP_flags(0),
++						MTP_string(),
++						MTP_inputStickerSetEmpty(),
++						MTPMaskCoords()));
++					isSticker = true;
++				}
+ 			}
+ 
+ 			if (args.generateGoodThumbnail) {
+diff --git a/Telegram/SourceFiles/storage/localimageloader.h b/Telegram/SourceFiles/storage/localimageloader.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/localimageloader.h
++++ b/Telegram/SourceFiles/storage/localimageloader.h
+@@ -353,6 +353,7 @@ private:
+ 	std::shared_ptr<const QString> _temporaryPath;
+ 	bool _entinyCleanMetadata = false;
+ 	bool _entinyMetadataFailed = false;
++	bool _entinyPacklessWebm = false;
+ 
+ 	std::shared_ptr<FilePrepareResult> _result;
+ 

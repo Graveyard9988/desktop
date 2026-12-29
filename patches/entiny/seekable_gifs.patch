@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:43 +0200
+Subject: allow seeking through animations.
+
+---
+ Telegram/Resources/langs/lang.strings                         | 2 ++
+ Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp | 4 +++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10032,6 +10032,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ // Keys finished
+ "lng_entiny_short_media_position" = "Remember playback position for audio and video from 10 seconds";
++"lng_entiny_seekable_gifs" = "Seek bar for GIFs";
+ "lng_entiny_music_sleep_timer" = "Sleep timer in the player's right-click menu";
+ "lng_entiny_sleep_timer_minutes" = "Pause in {minutes} minutes";
+ "lng_entiny_sleep_timer_track" = "Stop at the end of this track";
+@@ -10542,6 +10543,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_section_system" = "Crash reports, device info and restart.";
+ "lng_entiny_desc_section_system_hub" = "Network, proxy and app management.";
+ "lng_entiny_desc_section_whats_new" = "Release notes for entinyGram Desktop.";
++"lng_entiny_desc_seekable_gifs" = "Shows the video seek bar and playback controls when viewing a GIF.";
+ "lng_entiny_desc_selection_no_quote_button" = "Adds a no-quote forward button next to Forward when selecting messages.";
+ "lng_entiny_desc_send_inline_without_via" = "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
++++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
+@@ -1542,7 +1542,9 @@ QSize OverlayWidget::videoSize() const {
+ bool OverlayWidget::streamingRequiresControls() const {
+ 	return !_stories
+ 		&& _document
+-		&& (!_document->isAnimation() || _document->isVideoMessage());
++		&& (!_document->isAnimation()
++			|| _document->isVideoMessage()
++			|| ::Entiny::Config::SeekableGifs.current());
+ }
+ 
+ QImage OverlayWidget::videoFrame() const {

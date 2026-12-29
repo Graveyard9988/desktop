@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:09 +0200
+Subject: clear local account data on restart.
+
+---
+ Telegram/CMakeLists.txt                                  | 2 ++
+ Telegram/Resources/langs/lang.strings                    | 3 +++
+ Telegram/SourceFiles/core/sandbox.cpp                    | 3 +++
+ .../settings/sections/settings_local_storage.cpp         | 9 +++++++++
+ 4 files changed, 17 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1227,6 +1227,8 @@ PRIVATE
+     entiny/menu/entiny_menu_order.h
+     entiny/previews/entiny_previews.cpp
+     entiny/previews/entiny_previews.h
++    entiny/privacy/entiny_full_wipe.cpp
++    entiny/privacy/entiny_full_wipe.h
+     entiny/privacy/entiny_shadow_ban.cpp
+     entiny/privacy/entiny_shadow_ban.h
+     entiny/privacy/entiny_shadow_ban_settings.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10076,6 +10076,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_archive_import_done" = "Archive imported";
+ "lng_entiny_archive_import_failed" = "Could not import the archive";
+ "lng_entiny_archive_ayu_media" = "Choose the folder with AyuGram attachments";
++"lng_entiny_full_wipe" = "Clear everything, keep login";
++"lng_entiny_full_wipe_confirm" = "The app will restart and delete cache, media, chat databases, downloads inside the app folder, imported fonts, and saved deleted messages. Login keys and settings stay.";
++"lng_entiny_full_wipe_action" = "Clear and restart";
+ "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
+ "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
+ "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";
+diff --git a/Telegram/SourceFiles/core/sandbox.cpp b/Telegram/SourceFiles/core/sandbox.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/sandbox.cpp
++++ b/Telegram/SourceFiles/core/sandbox.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "core/sandbox.h"
+ 
++#include "entiny/privacy/entiny_full_wipe.h"
++
+ #include "base/platform/base_platform_info.h"
+ #include "base/platform/base_platform_process.h"
+ #include "platform/platform_specific.h"
+@@ -300,6 +302,7 @@ void Sandbox::launchApplication() {
+ 				: nullptr;
+ 		}, _lifetime);
+ 
++		::Entiny::FullWipe::RunIfRequested();
+ 		_application = std::make_unique<Application>();
+ 
+ 		// Ideally this should go to constructor.
+diff --git a/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp b/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "settings/sections/settings_local_storage.h"
+ 
++#include "entiny/privacy/entiny_full_wipe.h"
++
+ #include "settings.h"
+ #include "settings/settings_common.h"
+ #include "data/data_session.h"
+@@ -46,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_boxes.h"
+ #include "styles/style_edit_peer_members.h"
+ #include "styles/style_layers.h"
++#include "styles/style_settings.h"
+ #include "styles/style_settings_local_storage.h"
+ 
+ #include <QtCore/QStorageInfo>
+@@ -1825,6 +1828,12 @@ void LocalStorage::setupContent() {
+ 	}, content->lifetime());
+ 
+ 	setupControls(content);
++	content->add(object_ptr<Ui::SettingsButton>(
++		content,
++		tr::lng_entiny_full_wipe(),
++		st::defaultSettingsButton))->setClickedCallback([=] {
++		::Entiny::FullWipe::Confirm(controller());
++	});
+ 
+ 	rpl::combine(
+ 		_db->statsOnMain(),

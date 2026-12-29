@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:02 +0200
+Subject: disable animated avatars.
+
+---
+ Telegram/Resources/langs/lang.strings                        | 2 ++
+ Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp        | 3 ++-
+ Telegram/SourceFiles/history/history_inner_widget.cpp        | 3 ++-
+ .../SourceFiles/history/view/history_view_list_widget.cpp    | 3 ++-
+ Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp   | 4 +++-
+ Telegram/SourceFiles/ui/controls/userpic_button.cpp          | 5 ++++-
+ 6 files changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9934,6 +9934,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
+ "lng_entiny_voice_enhance" = "Boost quiet voice recordings";
+ "lng_entiny_fast_file_upload" = "Faster file uploads";
++"lng_entiny_disable_animated_avatars" = "Don't play animated avatars";
+ "lng_entiny_custom_chat_menu_order" = "Use a custom order in the entinyGram chat submenu";
+ "lng_entiny_chat_menu_order" = "Reorder chat actions";
+ "lng_entiny_small_gifs" = "Smaller GIFs in chats (restart required)";
+@@ -10210,6 +10211,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
+ "lng_entiny_desc_developer_badges" = "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.";
+ "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
++"lng_entiny_desc_disable_animated_avatars" = "Shows still photos instead of animated profile videos in chats, the chat list and profiles.";
+ "lng_entiny_desc_disable_call_debug_upload" = "Stops the app from sending call debug logs to Telegram when the server requests them after a call.";
+ "lng_entiny_desc_disable_chat_themes" = "Ignore custom per-chat themes and wallpapers set by other users.";
+ "lng_entiny_desc_disable_deleted_replies" = "Prevents replying to or quoting locally kept deleted messages, clears the reply bar if a message is deleted while composing, and strips the reply before sending.";
+diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
+@@ -1990,7 +1990,8 @@ Ui::VideoUserpic *InnerWidget::validateVideoUserpic(
+ 		|| peer->userpicPhotoUnknown()
+ 		|| !peer->userpicHasVideo()
+ 		|| peer->isSelf()
+-		|| peer->isRepliesChat()) {
++		|| peer->isRepliesChat()
++		|| ::Entiny::Config::DisableAnimatedAvatars.current()) {
+ 		_videoUserpics.remove(peer);
+ 		return nullptr;
+ 	}
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -1929,7 +1929,8 @@ HistoryInner::VideoUserpic *HistoryInner::validateVideoUserpic(
+ 		not_null<PeerData*> peer) {
+ 	if (!peer->isPremium()
+ 		|| peer->userpicPhotoUnknown()
+-		|| !peer->userpicHasVideo()) {
++		|| !peer->userpicHasVideo()
++		|| ::Entiny::Config::DisableAnimatedAvatars.current()) {
+ 		_videoUserpics.remove(peer);
+ 		return nullptr;
+ 	}
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+@@ -3770,7 +3770,8 @@ ListWidget::VideoUserpic *ListWidget::validateVideoUserpic(
+ 		not_null<PeerData*> peer) {
+ 	if (!peer->isPremium()
+ 		|| peer->userpicPhotoUnknown()
+-		|| !peer->userpicHasVideo()) {
++		|| !peer->userpicHasVideo()
++		|| ::Entiny::Config::DisableAnimatedAvatars.current()) {
+ 		_videoUserpics.remove(peer);
+ 		return nullptr;
+ 	}
+diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+@@ -3374,7 +3374,9 @@ void TopBar::updateVideoUserpic() {
+ 		return;
+ 	}
+ 	const auto photo = _peer->owner().photo(id);
+-	if (!photo->date() || !photo->videoCanBePlayed()) {
++	if (!photo->date()
++		|| !photo->videoCanBePlayed()
++		|| ::Entiny::Config::DisableAnimatedAvatars.current()) {
+ 		_videoUserpicPlayer = nullptr;
+ 		return;
+ 	}
+diff --git a/Telegram/SourceFiles/ui/controls/userpic_button.cpp b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/ui/controls/userpic_button.cpp
++++ b/Telegram/SourceFiles/ui/controls/userpic_button.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "ui/controls/userpic_button.h"
+ 
++#include "entiny/config/entiny_config.h"
+ #include "apiwrap.h"
+ #include "api/api_peer_photo.h"
+ #include "ui/effects/upload_progress_overlay.h"
+@@ -935,7 +936,9 @@ void UserpicButton::updateVideo() {
+ 		return;
+ 	}
+ 	const auto photo = _peer->owner().photo(id);
+-	if (!photo->date() || !photo->videoCanBePlayed()) {
++	if (!photo->date()
++		|| !photo->videoCanBePlayed()
++		|| ::Entiny::Config::DisableAnimatedAvatars.current()) {
+ 		clearStreaming();
+ 		return;
+ 	} else if (_streamed && _streamedPhoto == photo) {

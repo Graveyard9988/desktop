@@ -13,6 +13,7 @@
 #include "entiny/vault/entiny_vault_file.h"
 #include "history/history.h"
 #include "history/history_item.h"
+#include "history/view/history_view_element.h"
 #include "lang/lang_keys.h"
 #include "styles/style_layers.h"
 #include "styles/style_widgets.h"
@@ -23,6 +24,7 @@
 
 #include <QtCore/QRegularExpression>
 #include <QtCore/QElapsedTimer>
+#include <range/v3/view/reverse.hpp>
 #include <deque>
 #include <map>
 #include <set>
@@ -213,9 +215,43 @@ int Shift(int offset, const Ranges &ranges) {
 
 }
 
-TextWithEntities Clean(const HistoryItem &item, TextWithEntities text) {
+bool Hides(not_null<const HistoryItem*> item) {
+	if (!Config::RegexClean.current()
+		|| !Config::RegexHide.current()
+		|| item->isService()
+		|| !item->isRegular()) {
+		return false;
+	}
+	const auto original = item->originalText();
+	if (original.text.isEmpty()) {
+		return false;
+	}
+	const auto cleaned = Clean(*item, original, true);
+	return cleaned.text != original.text;
+}
+
+HistoryItem *ChatListPreview(not_null<History*> history) {
+	const auto last = history->lastMessage();
+	if (!last || !Hides(last) || !history->loadedAtBottom()) {
+		return last;
+	}
+	for (const auto &block : ranges::views::reverse(history->blocks)) {
+		for (const auto &view : ranges::views::reverse(block->messages)) {
+			const auto item = view->data();
+			if (item->isRegular() && !Hides(item)) {
+				return item;
+			}
+		}
+	}
+	return last;
+}
+
+TextWithEntities Clean(
+		const HistoryItem &item,
+		TextWithEntities text,
+		bool skipZalgo) {
 	const auto regex = Config::RegexClean.current();
-	const auto zalgo = Config::ZalgoFilter.current();
+	const auto zalgo = !skipZalgo && Config::ZalgoFilter.current();
 	if ((!regex && !zalgo) || item.isService() || text.empty()) {
 		return text;
 	}
@@ -303,6 +339,58 @@ TextWithEntities Clean(const HistoryItem &item, TextWithEntities text) {
 		const auto end = Shift(entity.offset() + entity.length(), merged);
 		if (end > start) {
 			result.entities.emplace_back(entity.type(), start, end - start, entity.data());
+		}
+	}
+	return result;
+}
+
+QString Plain(QString text) {
+	if (!Config::ZalgoFilter.current() || text.size() < 3) {
+		return text;
+	}
+	auto cuts = Ranges();
+	FindZalgo(text, cuts);
+	if (cuts.empty()) {
+		return text;
+	}
+	auto result = QString();
+	result.reserve(text.size());
+	auto after = 0;
+	for (const auto &[start, finish] : cuts) {
+		result.append(QStringView(text).mid(after, start - after));
+		after = finish;
+	}
+	result.append(QStringView(text).mid(after));
+	return result;
+}
+
+TextWithEntities Filter(TextWithEntities text) {
+	if (!Config::ZalgoFilter.current() || text.text.size() < 3) {
+		return text;
+	}
+	auto cuts = Ranges();
+	FindZalgo(text.text, cuts);
+	if (cuts.empty()) {
+		return text;
+	}
+	ranges::sort(cuts);
+	auto result = TextWithEntities();
+	auto after = 0;
+	result.text.reserve(text.text.size());
+	for (const auto &[start, finish] : cuts) {
+		result.text.append(QStringView(text.text).mid(after, start - after));
+		after = finish;
+	}
+	result.text.append(QStringView(text.text).mid(after));
+	for (const auto &entity : text.entities) {
+		const auto start = Shift(entity.offset(), cuts);
+		const auto end = Shift(entity.offset() + entity.length(), cuts);
+		if (end > start) {
+			result.entities.emplace_back(
+				entity.type(),
+				start,
+				end - start,
+				entity.data());
 		}
 	}
 	return result;

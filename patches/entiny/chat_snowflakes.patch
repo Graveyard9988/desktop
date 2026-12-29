@@ -1,0 +1,141 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:28:51 +0200
+Subject: paint snowflakes over chats and headers.
+
+---
+ Telegram/CMakeLists.txt                               |  2 ++
+ Telegram/Resources/langs/lang.strings                 |  4 ++++
+ Telegram/SourceFiles/history/history_inner_widget.cpp | 11 +++++++++++
+ .../history/view/history_view_list_widget.cpp         |  6 ++++++
+ .../history/view/history_view_top_bar_widget.cpp      |  7 +++++++
+ 5 files changed, 30 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1083,6 +1083,8 @@ PRIVATE
+     entiny/chats/entiny_forward_all.h
+     entiny/chats/entiny_local_hide.cpp
+     entiny/chats/entiny_local_hide.h
++    entiny/chats/entiny_chat_snowflakes.cpp
++    entiny/chats/entiny_chat_snowflakes.h
+     entiny/chats/entiny_message_text_style.h
+     entiny/chats/entiny_message_time_style.h
+     entiny/chats/entiny_mention_separator.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -656,6 +656,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_close_article_without_save" = "Close without saving";
+ "lng_entiny_hide_bot_menu" = "Bot menu button";
+ "lng_entiny_disable_chat_themes" = "Chat themes and wallpapers";
++"lng_entiny_chat_snowflakes" = "Snowflakes in chats";
++"lng_entiny_action_bar_snowflakes" = "Snowflakes in header";
+ "lng_entiny_hide_folder_counters" = "Folder unread counters";
+ "lng_entiny_system_folder_administrator" = "Administrator";
+ "lng_entiny_system_folder_bots" = "Bots";
+@@ -10151,6 +10153,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_warn_link_mismatch" = "Warn about misleading links";
+ "lng_entiny_link_mismatch_title" = "Check the link destination";
+ "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
++"lng_entiny_desc_action_bar_snowflakes" = "Draws falling snowflakes over the chat header.";
+ "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
+ "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
+ "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
+@@ -10171,6 +10174,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_call_insights" = "Open from the group call menu or by clicking the call key emojis. Shows IDs and hidden settings; peer IPs stay masked.";
+ "lng_entiny_desc_channel_bottom_discuss" = "In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications.";
+ "lng_entiny_desc_chat_list_sender_avatar" = "Shows a small avatar of the last sender before the message text in group chats.";
++"lng_entiny_desc_chat_snowflakes" = "Draws falling snowflakes over open chats.";
+ "lng_entiny_desc_chats_datacenter" = "Shows the datacenter number next to the ID in profiles, based on the profile photo.";
+ "lng_entiny_desc_chats_exact_counts" = "Shows exact numbers for views, replies and reactions instead of rounded values like 1.2K.";
+ "lng_entiny_desc_chats_hide_greeting" = "Hides the suggested greeting sticker shown in empty chats.";
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/history_inner_widget.h"
++#include "entiny/chats/entiny_chat_snowflakes.h"
+ #include "entiny/chats/entiny_chats.h"
+ #include "entiny/config/entiny_config.h"
+ 
+@@ -1491,6 +1492,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+ 	const auto mtop = migratedTop();
+ 	const auto htop = historyTop();
+ 	if (historyDisplayedEmpty || (mtop < 0 && htop < 0)) {
++		::Entiny::ChatSnowflakes::Paint(
++			this,
++			p,
++			clip,
++			::Entiny::Config::ChatSnowflakes.current());
+ 		return;
+ 	}
+ 
+@@ -1885,6 +1891,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+ 
+ 	_replyButtonManager->paint(p, context);
+ 	_reactionsManager->paint(p, context);
++	::Entiny::ChatSnowflakes::Paint(
++		this,
++		p,
++		clip,
++		::Entiny::Config::ChatSnowflakes.current());
+ }
+ 
+ bool HistoryInner::eventHook(QEvent *e) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/history_view_list_widget.h"
+ #include "history/view/controls/history_view_forward_panel.h"
++#include "entiny/chats/entiny_chat_snowflakes.h"
+ #include "entiny/chats/entiny_chats.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_deleted.h"
+@@ -3687,6 +3688,11 @@ void ListWidget::paintEvent(QPaintEvent *e) {
+ 	if (_reactionsManager) {
+ 		_reactionsManager->paint(p, context);
+ 	}
++	::Entiny::ChatSnowflakes::Paint(
++		this,
++		p,
++		clip,
++		::Entiny::Config::ChatSnowflakes.current());
+ }
+ 
+ void ListWidget::paintUserpics(
+diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "history/view/history_view_top_bar_widget.h"
+ #include "styles/style_menu_icons.h"
++#include "entiny/chats/entiny_chat_snowflakes.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ 
+ #include "entiny/config/entiny_config.h"
+@@ -564,7 +565,13 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
+ 	if (slidingTop < 0) {
+ 		p.translate(0, slidingTop + st::topBarHeight);
+ 		paintTopBar(p);
++		p.translate(0, -(slidingTop + st::topBarHeight));
+ 	}
++	::Entiny::ChatSnowflakes::Paint(
++		this,
++		p,
++		e->rect(),
++		::Entiny::Config::ActionBarSnowflakes.current());
+ }
+ 
+ void TopBarWidget::paintTopBar(Painter &p) {

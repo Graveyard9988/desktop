@@ -1,4 +1,9 @@
 {
+	"entiny/anonymous-file-names": {
+		"en": "Send photos and videos attached as files under a neutral name instead of the original file name. Other files keep their names.",
+		"uk": "Надсилати фото й відео як файли під нейтральною назвою замість початкової назви файла. Інші файли зберігають свої назви.",
+		"ru": "Отправлять фото и видео как файлы под нейтральным именем вместо исходного. Остальные файлы сохраняют свои имена."
+	},
 	"entiny/send-photo-as-sticker-enabled": {
 		"en": "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.",
 		"uk": "Додає в діалог вкладень можливість надіслати одне невідредаговане фото як WebP-наліпку.",
@@ -8,6 +13,31 @@
 		"en": "Turns off horizontal mirroring in round video previews and recordings.",
 		"uk": "Вимикає дзеркальне відображення під час попереднього перегляду та запису кружечків.",
 		"ru": "Отключает зеркальное отображение при предпросмотре и записи видеосообщений."
+	},
+	"entiny/play-video-files": {
+		"en": "Tapping a video sent as a file plays it in the built-in player while it downloads; the download button still saves it.",
+		"uk": "Дотик до відео, надісланого як файл, запускає його у вбудованому програвачі під час завантаження; кнопка завантаження, як і раніше, зберігає його.",
+		"ru": "Нажатие на видео, отправленное как файл, запускает его во встроенном проигрывателе во время загрузки; кнопка загрузки по-прежнему сохраняет его."
+	},
+	"entiny/gallery-round-video": {
+		"en": "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.",
+		"uk": "Надсилає одиночне відео з галереї як кружечок: обрізає до квадрата і обмежує однією хвилиною.",
+		"ru": "Отправляет одиночное видео из галереи как кружок: обрезает до квадрата и ограничивает одной минутой."
+	},
+	"entiny/round-video-512p": {
+		"en": "Records camera rounds and converts gallery rounds at 512 pixels instead of 400.",
+		"uk": "Записує кружечки з камери і конвертує кружечки з галереї в 512 пікселів замість 400.",
+		"ru": "Записывает кружки с камеры и конвертирует кружки из галереи в 512 пикселей вместо 400."
+	},
+	"entiny/send-video-2k": {
+		"en": "Adds a 2K step when sending videos larger than Full HD.",
+		"uk": "Додає ступінь 2K під час надсилання відео, більших за Full HD.",
+		"ru": "Добавляет ступень 2K при отправке видео крупнее Full HD."
+	},
+	"entiny/call-insights": {
+		"en": "Open from the group call menu or by clicking the call key emojis. Shows IDs and hidden settings; peer IPs stay masked.",
+		"uk": "Відкривається з меню групового дзвінка або кліком по емодзі ключа. Показує ID і приховані параметри; IP співрозмовника приховано.",
+		"ru": "Открывается из меню группового звонка или кликом по эмодзи ключа. Показывает ID и скрытые настройки; IP собеседника скрыт."
 	},
 	"entiny/rounded-stickers": {
 		"en": "Rounds the corners of regular image stickers in chats.",
@@ -23,6 +53,16 @@
 		"en": "Uses a larger upload window to speed up sending files.",
 		"uk": "Використовує більше вікно вивантаження для швидшої відправки файлів.",
 		"ru": "Использует увеличенное окно загрузки для более быстрой отправки файлов."
+	},
+	"entiny/fast-file-download": {
+		"en": "Uses a larger download window to speed up receiving files.",
+		"uk": "Використовує більше вікно завантаження для швидшого отримання файлів.",
+		"ru": "Использует увеличенное окно скачивания для более быстрого получения файлов."
+	},
+	"entiny/disable-animated-avatars": {
+		"en": "Shows still photos instead of animated profile videos in chats, the chat list and profiles.",
+		"uk": "Показує нерухомі фото замість анімованих відео профілю в чатах, списку чатів і профілях.",
+		"ru": "Показывает неподвижные фото вместо анимированных видео профиля в чатах, списке чатов и профилях."
 	},
 	"entiny/voice-enhance": {
 		"en": "Applies adaptive gain to boost quiet voice messages while recording.",
@@ -44,6 +84,11 @@
 		"uk": "Зберігає місце зупинки в аудіо- та відеофайлах тривалістю від 10 секунд.",
 		"ru": "Сохраняет место остановки в аудио- и видеофайлах длительностью от 10 секунд."
 	},
+	"entiny/seekable-gifs": {
+		"en": "Shows the video seek bar and playback controls when viewing a GIF.",
+		"uk": "Показує смугу перемотування й кнопки відтворення під час перегляду GIF.",
+		"ru": "Показывает полосу перемотки и кнопки воспроизведения при просмотре GIF."
+	},
 	"entiny/chats-stop-autoplay": {
 		"en": "Stops playback at the end of a track or voice message instead of starting the next one.",
 		"uk": "Зупиняє відтворення після завершення треку чи голосового замість запуску наступного.",
@@ -53,6 +98,11 @@
 		"en": "Stop after a voice or round video message finishes instead of playing the next one.",
 		"uk": "Зупинятися після завершення голосового чи відеоповідомлення замість відтворення наступного.",
 		"ru": "Останавливаться после голосового или видеосообщения вместо воспроизведения следующего."
+	},
+	"entiny/disable-round-video-autoplay": {
+		"en": "Stops silent autoplay of round videos in the chat. Tapping a round video still plays it.",
+		"uk": "Зупиняє тихе автозапускання кружечків у чаті. Натискання на кружечок, як і раніше, запускає його.",
+		"ru": "Останавливает тихое автовоспроизведение кружочков в чате. Нажатие на кружочек по-прежнему запускает его."
 	},
 	"entiny/stop-song-autoplay-next": {
 		"en": "Stop when a music track ends instead of starting the next one.",
@@ -69,6 +119,11 @@
 		"uk": "Показує відсоток і переданий/загальний розмір на індикаторі завантаження фото, відео та GIF.",
 		"ru": "Показывает процент и переданный/общий размер на индикаторе загрузки фото, видео и GIF."
 	},
+	"entiny/conversion-progress": {
+		"en": "Show conversion percentage on outgoing media while it is being prepared.",
+		"uk": "Показує відсоток конвертації вихідних медіа, поки вони готуються.",
+		"ru": "Показывает процент конвертации исходящих медиа, пока они подготавливаются."
+	},
 	"entiny/saved-media-date": {
 		"en": "Saved photos, videos and files include the date and time the message was sent in their file names.",
 		"uk": "Збережені фото, відео й файли отримують дату та час надсилання повідомлення в назві файлу.",
@@ -79,10 +134,20 @@
 		"uk": "Додає у перегляд набору наліпок кнопку завантаження всього паку як ZIP-архіву.",
 		"ru": "Добавляет в просмотр набора стикеров кнопку скачивания всего набора как ZIP-архива."
 	},
+	"entiny/refresh-sticker-set": {
+		"en": "Adds Refresh to the sticker or emoji pack menu so the pack is loaded again from Telegram.",
+		"uk": "Додає пункт «Оновити» в меню набору наліпок або емодзі, щоб знову завантажити набір із Telegram.",
+		"ru": "Добавляет пункт «Обновить» в меню набора стикеров или эмодзи, чтобы заново загрузить набор из Telegram."
+	},
 	"entiny/save-stickers": {
 		"en": "Adds a Save item to the right-click menu of stickers in the sticker panel.",
 		"uk": "Додає пункт збереження до контекстного меню наліпок у панелі наліпок.",
 		"ru": "Добавляет пункт сохранения в контекстное меню стикеров в панели стикеров."
+	},
+	"entiny/send-sticker-without-pack": {
+		"en": "Adds Send without pack to the sticker panel menu. The sticker is uploaded again without a link to its pack. Later sends reuse that upload.",
+		"uk": "Додає пункт «Надіслати без набору» до меню панелі наліпок. Наліпка завантажується знову без посилання на набір. Наступні надсилання використовують це завантаження.",
+		"ru": "Добавляет пункт «Отправить без набора» в меню панели стикеров. Стикер загружается снова без ссылки на набор. Повторные отправки используют эту загрузку."
 	},
 	"entiny/unlimited-recent-stickers": {
 		"en": "Shows all recent stickers returned by Telegram instead of capping the list.",
@@ -93,5 +158,10 @@
 		"en": "Always asks which identity to join a voice chat as.",
 		"uk": "Завжди питає, від чийого імені входити до голосового чату.",
 		"ru": "Всегда спрашивает, от чьего имени входить в голосовой чат."
+	},
+	"entiny/media-share": {
+		"en": "Adds Share file to the message menu. The photo or file is copied when it is ready so you can paste it into another app.",
+		"uk": "Додає пункт «Поділитися файлом» до меню повідомлення. Фото або файл копіюється, коли він готовий, щоб його можна було вставити в іншу програму.",
+		"ru": "Добавляет пункт «Поделиться файлом» в меню сообщения. Фото или файл копируется, когда он готов, чтобы его можно было вставить в другое приложение."
 	}
 }

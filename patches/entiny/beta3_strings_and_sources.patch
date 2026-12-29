@@ -5,8 +5,8 @@ Subject: add the english strings and source list entries of the beta 3 features
 
 ---
  Telegram/CMakeLists.txt               |  36 ++++
- Telegram/Resources/langs/lang.strings | 290 +++++++++++++++++++++++++-
- 2 files changed, 325 insertions(+), 1 deletion(-)
+ Telegram/Resources/langs/lang.strings | 289 +++++++++++++++++++++++++-
+ 2 files changed, 324 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
@@ -137,7 +137,7 @@ index 0000000..0000000 100644
  "lng_entiny_ghost_reads" = "Do not send read receipts";
  "lng_entiny_ghost_played" = "Do not mark voice and video messages as played";
  "lng_entiny_ghost_story_views" = "Do not send story views";
-@@ -9927,6 +9930,291 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -9927,6 +9930,290 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_export_json" = "Export archive as JSON";
  "lng_entiny_archive_export_done" = "Archive exported";
  "lng_entiny_archive_export_failed" = "Could not export the archive";
@@ -195,7 +195,7 @@ index 0000000..0000000 100644
 +"lng_entiny_calendar_persian" = "Persian";
 +"lng_entiny_calendar_islamic_civil" = "Islamic civil";
 +"lng_entiny_calendar_default" = "Telegram (default)";
-+"lng_entiny_message_time_size" = "Time and counters in plain text messages (restart required)";
++"lng_entiny_message_time_size" = "Time and counters in messages (restart required)";
 +"lng_entiny_fonts_section" = "Fonts";
 +"lng_entiny_custom_app_font" = "Custom app font";
 +"lng_entiny_custom_app_font_pick" = "Choose app font file";
@@ -360,7 +360,7 @@ index 0000000..0000000 100644
 +"lng_entiny_desc_no_forward_limit" = "Adds an action to forward all forwardable messages from a chat and select all loaded media.";
 +"lng_entiny_desc_no_forward_selection_cap" = "Removes the 100-item selection cap in chats, shared media and global media search.";
 +"lng_entiny_desc_observe_read_times" = "Saves when this device sees your outgoing messages read and shows that time in message details.";
-+"lng_entiny_desc_open_by_id" = "Lets you find known users or chats by typing their numeric ID into chat search.";
++"lng_entiny_desc_open_by_id" = "Lets you find users or chats by typing their numeric ID into chat search, including users this account has not seen yet.";
 +"lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
 +"lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
 +"lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
@@ -409,7 +409,6 @@ index 0000000..0000000 100644
 +"lng_entiny_desc_show_media_size" = "Displays file sizes on chat photos and next to the duration on downloaded voice messages.";
 +"lng_entiny_desc_show_mutual_contact_icon" = "Mark mutual contacts with an icon in the contacts list.";
 +"lng_entiny_desc_show_mutual_contact_in_chats" = "Also show the mutual contact icon in group and channel member lists.";
-+"lng_entiny_desc_show_mutual_contacts" = "Indicates in a user's profile status line when you are mutual contacts.";
 +"lng_entiny_desc_show_sensitive" = "Display sensitive media without the blur cover.";
 +"lng_entiny_desc_small_gifs" = "Displays GIF previews at a more compact size in chats.";
 +"lng_entiny_desc_sticker_pack_zip" = "Adds an option in sticker pack previews to download the entire pack as a ZIP archive.";

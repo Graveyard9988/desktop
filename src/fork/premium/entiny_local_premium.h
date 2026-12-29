@@ -37,4 +37,13 @@ void SetFolderTags(
 	not_null<Main::Session*> session,
 	std::optional<bool> value);
 
+void Start(not_null<Main::Session*> session);
+[[nodiscard]] bool KeepLocalColors(not_null<PeerData*> peer, bool profile);
+[[nodiscard]] bool StoreLocalColors(
+	not_null<PeerData*> peer,
+	uint8 colorIndex,
+	DocumentId backgroundEmojiId,
+	bool profile);
+[[nodiscard]] bool AllowsLocalColors(not_null<Main::Session*> session);
+
 }

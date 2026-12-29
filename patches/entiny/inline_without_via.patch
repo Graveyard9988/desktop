@@ -1,0 +1,541 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:33 +0200
+Subject: send inline results without attribution.
+
+---
+ Telegram/CMakeLists.txt                       |  2 +
+ Telegram/Resources/langs/lang.strings         |  6 +++
+ Telegram/SourceFiles/apiwrap.cpp              | 21 ++++++++
+ .../chat_helpers/gifs_list_widget.cpp         | 40 +++++++++++---
+ .../SourceFiles/history/history_widget.cpp    | 32 ++++++++---
+ .../view/history_view_chat_section.cpp        | 33 ++++++++++--
+ .../inline_bots/inline_bot_result.cpp         | 54 ++++++++++++++++++-
+ .../inline_bots/inline_bot_result.h           | 12 +++++
+ .../inline_bots/inline_bot_send_data.h        | 19 +++++++
+ .../inline_bots/inline_results_inner.cpp      | 49 ++++++++++++++---
+ 10 files changed, 242 insertions(+), 26 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1070,6 +1070,8 @@ PRIVATE
+     entiny/chats/entiny_channel_preview.h
+     entiny/chats/entiny_attach_saved.cpp
+     entiny/chats/entiny_attach_saved.h
++    entiny/chats/entiny_inline_without_via.cpp
++    entiny/chats/entiny_inline_without_via.h
+     entiny/chats/entiny_merge_messages.cpp
+     entiny/chats/entiny_merge_messages.h
+     entiny/chats/entiny_markdown_links.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -638,9 +638,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_keep_reply_position" = "Stay in place after replying";
+ "lng_entiny_markdown_links" = "Inline Markdown links";
+ "lng_entiny_send_to_discuss_without_join" = "Write in discussion groups without joining";
++"lng_entiny_send_inline_without_via" = "Send inline results without via";
+ "lng_entiny_attach_saved_messages" = "Saved Messages in attachments";
+ "lng_entiny_attach_saved" = "Saved Messages";
+ "lng_entiny_attach_saved_empty" = "No files, photos, videos or music in Saved Messages.";
++"lng_entiny_send_without_via" = "Send without via";
++"lng_entiny_send_without_via_confirm" = "Send this result as a regular message (without \"via\")?";
++"lng_entiny_send_without_via_restricted" = "Inline bots are restricted in this chat. Send this result as a regular message instead?";
++"lng_entiny_send_without_via_buttons" = "This result has inline buttons that won't be sent. Some bots rely on them for interactivity.";
+ "lng_entiny_delete_rule" = "Deleted messages";
+ "lng_entiny_edit_rule" = "Edit history";
+ "lng_entiny_archive_default" = "Default";
+@@ -10417,6 +10422,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_section_system_hub" = "Network, proxy and app management.";
+ "lng_entiny_desc_section_whats_new" = "Release notes for entinyGram Desktop.";
+ "lng_entiny_desc_selection_no_quote_button" = "Adds a no-quote forward button next to Forward when selecting messages.";
++"lng_entiny_desc_send_inline_without_via" = "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.";
+ "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
+ "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
+ "lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "entiny/premium/entiny_local_premium.h"
+ #include "entiny/media/entiny_round_video.h"
++#include "entiny/chats/entiny_inline_without_via.h"
+ #include "entiny/chats/entiny_forward_comment.h"
+ 
+ #include "api/api_authorizations.h"
+@@ -5253,6 +5254,26 @@ void ApiWrap::sendInlineResult(
+ 
+ 	const auto history = action.history;
+ 	const auto peer = history->peer;
++	if (::Entiny::InlineWithoutVia::Enabled()
++		&& ::Entiny::InlineWithoutVia::CanSend(data)
++		&& (action.options.hideViaBot
++			|| ::Entiny::InlineWithoutVia::Restricted(peer))) {
++		const auto window = _session->tryResolveWindow(peer);
++		if (!::Entiny::InlineWithoutVia::Send(
++				window ? window->uiShow() : nullptr,
++				action,
++				data,
++				localMessageId)) {
++			if (done) {
++				done(false);
++			}
++			return;
++		}
++		if (done) {
++			done(true);
++		}
++		return;
++	}
+ 	const auto newId = FullMsgId(
+ 		peer->id,
+ 		localMessageId
+diff --git a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
++++ b/Telegram/SourceFiles/chat_helpers/gifs_list_widget.cpp
+@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "boxes/stickers_box.h"
+ #include "inline_bots/inline_bot_result.h"
++#include "entiny/chats/entiny_inline_without_via.h"
+ #include "storage/localstorage.h"
+ #include "lang/lang_keys.h"
+ #include "layout/layout_position.h"
+@@ -452,6 +453,16 @@ base::unique_qptr<Ui::PopupMenu> GifsListWidget::fillContextMenu(
+ 		copyDetails,
+ 		SendMenu::DefaultCallback(_show, send));
+ 
++	if (isInlineResult) {
++		if (const auto result = item->getResult()) {
++			::Entiny::InlineWithoutVia::AddMenuItem(
++				menu,
++				_show,
++				result.get(),
++				send);
++		}
++	}
++
+ 	return menu;
+ }
+ 
+@@ -545,12 +556,29 @@ void GifsListWidget::selectInlineResult(
+ 	} else if (const auto inlineResult = item->getResult()) {
+ 		if (_chooseBeforeLoad || inlineResult->onChoose(item)) {
+ 			options.hideViaBot = true;
+-			_inlineResultChosen.fire({
+-				.result = inlineResult,
+-				.bot = _searchBot,
+-				.options = options,
+-				.messageSendingFrom = messageSendingFrom(),
+-			});
++			const auto fire = [=](Api::SendOptions chosenOptions) {
++				_inlineResultChosen.fire({
++					.result = inlineResult,
++					.bot = _searchBot,
++					.options = chosenOptions,
++					.messageSendingFrom = messageSendingFrom(),
++				});
++			};
++			if (::Entiny::InlineWithoutVia::Enabled()
++				&& ::Entiny::InlineWithoutVia::Restricted(_inlineQueryPeer)
++				&& ::Entiny::InlineWithoutVia::CanSend(inlineResult.get())) {
++				::Entiny::InlineWithoutVia::Confirm(
++					_show,
++					inlineResult.get(),
++					true,
++					[=] {
++						auto copy = options;
++						copy.hideViaBot = true;
++						fire(copy);
++					});
++				return;
++			}
++			fire(options);
+ 		}
+ 	}
+ }
+diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFiles/history/history_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_widget.cpp
++++ b/Telegram/SourceFiles/history/history_widget.cpp
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_channel_discuss.h"
+ #include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
++#include "entiny/chats/entiny_inline_without_via.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/chats/entiny_merge_messages.h"
+@@ -9965,12 +9966,19 @@ bool HistoryWidget::showSlowmodeError() {
+ }
+ 
+ void HistoryWidget::sendInlineResult(InlineBots::ResultSelected result) {
++	const auto withoutVia = result.options.hideViaBot
++		&& ::Entiny::InlineWithoutVia::Enabled();
+ 	if (!_peer || !_canSendMessages) {
+ 		return;
+ 	} else if (showSlowmodeError()) {
+ 		return;
+-	} else if (const auto error = result.result->getErrorOnSend(_history)) {
+-		Data::ShowSendErrorToast(controller(), _peer, error);
++	} else if (!withoutVia) {
++		if (const auto error = result.result->getErrorOnSend(_history)) {
++			Data::ShowSendErrorToast(controller(), _peer, error);
++			return;
++		}
++	} else if (!::Entiny::InlineWithoutVia::CanSend(result.result.get())) {
++		controller()->showToast(tr::lng_inline_switch_cant(tr::now));
+ 		return;
+ 	} else if (ShowEphemeralReplyTextOnlyError(
+ 			controller()->uiShow(),
+@@ -9998,11 +10006,21 @@ void HistoryWidget::sendInlineResult(InlineBots::ResultSelected result) {
+ 
+ 	controller()->sendingAnimation().appendSending(
+ 		result.messageSendingFrom);
+-	session().api().sendInlineResult(
+-		result.bot,
+-		result.result.get(),
+-		action,
+-		result.messageSendingFrom.localId);
++	if (withoutVia) {
++		if (!::Entiny::InlineWithoutVia::Send(
++				controller()->uiShow(),
++				action,
++				result.result.get(),
++				result.messageSendingFrom.localId)) {
++			return;
++		}
++	} else {
++		session().api().sendInlineResult(
++			result.bot,
++			result.result.get(),
++			action,
++			result.messageSendingFrom.localId);
++	}
+ 
+ 	clearFieldText();
+ 	saveDraftWithTextNow();
+diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_channel_discuss.h"
+ #include "entiny/chats/entiny_channel_preview.h"
+ #include "entiny/chats/entiny_attach_saved.h"
++#include "entiny/chats/entiny_inline_without_via.h"
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/ghost/entiny_ghost.h"
+ #include "entiny/translate/entiny_draft_translation.h"
+@@ -3480,6 +3481,18 @@ void ChatWidget::sendInlineResult(
+ 	}
+ 	auto action = prepareSendAction(options);
+ 	action.generateLocal = true;
++	const auto withoutVia = options.hideViaBot
++		&& ::Entiny::InlineWithoutVia::Enabled();
++	if (withoutVia
++		&& !::Entiny::InlineWithoutVia::CanSend(result.get())) {
++		controller()->showToast(tr::lng_inline_switch_cant(tr::now));
++		return;
++	} else if (!withoutVia) {
++		if (const auto error = result->getErrorOnSend(_history)) {
++			Data::ShowSendErrorToast(controller(), _peer, error);
++			return;
++		}
++	}
+ 	const auto withPaymentApproved = [=](int approved) {
+ 		auto copy = options;
+ 		copy.starsApproved = approved;
+@@ -3493,11 +3506,21 @@ void ChatWidget::sendInlineResult(
+ 		return;
+ 	}
+ 
+-	session().api().sendInlineResult(
+-		bot,
+-		result.get(),
+-		action,
+-		localMessageId);
++	if (withoutVia) {
++		if (!::Entiny::InlineWithoutVia::Send(
++				controller()->uiShow(),
++				action,
++				result.get(),
++				localMessageId)) {
++			return;
++		}
++	} else {
++		session().api().sendInlineResult(
++			bot,
++			result.get(),
++			action,
++			localMessageId);
++	}
+ 
+ 	_composeControls->clear();
+ 	//_saveDraftText = true;
+diff --git a/Telegram/SourceFiles/inline_bots/inline_bot_result.cpp b/Telegram/SourceFiles/inline_bots/inline_bot_result.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/inline_bots/inline_bot_result.cpp
++++ b/Telegram/SourceFiles/inline_bots/inline_bot_result.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_reply_markup.h"
+ #include "inline_bots/inline_bot_layout_item.h"
+ #include "inline_bots/inline_bot_send_data.h"
++#include "entiny/config/entiny_config.h"
+ #include "storage/file_download.h"
+ #include "core/file_utilities.h"
+ #include "core/mime_type.h"
+@@ -406,8 +407,57 @@ not_null<HistoryItem*> Result::makeMessage(
+ }
+ 
+ Data::SendError Result::getErrorOnSend(not_null<History*> history) const {
+-	return sendData->getErrorOnSend(this, history).value_or(
+-		Data::RestrictionError(history->peer, ChatRestriction::SendInline));
++	const auto error = sendData->getErrorOnSend(this, history);
++	if (error) {
++		return error;
++	} else if (::Entiny::Config::SendInlineWithoutVia.current()
++		&& entinyCanSendWithoutVia()) {
++		return {};
++	}
++	return Data::RestrictionError(
++		history->peer,
++		ChatRestriction::SendInline);
++}
++
++bool Result::entinyCanSendWithoutVia() const {
++	return sendData
++		&& !_game
++		&& (_type != Type::Game)
++		&& !dynamic_cast<internal::SendInvoice*>(sendData.get())
++		&& !dynamic_cast<internal::SendWidget*>(sendData.get());
++}
++
++bool Result::entinyHasButtons() const {
++	return _replyMarkup && !_replyMarkup->isNull();
++}
++
++TextWithEntities Result::entinyWithoutViaText() const {
++	if (const auto photo = dynamic_cast<internal::SendPhoto*>(sendData.get())) {
++		return photo->entinyCaption();
++	} else if (const auto file = dynamic_cast<internal::SendFile*>(sendData.get())) {
++		return file->entinyCaption();
++	} else if (const auto common = dynamic_cast<internal::SendDataCommon*>(
++			sendData.get())) {
++		return common->getSentMessageFields().text;
++	} else if (const auto rich = dynamic_cast<internal::SendRichMessage*>(
++			sendData.get())) {
++		return rich->entinySummary();
++	}
++	return {};
++}
++
++bool Result::entinyContact(
++		QString &firstName,
++		QString &lastName,
++		QString &phone) const {
++	const auto contact = dynamic_cast<internal::SendContact*>(sendData.get());
++	if (!contact) {
++		return false;
++	}
++	firstName = contact->entinyFirstName();
++	lastName = contact->entinyLastName();
++	phone = contact->entinyPhone();
++	return true;
+ }
+ 
+ std::optional<Data::LocationPoint> Result::getLocationPoint() const {
+diff --git a/Telegram/SourceFiles/inline_bots/inline_bot_result.h b/Telegram/SourceFiles/inline_bots/inline_bot_result.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/inline_bots/inline_bot_result.h
++++ b/Telegram/SourceFiles/inline_bots/inline_bot_result.h
+@@ -9,11 +9,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
+ #include "data/data_cloud_file.h"
+ #include "api/api_common.h"
++#include "ui/text/text_entity.h"
+ #include "media/view/media_view_open_common.h"
+ #include "ui/effects/message_sending_animation_common.h"
+ 
+ class FileLoader;
+ class History;
++class PhotoData;
+ class UserData;
+ struct HistoryMessageMarkupData;
+ struct HistoryItemCommonFields;
+@@ -57,6 +59,16 @@ public:
+ 	DocumentData *document() const {
+ 		return _document;
+ 	}
++	PhotoData *photo() const {
++		return _photo;
++	}
++	[[nodiscard]] bool entinyCanSendWithoutVia() const;
++	[[nodiscard]] bool entinyHasButtons() const;
++	[[nodiscard]] TextWithEntities entinyWithoutViaText() const;
++	[[nodiscard]] bool entinyContact(
++		QString &firstName,
++		QString &lastName,
++		QString &phone) const;
+ 	const QString &contentUrl() const {
+ 		return _content_url;
+ 	}
+diff --git a/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h b/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
++++ b/Telegram/SourceFiles/inline_bots/inline_bot_send_data.h
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #pragma once
+ 
+ #include "history/history_location_manager.h"
++#include "ui/text/text_entity.h"
+ 
+ #include <memory>
+ 
+@@ -139,6 +140,9 @@ public:
+ 		not_null<History*> history) const override;
+ 
+ 	QString getLayoutDescription(const Result *owner) const override;
++	[[nodiscard]] TextWithEntities entinySummary() const {
++		return _summary;
++	}
+ 
+ private:
+ 	std::shared_ptr<const Iv::RichPage> _page;
+@@ -256,6 +260,15 @@ public:
+ 	SentMessageFields getSentMessageFields() const override;
+ 
+ 	QString getLayoutDescription(const Result *owner) const override;
++	[[nodiscard]] const QString &entinyFirstName() const {
++		return _firstName;
++	}
++	[[nodiscard]] const QString &entinyLastName() const {
++		return _lastName;
++	}
++	[[nodiscard]] const QString &entinyPhone() const {
++		return _phoneNumber;
++	}
+ 
+ private:
+ 	QString _firstName, _lastName, _phoneNumber;
+@@ -288,6 +301,9 @@ public:
+ 	Data::SendError getErrorOnSend(
+ 		const Result *owner,
+ 		not_null<History*> history) const override;
++	[[nodiscard]] TextWithEntities entinyCaption() const {
++		return { _message, _entities };
++	}
+ 
+ private:
+ 	PhotoData *_photo;
+@@ -322,6 +338,9 @@ public:
+ 	Data::SendError getErrorOnSend(
+ 		const Result *owner,
+ 		not_null<History*> history) const override;
++	[[nodiscard]] TextWithEntities entinyCaption() const {
++		return { _message, _entities };
++	}
+ 
+ private:
+ 	DocumentData *_document;
+diff --git a/Telegram/SourceFiles/inline_bots/inline_results_inner.cpp b/Telegram/SourceFiles/inline_bots/inline_results_inner.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/inline_bots/inline_results_inner.cpp
++++ b/Telegram/SourceFiles/inline_bots/inline_results_inner.cpp
+@@ -19,6 +19,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "inline_bots/bot_attach_web_view.h"
+ #include "inline_bots/inline_bot_result.h"
++#include "entiny/chats/entiny_inline_without_via.h"
++#include "entiny/config/entiny_config.h"
+ #include "inline_bots/inline_bot_layout_item.h"
+ #include "lang/lang_keys.h"
+ #include "layout/layout_position.h"
+@@ -89,6 +91,15 @@ Inner::Inner(
+ 		}
+ 	}, lifetime());
+ 
++	::Entiny::Config::SendInlineWithoutVia.changes(
++	) | rpl::on_next([=] {
++		auto isRestricted = (_restrictedLabel != nullptr);
++		if (isRestricted != isRestrictedView()) {
++			auto h = countHeight();
++			if (h != height()) resize(width(), h);
++		}
++	}, lifetime());
++
+ 	sizeValue(
+ 	) | rpl::on_next([=](const QSize &s) {
+ 		_mosaic.setFullWidth(s.width());
+@@ -113,12 +124,15 @@ void Inner::checkRestrictedPeer() {
+ 		const auto error = Data::RestrictionError(
+ 			_inlineQueryPeer,
+ 			ChatRestriction::SendInline);
+-		const auto changed = (_restrictedLabelKey != error.text);
++		const auto blocked = error
++			&& !::Entiny::InlineWithoutVia::Enabled();
++		const auto key = blocked ? error.text : QString();
++		const auto changed = (_restrictedLabelKey != key);
+ 		if (!changed) {
+ 			return;
+ 		}
+-		_restrictedLabelKey = error.text;
+-		if (error) {
++		_restrictedLabelKey = key;
++		if (blocked) {
+ 			const auto window = _controller;
+ 			const auto peer = _inlineQueryPeer;
+ 			_restrictedLabel.create(
+@@ -329,13 +343,28 @@ void Inner::selectInlineResult(
+ 
+ 	if (const auto inlineResult = item->getResult()) {
+ 		if (inlineResult->onChoose(item)) {
+-			_resultSelectedCallback({
+-				.result = std::move(inlineResult),
++			auto chosen = ResultSelected{
++				.result = inlineResult,
+ 				.bot = _inlineBot,
+ 				.options = std::move(options),
+ 				.messageSendingFrom = messageSendingFrom(),
+ 				.open = open,
+-			});
++			};
++			if (::Entiny::InlineWithoutVia::Enabled()
++				&& ::Entiny::InlineWithoutVia::Restricted(_inlineQueryPeer)
++				&& ::Entiny::InlineWithoutVia::CanSend(inlineResult.get())) {
++				::Entiny::InlineWithoutVia::Confirm(
++					_controller->uiShow(),
++					inlineResult.get(),
++					true,
++					[=] {
++						auto copy = chosen;
++						copy.options.hideViaBot = true;
++						_resultSelectedCallback(std::move(copy));
++					});
++				return;
++			}
++			_resultSelectedCallback(std::move(chosen));
+ 		}
+ 	}
+ }
+@@ -409,6 +438,14 @@ void Inner::contextMenuEvent(QContextMenuEvent *e) {
+ 		details,
+ 		SendMenu::DefaultCallback(show, send));
+ 
++	if (const auto result = item->getResult()) {
++		::Entiny::InlineWithoutVia::AddMenuItem(
++			_menu,
++			show,
++			result.get(),
++			send);
++	}
++
+ 	if (!_menu->empty()) {
+ 		_menu->popup(QCursor::pos());
+ 	}

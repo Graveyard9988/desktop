@@ -1,0 +1,246 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:42 +0200
+Subject: retain article drafts locally.
+
+---
+ Telegram/CMakeLists.txt                            |  2 ++
+ Telegram/Resources/langs/lang.strings              |  2 +-
+ Telegram/SourceFiles/apiwrap.cpp                   | 12 ++++++++++++
+ Telegram/SourceFiles/data/data_drafts.cpp          | 14 ++++++++++++++
+ Telegram/SourceFiles/history/history.cpp           | 14 ++++++++++++++
+ .../SourceFiles/iv/editor/iv_editor_session.cpp    | 11 ++++++++---
+ Telegram/SourceFiles/iv/editor/iv_editor_session.h |  1 +
+ Telegram/SourceFiles/storage/storage_account.cpp   |  2 ++
+ 8 files changed, 54 insertions(+), 4 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1231,6 +1231,8 @@ PRIVATE
+     entiny/menu/entiny_menu_order.h
+     entiny/previews/entiny_previews.cpp
+     entiny/previews/entiny_previews.h
++    entiny/privacy/entiny_local_article_drafts.cpp
++    entiny/privacy/entiny_local_article_drafts.h
+     entiny/privacy/entiny_full_wipe.cpp
+     entiny/privacy/entiny_full_wipe.h
+     entiny/privacy/entiny_shadow_ban.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10380,7 +10380,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_multi_account" = "Raises the account limit to 16 without requiring a Telegram Premium subscription.";
+ "lng_entiny_desc_music_sleep_timer" = "Pause playback after 15, 30 or 60 minutes, or stop after the current track, from the player menu.";
+ "lng_entiny_desc_mutual_contact_icon_left" = "Put the mutual contact icon to the left of the avatar.";
+-"lng_entiny_desc_no_cloud_drafts" = "Keeps unsent text drafts on this computer instead of syncing them to Telegram's cloud.";
++"lng_entiny_desc_no_cloud_drafts" = "Keeps unsent text and article drafts on this computer instead of syncing them to Telegram's cloud.";
+ "lng_entiny_desc_no_forward_limit" = "Adds an action to forward all forwardable messages from a chat and select all loaded media.";
+ "lng_entiny_desc_no_forward_selection_cap" = "Removes the 100-item selection cap in chats, shared media and global media search.";
+ "lng_entiny_desc_observe_read_times" = "Saves when this device sees your outgoing messages read and shows that time in message details.";
+diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/apiwrap.cpp
++++ b/Telegram/SourceFiles/apiwrap.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ 
+ #include "entiny/premium/entiny_local_premium.h"
++#include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "entiny/media/entiny_round_video.h"
+ #include "entiny/chats/entiny_inline_without_via.h"
+ #include "entiny/chats/entiny_forward_comment.h"
+@@ -2480,6 +2481,17 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
+ 	if (!explicitlySaveArticle
+ 		&& ::Entiny::Config::NoCloudDrafts.current()
+ 		&& (draft.hasRichMessage() || !draft.textWithTags.text.isEmpty())) {
++		if (draft.hasRichMessage()) {
++			::Entiny::LocalArticleDrafts::Sync(
++				history,
++				topicRootId,
++				monoforumPeerId);
++		} else {
++			::Entiny::LocalArticleDrafts::Clear(
++				history,
++				topicRootId,
++				monoforumPeerId);
++		}
+ 		return 0;
+ 	}
+ 
+diff --git a/Telegram/SourceFiles/data/data_drafts.cpp b/Telegram/SourceFiles/data/data_drafts.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/data/data_drafts.cpp
++++ b/Telegram/SourceFiles/data/data_drafts.cpp
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_changes.h"
+ #include "data/data_session.h"
+ #include "data/data_web_page.h"
++#include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "mainwidget.h"
+ #include "storage/localstorage.h"
+ 
+@@ -108,6 +109,12 @@ void ApplyPeerCloudDraft(
+ 	const auto date = draft.vdate().v;
+ 	if (history->skipCloudDraftUpdate(topicRootId, monoforumPeerId, date)) {
+ 		return;
++	} else if (::Entiny::LocalArticleDrafts::KeepLocal(
++			history,
++			topicRootId,
++			monoforumPeerId,
++			date)) {
++		return;
+ 	}
+ 	const auto richMessage = draft.vrich_message()
+ 		? Iv::ParseRichPage(session, *draft.vrich_message())
+@@ -168,6 +175,7 @@ void ApplyPeerCloudDraft(
+ 
+ 	history->setCloudDraft(std::move(cloudDraft));
+ 	history->applyCloudDraft(topicRootId, monoforumPeerId);
++	::Entiny::LocalArticleDrafts::Sync(history, topicRootId, monoforumPeerId);
+ }
+ 
+ void ClearPeerCloudDraft(
+@@ -179,6 +187,12 @@ void ClearPeerCloudDraft(
+ 	const auto history = session->data().history(peerId);
+ 	if (history->skipCloudDraftUpdate(topicRootId, monoforumPeerId, date)) {
+ 		return;
++	} else if (::Entiny::LocalArticleDrafts::KeepLocal(
++			history,
++			topicRootId,
++			monoforumPeerId,
++			date)) {
++		return;
+ 	}
+ 
+ 	history->clearCloudDraft(topicRootId, monoforumPeerId);
+diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/history/history.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history.cpp
++++ b/Telegram/SourceFiles/history/history.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/ghost/entiny_ghost.h"
++#include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ 
+ #include "history/view/history_view_element.h"
+@@ -397,6 +398,12 @@ void History::setDraftsMap(Data::HistoryDrafts &&map) {
+ 
+ void History::clearDraft(Data::DraftKey key) {
+ 	setDraft(key, nullptr);
++	if (key.isCloud()) {
++		::Entiny::LocalArticleDrafts::Clear(
++			this,
++			key.topicRootId(),
++			key.monoforumPeerId());
++	}
+ }
+ 
+ void History::clearDrafts() {
+@@ -408,6 +415,12 @@ void History::clearDrafts() {
+ 			cloudThread->cloudDraftTextCache().clear();
+ 			cloudThread->updateChatListSortPosition();
+ 		}
++		if (key.isCloud()) {
++			::Entiny::LocalArticleDrafts::Clear(
++				this,
++				key.topicRootId(),
++				key.monoforumPeerId());
++		}
+ 	}
+ }
+ 
+@@ -457,6 +470,7 @@ Data::Draft *History::createCloudDraft(
+ 		thread->updateChatListSortPosition();
+ 	}
+ 
++	::Entiny::LocalArticleDrafts::Sync(this, topicRootId, monoforumPeerId);
+ 	return cloudDraft(topicRootId, monoforumPeerId);
+ }
+ 
+diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
++++ b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "chat_helpers/compose/compose_show.h"
+ #include "core/application.h"
+ #include "entiny/config/entiny_config.h"
++#include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "core/core_settings.h"
+ #include "core/shortcuts.h"
+ #include "data/components/ephemeral_messages.h"
+@@ -611,6 +612,7 @@ public:
+ 					return;
+ 				}
+ 			}
++			::Entiny::LocalArticleDrafts::RestoreHistory(history);
+ 			const auto cloudDraft = history->cloudDraft(
+ 				topicRootId,
+ 				monoforumPeerId);
+@@ -620,6 +622,9 @@ public:
+ 			}
+ 			composeThreadKey = composeKey;
+ 		}
++		if (options.initialPage) {
++			page = std::make_shared<RichPage>(*options.initialPage);
++		}
+ 		if (!fieldText.empty()) {
+ 			auto migrated = SplitTextIntoRichPage(fieldText);
+ 			if (!migrated.blocks.empty()) {
+@@ -4484,8 +4489,7 @@ void ArticleSession::saveRichDraftNow() {
+ 		|| !_windowHost
+ 		|| _submittedPage
+ 		|| _submitApiRequested
+-		|| _closeDraftSaveActive
+-		|| ::Entiny::Config::NoCloudDrafts.current()) {
++		|| _closeDraftSaveActive) {
+ 		return;
+ 	}
+ 	const auto prepared = prepareRichDraftForAutosave();
+@@ -4509,7 +4513,8 @@ void ArticleSession::saveRichDraftNow() {
+ 	}
+ 	_richDraftAutosaveRetryPending = (_session->api().saveDraftToCloud(
+ 		not_null{ thread },
+-		*cloudDraft) == 0);
++		*cloudDraft) == 0)
++		&& !::Entiny::Config::NoCloudDrafts.current();
+ }
+ 
+ void ArticleSession::startCloseWithDraftSave() {
+diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_session.h b/Telegram/SourceFiles/iv/editor/iv_editor_session.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/iv/editor/iv_editor_session.h
++++ b/Telegram/SourceFiles/iv/editor/iv_editor_session.h
+@@ -61,6 +61,7 @@ struct ComposeBoxOptions {
+ 
+ 	Scope scope = Scope::Thread;
+ 	std::shared_ptr<QMimeData> initialPaste;
++	std::shared_ptr<const RichPage> initialPage;
+ 	SubmitPolicy submitPolicy = SubmitPolicy::Immediate;
+ 	Fn<void(TextWithTags)> returnText;
+ 	bool welcomeTemplates = false;
+diff --git a/Telegram/SourceFiles/storage/storage_account.cpp b/Telegram/SourceFiles/storage/storage_account.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/storage/storage_account.cpp
++++ b/Telegram/SourceFiles/storage/storage_account.cpp
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "storage/storage_account.h"
+ 
++#include "entiny/privacy/entiny_local_article_drafts.h"
+ #include "entiny/vault/entiny_vault.h"
+ #include "storage/localstorage.h"
+ #include "storage/storage_domain.h"
+@@ -1595,6 +1596,7 @@ void Account::readDraftsWithCursors(not_null<History*> history) {
+ 			migrated->clearLocalEditDraft(MsgId(), PeerId());
+ 			history->takeLocalDraft(migrated);
+ 		}
++		::Entiny::LocalArticleDrafts::RestoreHistory(history);
+ 	});
+ 
+ 	PeerId peerId = history->peer->id;

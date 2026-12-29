@@ -1,0 +1,183 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:52 +0200
+Subject: use ai for voice transcription.
+
+---
+ Telegram/CMakeLists.txt                        |  2 ++
+ Telegram/Resources/langs/lang.strings          |  3 +++
+ Telegram/SourceFiles/api/api_transcribes.cpp   |  5 +++++
+ Telegram/SourceFiles/api/api_transcribes.h     | 18 ++++++++++++++++++
+ .../view/history_view_transcribe_button.cpp    |  3 +++
+ .../view/media/history_view_document.cpp       |  8 ++++++--
+ .../history/view/media/history_view_gif.cpp    |  4 +++-
+ 7 files changed, 40 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1098,6 +1098,8 @@ PRIVATE
+     entiny/translate/entiny_ai_client.h
+     entiny/translate/entiny_ai_profiles.cpp
+     entiny/translate/entiny_ai_profiles.h
++    entiny/translate/entiny_ai_transcribe.cpp
++    entiny/translate/entiny_ai_transcribe.h
+     entiny/translate/entiny_draft_translation.cpp
+     entiny/translate/entiny_draft_translation.h
+     entiny/plugins/entiny_plugins.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -9928,6 +9928,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
+ "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
+ "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
++"lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
++"lng_entiny_ai_transcribe_failed" = "AI transcription failed";
+ "lng_entiny_ai_allow_insecure" = "Allow insecure AI endpoints";
+ "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
+ "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
+@@ -10108,6 +10110,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_disable_set_reactions" = "Removes the reaction bar from the message menu and disables double-click and hover reactions.";
+ "lng_entiny_desc_fast_file_upload" = "Uses a larger upload window to speed up sending files.";
+ "lng_entiny_desc_force_wallet" = "Shows the Telegram Wallet even when the app configuration marks it unavailable.";
++"lng_entiny_desc_free_transcription" = "Transcribes voice and round video messages through the AI profile assigned to transcription, without Telegram Premium.";
+ "lng_entiny_desc_free_translation" = "Translate entire chats without a Telegram Premium subscription.";
+ "lng_entiny_desc_gallery_round_video" = "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.";
+ "lng_entiny_desc_ghost_chat_indicators" = "Shows an indicator in the chat list and chat header whenever Ghost Mode affects a chat.";
+diff --git a/Telegram/SourceFiles/api/api_transcribes.cpp b/Telegram/SourceFiles/api/api_transcribes.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_transcribes.cpp
++++ b/Telegram/SourceFiles/api/api_transcribes.cpp
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "api/api_transcribes.h"
+ 
++#include "entiny/translate/entiny_ai_transcribe.h"
++
+ #include "apiwrap.h"
+ #include "api/api_text_entities.h"
+ #include "data/data_channel.h"
+@@ -102,6 +104,9 @@ crl::time Transcribes::trialsMaxLengthMs() const {
+ }
+ 
+ void Transcribes::toggle(not_null<HistoryItem*> item) {
++	if (Entiny::AiTranscribe::Toggle(*this, item)) {
++		return;
++	}
+ 	const auto id = item->fullId();
+ 	auto i = _map.find(id);
+ 	if (i == _map.end()) {
+diff --git a/Telegram/SourceFiles/api/api_transcribes.h b/Telegram/SourceFiles/api/api_transcribes.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/api/api_transcribes.h
++++ b/Telegram/SourceFiles/api/api_transcribes.h
+@@ -16,6 +16,18 @@ namespace Main {
+ class Session;
+ } // namespace Main
+ 
++class HistoryItem;
++
++namespace Api {
++class Transcribes;
++} // namespace Api
++
++namespace Entiny::AiTranscribe {
++[[nodiscard]] bool Toggle(
++	Api::Transcribes &transcribes,
++	not_null<HistoryItem*> item);
++} // namespace Entiny::AiTranscribe
++
+ namespace Api {
+ 
+ struct SummaryEntry {
+@@ -60,6 +72,12 @@ public:
+ 	[[nodiscard]] int trialsCount();
+ 	[[nodiscard]] crl::time trialsMaxLengthMs() const;
+ 
++	friend bool Entiny::AiTranscribe::Toggle(
++		Api::Transcribes &transcribes,
++		not_null<HistoryItem*> item);
++
++	Entry &entinyEntry(FullMsgId id) { return _map[id]; }
++
+ private:
+ 	void load(not_null<HistoryItem*> item);
+ 	void summarize(not_null<HistoryItem*> item);
+diff --git a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_transcribe_button.cpp
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/painter.h"
+ #include "ui/rect.h"
+ #include "api/api_transcribes.h"
++#include "entiny/translate/entiny_ai_transcribe.h"
+ #include "apiwrap.h"
+ #include "styles/style_chat.h"
+ #include "window/window_session_controller.h"
+@@ -337,6 +338,8 @@ bool TranscribeButton::hasLock() const {
+ 	const auto transcribes = &session->api().transcribes();
+ 	if (_summarize) {
+ 		return transcribes->summary(_item).premiumRequired;
++	} else if (Entiny::AiTranscribe::CanUse(session)) {
++		return false;
+ 	}
+ 	if (transcribes->freeFor(_item) || transcribes->trialsCount()) {
+ 		return false;
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_media_status.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
++#include "entiny/translate/entiny_ai_transcribe.h"
+ #include "lang/lang_keys.h"
+ #include "lottie/lottie_icon.h"
+ #include "storage/localstorage.h"
+@@ -505,14 +506,17 @@ QSize Document::countOptimalSize() {
+ 		const auto session = &history->session();
+ 		const auto transcribes = &session->api().transcribes();
+ 		const auto media = _parent->data()->media();
++		const auto forkTranscribe = Entiny::AiTranscribe::CanUse(session);
+ 		if ((media && media->ttlSeconds())
+ 			|| IsHostedInstantViewMedia(_parent)
+ 			|| _realParent->isScheduled()
+ 			|| _realParent->isAdminLogEntry()
+-			|| (!session->premium()
++			|| (!forkTranscribe
++				&& !session->premium()
+ 				&& !transcribes->freeFor(_realParent)
+ 				&& !transcribes->trialsSupport())
+-			|| (!session->premium()
++			|| (!forkTranscribe
++				&& !session->premium()
+ 				&& _data->duration() > transcribes->trialsMaxLengthMs())) {
+ 			voice->transcribe = nullptr;
+ 			voice->transcribeText = {};
+diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
++++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/config/entiny_config.h"
+ #include "entiny/chats/entiny_transfer_progress.h"
+ #include "entiny/spoilers/entiny_spoilers.h"
++#include "entiny/translate/entiny_ai_transcribe.h"
+ #include "lang/lang_keys.h"
+ #include "mainwindow.h"
+ #include "main/main_session.h"
+@@ -2780,7 +2781,8 @@ void Gif::ensureTranscribeButton() const {
+ 		&& !_parent->data()->isScheduled()
+ 		&& !_parent->data()->isAdminLogEntry()
+ 		&& (_parent->context() != Context::MediaEditor)
+-		&& (_data->session().premium()
++		&& (Entiny::AiTranscribe::CanUse(&_data->session())
++			|| _data->session().premium()
+ 			|| _data->session().api().transcribes().trialsSupport())) {
+ 		if (!_transcribe) {
+ 			_transcribe = std::make_unique<TranscribeButton>(

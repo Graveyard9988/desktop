@@ -83,6 +83,7 @@ struct Entry {
 		{ u"forward_all"_q, tr::lng_entiny_forward_all, false },
 		{ u"silent_bell"_q, tr::lng_entiny_bell_in_chat_menu, false },
 		{ u"ghost_overrides"_q, tr::lng_entiny_ghost_chat_overrides, false },
+		{ u"read_notify"_q, tr::lng_entiny_notify_on_read, false },
 		{ u"hide_pinned"_q, tr::lng_entiny_hide_pinned_bar, false },
 		{ u"add_folder"_q, tr::lng_filters_menu_add, false },
 		{ u"deleted_archive"_q, tr::lng_entiny_deleted_archive, false },

@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:27:54 +0200
+Subject: add external translation providers and fallback.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         | 15 ++++++++++
+ .../SourceFiles/lang/translate_provider.cpp   | 28 +++++++++++++++++--
+ 3 files changed, 42 insertions(+), 3 deletions(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1100,6 +1100,8 @@ PRIVATE
+     entiny/translate/entiny_ai_profiles.h
+     entiny/translate/entiny_ai_transcribe.cpp
+     entiny/translate/entiny_ai_transcribe.h
++    entiny/translate/entiny_http_translate.cpp
++    entiny/translate/entiny_http_translate.h
+     entiny/translate/entiny_draft_translation.cpp
+     entiny/translate/entiny_draft_translation.h
+     entiny/plugins/entiny_plugins.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -646,6 +646,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_translation_provider" = "Translation provider";
+ "lng_entiny_translation_stock" = "Telegram / Cocoon (default)";
+ "lng_entiny_translation_google" = "Google Translate (sends text to Google)";
++"lng_entiny_translation_libre" = "LibreTranslate (your server)";
++"lng_entiny_translation_cloud" = "Google Cloud Translation (API key)";
++"lng_entiny_translation_mymemory" = "MyMemory (sends text to MyMemory)";
++"lng_entiny_translation_deepl" = "DeepL";
++"lng_entiny_translation_microsoft" = "Microsoft Azure (API key)";
++"lng_entiny_translate_test" = "Test connection";
++"lng_entiny_translate_test_failed" = "Translation test failed";
++"lng_entiny_translate_fallback" = "Switch provider when blocked";
++"lng_entiny_libre_translate_url" = "LibreTranslate server URL";
++"lng_entiny_libre_translate_key" = "LibreTranslate API key (optional)";
++"lng_entiny_google_cloud_translate_key" = "Google Cloud Translation API key";
++"lng_entiny_deepl_translate_key" = "DeepL API key";
++"lng_entiny_microsoft_translate_key" = "Azure Translator API key";
++"lng_entiny_microsoft_translate_region" = "Azure region (optional)";
+ "lng_entiny_show_sensitive" = "Show sensitive media";
+ "lng_entiny_message_details_toggle" = "Message details in the message menu";
+ "lng_entiny_message_details" = "Message details";
+@@ -10124,6 +10138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_ghost_scope_users" = "Apply global Ghost Mode to private chats.";
+ "lng_entiny_desc_ghost_silent" = "Send messages silently in Ghost Mode, except in Saved Messages.";
+ "lng_entiny_desc_ghost_story_alert" = "When ghost mode is on but not hiding story views, ask before opening an unread story.";
++"lng_entiny_desc_google_translate_fallback" = "If Google Translate fails, retry with Bing, then MyMemory. Your text is sent there instead.";
+ "lng_entiny_desc_group_chat_actions" = "Groups entinyGram chat actions such as Ghost Mode overrides and deleted messages into one submenu.";
+ "lng_entiny_desc_hidden_forum_topics" = "Lets you hide selected forum topics locally in the topic list, tabs and side panel and restore them at any time.";
+ "lng_entiny_desc_hide_ads" = "Hides sponsored ads in channels and prevents loading promotional messages.";
+diff --git a/Telegram/SourceFiles/lang/translate_provider.cpp b/Telegram/SourceFiles/lang/translate_provider.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/lang/translate_provider.cpp
++++ b/Telegram/SourceFiles/lang/translate_provider.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/translate_provider.h"
+ #include "main/main_session.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
++#include "entiny/translate/entiny_http_translate.h"
+ 
+ #include "base/options.h"
+ #include "core/application.h"
+@@ -46,9 +47,30 @@ bool UsesGoogleTranslate() {
+ 
+ QString ExternalTranslateKey() {
+ 	const auto urlTemplate = OptionTranslateUrlTemplate.value();
+-	return HasUrlTemplate(urlTemplate)
+-		? urlTemplate
+-		: UsesGoogleTranslate() ? u"google"_q : QString();
++	if (HasUrlTemplate(urlTemplate)) {
++		return urlTemplate;
++	} else if (!::Entiny::Config::ExternalHttpAllowed()) {
++		return {};
++	}
++	const auto provider = ::Entiny::Config::TranslationProvider();
++	if (provider == u"libre"_q
++		&& !::Entiny::Config::LibreTranslateUrl().isEmpty()) {
++		return u"libre"_q;
++	} else if (provider == u"cloud"_q
++		&& !::Entiny::Config::GoogleCloudTranslateKey().isEmpty()) {
++		return u"cloud"_q;
++	} else if (provider == u"mymemory"_q) {
++		return u"mymemory"_q;
++	} else if (provider == u"deepl"_q
++		&& !::Entiny::Config::DeepLTranslateKey().isEmpty()) {
++		return u"deepl"_q;
++	} else if (provider == u"microsoft"_q
++		&& !::Entiny::Config::MicrosoftTranslateKey().isEmpty()) {
++		return u"microsoft"_q;
++	} else if (UsesGoogleTranslate()) {
++		return u"google"_q;
++	}
++	return {};
+ }
+ 
+ std::unique_ptr<TranslateProvider> CreateTranslateProvider(

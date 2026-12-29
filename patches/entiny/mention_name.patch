@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:05 +0200
+Subject: choose the displayed mention name.
+
+---
+ Telegram/CMakeLists.txt                       |  2 ++
+ Telegram/Resources/langs/lang.strings         |  3 +++
+ .../chat_helpers/field_autocomplete.cpp       | 21 ++++++++++++++++++-
+ .../chat_helpers/field_autocomplete.h         |  1 +
+ 4 files changed, 26 insertions(+), 1 deletion(-)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1093,6 +1093,8 @@ PRIVATE
+     entiny/chats/entiny_message_time_style.h
+     entiny/chats/entiny_mention_separator.cpp
+     entiny/chats/entiny_mention_separator.h
++    entiny/chats/entiny_mention_name.cpp
++    entiny/chats/entiny_mention_name.h
+     entiny/chats/entiny_side_button.cpp
+     entiny/chats/entiny_side_button.h
+     entiny/chats/entiny_local_pins.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -866,6 +866,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_mention_sep_space" = "Space (default)";
+ "lng_entiny_mention_sep_custom" = "Custom…";
+ "lng_entiny_mention_sep_hint" = "Separator text";
++"lng_entiny_mention_name_insert" = "Custom name when mentioning from suggestions";
++"lng_entiny_mention_insert_title" = "Insert mention";
+ "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
+ "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
+ "lng_entiny_linked_channel" = "Linked channel in group profiles";
+@@ -10415,6 +10417,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_match_composer_text_size" = "Apply the custom message font size to the input field in new chat views.";
+ "lng_entiny_desc_media_share" = "Adds Share file to the message menu. The photo or file is copied when it is ready so you can paste it into another app.";
+ "lng_entiny_desc_member_messages" = "Adds View messages to the member list menu in groups.";
++"lng_entiny_desc_mention_name_insert" = "Right-click a mention suggestion to insert a custom visible name that still mentions that user.";
+ "lng_entiny_desc_mention_separator" = "Appends a chosen punctuation separator automatically after inserted user mentions.";
+ "lng_entiny_desc_mention_separator_bots" = "Also append the mention separator after bot mentions.";
+ "lng_entiny_desc_menu_clear_cache_enabled" = "Adds a shortcut to clear the current account's media cache from the main menu.";
+diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
++++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.cpp
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "chat_helpers/tabbed_selector.h" // ChatHelpers::FileChosen.
+ #include "core/application.h"
+ #include "core/core_settings.h"
++#include "entiny/chats/entiny_mention_name.h"
+ #include "entiny/chats/entiny_mention_separator.h"
+ #include "entiny/confirm/entiny_confirm.h"
+ #include "data/business/data_shortcut_messages.h"
+@@ -1724,6 +1725,22 @@ void FieldAutocomplete::Inner::mouseReleaseEvent(QMouseEvent *e) {
+ }
+ 
+ void FieldAutocomplete::Inner::contextMenuEvent(QContextMenuEvent *e) {
++	if (::Entiny::Config::MentionNameInsert.current()
++		&& !_mrows->empty()
++		&& (_sel >= 0)
++		&& (_sel < int(_mrows->size()))
++		&& (_down < 0)) {
++		const auto user = _mrows->at(_sel).user;
++		::Entiny::Chats::AskMentionName(_show, user, crl::guard(this, [=](QString name) {
++			_mentionChosen.fire({
++				user,
++				QString(),
++				FieldAutocomplete::ChooseMethod::ByClick,
++				std::move(name),
++			});
++		}));
++		return;
++	}
+ 	if (_sel < 0 || _srows->empty() || _down >= 0) {
+ 		return;
+ 	}
+@@ -2039,7 +2056,9 @@ void InitFieldAutocomplete(
+ 		const auto user = data.user;
+ 		const auto ctrlClick = base::IsCtrlPressed()
+ 			&& data.method == FieldAutocomplete::ChooseMethod::ByClick;
+-		if (data.mention.isEmpty() || ctrlClick) {
++		if (!data.customName.isEmpty()) {
++			field->insertTag(data.customName, PrepareMentionTag(user));
++		} else if (data.mention.isEmpty() || ctrlClick) {
+ 			field->insertTag(
+ 				user->firstName.isEmpty() ? user->name() : user->displayFirstName(),
+ 				PrepareMentionTag(user));
+diff --git a/Telegram/SourceFiles/chat_helpers/field_autocomplete.h b/Telegram/SourceFiles/chat_helpers/field_autocomplete.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/chat_helpers/field_autocomplete.h
++++ b/Telegram/SourceFiles/chat_helpers/field_autocomplete.h
+@@ -79,6 +79,7 @@ public:
+ 		not_null<UserData*> user;
+ 		QString mention;
+ 		ChooseMethod method = ChooseMethod::ByEnter;
++		QString customName;
+ 	};
+ 	struct HashtagChosen {
+ 		QString hashtag;

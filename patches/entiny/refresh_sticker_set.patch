@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:32 +0200
+Subject: refresh sticker sets on demand.
+
+---
+ Telegram/Resources/langs/lang.strings         |  5 +++
+ .../SourceFiles/boxes/sticker_set_box.cpp     | 31 +++++++++++++++++++
+ 2 files changed, 36 insertions(+)
+
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -900,6 +900,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_unlimited_favorite_stickers" = "Keep extra favorite stickers and GIFs on this device";
+ "lng_entiny_download_sticker_pack_zip" = "Download pack as ZIP";
+ "lng_entiny_sticker_pack_zip_failed" = "Failed to download the pack";
++"lng_entiny_refresh_sticker_set_setting" = "Refresh sticker packs from the pack menu";
++"lng_entiny_refresh_sticker_set" = "Refresh";
++"lng_entiny_sticker_set_refreshed" = "Pack updated";
++"lng_entiny_sticker_set_refresh_failed" = "Couldn't refresh the pack";
+ "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
+ "lng_entiny_send_sticker_without_pack" = "Allow sending stickers without their pack";
+ "lng_entiny_send_without_pack" = "Send without pack";
+@@ -10488,6 +10492,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_quote_protected" = "Insert a protected message as a blockquote with the chat name in another chat's input field.";
+ "lng_entiny_desc_read_notifications" = "Alerts when someone reads your messages in a private chat, even if the chat is in the background.";
+ "lng_entiny_desc_read_notifications_picked" = "Limits silent read alerts to chats you pick from the chat menu.";
++"lng_entiny_desc_refresh_sticker_set" = "Adds Refresh to the sticker or emoji pack menu so the pack is loaded again from Telegram.";
+ "lng_entiny_desc_regex_clean" = "Removes text matching your regex rules from displayed messages and captions.";
+ "lng_entiny_desc_regex_hide" = "Hides messages that match your regex rules instead of only cutting the matched text.";
+ "lng_entiny_desc_registration_date" = "Shows an estimated account registration month in user profiles based on the user ID.";
+diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
++++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
+@@ -494,6 +494,7 @@ public:
+ 
+ 	void archiveStickers();
+ 	void entinySavePackZip();
++	void entinyRefreshSet();
+ 
+ 	[[nodiscard]] Data::StickersType setType() const;
+ 
+@@ -662,6 +663,7 @@ private:
+ 	QMargins _padding;
+ 
+ 	mtpRequestId _installRequest = 0;
++	mtpRequestId _entinyRefreshRequest = 0;
+ 
+ 	int _selected = -1;
+ 	bool _addCellHovered = false;
+@@ -860,6 +862,29 @@ void StickerSetBox::Inner::entinySavePackZip() {
+ 		_emoji);
+ }
+ 
++void StickerSetBox::Inner::entinyRefreshSet() {
++	if (_entinyRefreshRequest) {
++		return;
++	}
++	_entinyRefreshRequest = _api.request(MTPmessages_GetStickerSet(
++		Data::InputStickerSet(_input),
++		MTP_int(0)
++	)).done([=](const TLStickerSet &result) {
++		_entinyRefreshRequest = 0;
++		result.match([&](const MTPDmessages_stickerSet &data) {
++			_session->data().stickers().feedSetFull(data);
++			_session->data().stickers().notifyUpdated(setType());
++			applySet(result);
++			_show->showToast(tr::lng_entiny_sticker_set_refreshed(tr::now));
++		}, [&](const MTPDmessages_stickerSetNotModified &) {
++			_show->showToast(tr::lng_entiny_sticker_set_refreshed(tr::now));
++		});
++	}).fail([=] {
++		_entinyRefreshRequest = 0;
++		_show->showToast(tr::lng_entiny_sticker_set_refresh_failed(tr::now));
++	}).send();
++}
++
+ void StickerSetBox::updateTitleAndButtons() {
+ 	setTitle(_inner->title());
+ 	updateButtons();
+@@ -1112,6 +1137,12 @@ void StickerSetBox::updateButtons() {
+ 					tr::lng_context_copy_link(tr::now),
+ 					copyLink,
+ 					&st::menuIconCopy);
++				if (::Entiny::Config::RefreshStickerSet.current()) {
++					raw->addAction(
++						tr::lng_entiny_refresh_sticker_set(tr::now),
++						[=] { _inner->entinyRefreshSet(); },
++						&st::menuIconRestore);
++				}
+ 				if (::Entiny::Config::StickerPackZip.current()) {
+ 					raw->addAction(
+ 						tr::lng_entiny_download_sticker_pack_zip(tr::now),

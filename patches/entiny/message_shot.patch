@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:07 +0200
+Subject: save selected messages as an image.
+
+---
+ Telegram/CMakeLists.txt                                |  2 ++
+ Telegram/Resources/langs/lang.strings                  |  2 ++
+ Telegram/SourceFiles/history/history_inner_widget.cpp  |  9 +++++++++
+ .../history/view/history_view_context_menu.cpp         | 10 ++++++++++
+ 4 files changed, 23 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1161,6 +1161,8 @@ PRIVATE
+     entiny/chats/entiny_long_messages.h
+     entiny/chats/entiny_forward_comment.cpp
+     entiny/chats/entiny_forward_comment.h
++    entiny/chats/entiny_message_shot.cpp
++    entiny/chats/entiny_message_shot.h
+     entiny/chats/entiny_currency_lens.cpp
+     entiny/chats/entiny_currency_lens.h
+     entiny/chats/entiny_conversion_progress.h
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -10029,6 +10029,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_select_loaded" = "Select all loaded messages";
+ "lng_entiny_hide_send_as" = "Send as button in the message field";
+ "lng_entiny_selection_no_quote_button" = "No-quote forward button in message selection";
++"lng_entiny_message_shot" = "Save as picture";
+ "lng_entiny_input_actions" = "Find and replace and link previews in the input menu";
+ "lng_entiny_find_replace" = "Find and replace";
+ "lng_entiny_find_text" = "Find text";
+@@ -10426,6 +10427,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_message_calculator" = "A message like =2+2*3 is sent as 2+2*3 = 8, calculated on this device.";
+ "lng_entiny_desc_message_details" = "Adds a Message Details item to the message menu with copyable IDs, dates and file info.";
+ "lng_entiny_desc_message_insights" = "Includes forward, reply and boost counts, media order and processing flags in message details.";
++"lng_entiny_desc_message_shot" = "Select messages, then turn them into a picture from the selection menu.";
+ "lng_entiny_desc_multi_account" = "Raises the account limit to 16 without requiring a Telegram Premium subscription.";
+ "lng_entiny_desc_music_sleep_timer" = "Pause playback after 15, 30 or 60 minutes, or stop after the current track, from the player menu.";
+ "lng_entiny_desc_mutual_contact_icon_left" = "Put the mutual contact icon to the left of the avatar.";
+diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/history_inner_widget.cpp
++++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
+ #include "entiny/privacy/entiny_shadow_ban.h"
+ #include "entiny/chats/entiny_message_details.h"
++#include "entiny/chats/entiny_message_shot.h"
+ #include "entiny/edits/entiny_edits.h"
+ #include "entiny/edits/entiny_local_edit.h"
+ #include "entiny/restrictions/entiny_protected_quote.h"
+@@ -3947,6 +3948,14 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 		}
+ 	}
+ 
++	if (isUponSelected > 1
++		&& ::Entiny::Config::MessageShot.current()
++		&& !hasCopyRestrictionForSelected()) {
++		::Entiny::MessageShot::AddAction(
++			_menu.get(),
++			_controller,
++			getSelectedItems());
++	}
+ 	if (isUponSelected != 2 && isUponSelected != -2) {
+ 		::Entiny::LocalHide::AddAction(
+ 			_menu.get(),
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/chats/entiny_bookmarks.h"
+ #include "entiny/chats/entiny_currency_lens.h"
+ #include "entiny/chats/entiny_media_share.h"
++#include "entiny/chats/entiny_message_shot.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+@@ -2035,6 +2036,15 @@ void FillContextMenuItems(
+ 				request.item);
+ 		}
+ 	}
++	if (request.overSelection
++		&& !request.selectedItems.empty()
++		&& ::Entiny::Config::MessageShot.current()
++		&& !list->hasCopyRestrictionForSelected()) {
++		::Entiny::MessageShot::AddAction(
++			result,
++			list->controller(),
++			ExtractIdsList(request.selectedItems));
++	}
+ 
+ 	const auto wasAmount = result->actions().size();
+ 	if (const auto textItem = view ? view->textItem() : item) {

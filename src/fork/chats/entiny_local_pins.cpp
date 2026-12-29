@@ -9,6 +9,10 @@
 #include "entiny/config/entiny_config.h"
 #include "entiny/vault/entiny_vault_file.h"
 #include "history/history.h"
+#include "lang/lang_keys.h"
+#include "mainwidget.h"
+#include "ui/boxes/confirm_box.h"
+#include "window/window_session_controller.h"
 
 #include <crl/crl_on_main.h>
 #include <limits>
@@ -143,7 +147,7 @@ void PruneFilters(not_null<Main::Session*> session) {
 		return;
 	}
 	auto valid = std::set<qint64>{ 0, kArchive };
-	for (const auto &filter : filters.list()) {
+	for (const auto &filter : filters.displayList()) {
 		valid.insert(filter.id());
 	}
 	if (std::erase_if(store->pins, [&](const auto &p) {
@@ -234,6 +238,32 @@ bool Add(not_null<History*> history, FilterId filter) {
 	store->pins[KeyFor(history, filter)] = Pin{ hash, ++store->last, true };
 	store->file.changed();
 	history->entinyRefreshLocalPin(true);
+	return true;
+}
+
+bool OfferLimitHint(
+		not_null<Window::SessionController*> controller,
+		not_null<History*> history,
+		FilterId filter,
+		Fn<void()> onToggled) {
+	if (Config::UnlimitedPinnedChats.current()) {
+		return false;
+	}
+	controller->show(Ui::MakeConfirmBox({
+		.text = tr::lng_entiny_pin_limit_text(),
+		.confirmed = [=](Fn<void()> &&close) {
+			close();
+			Config::UnlimitedPinnedChats.set(true);
+			if (Add(history, filter)) {
+				controller->content()->dialogsToUp();
+				if (onToggled) {
+					onToggled();
+				}
+			}
+		},
+		.confirmText = tr::lng_entiny_pin_limit_enable(),
+		.title = tr::lng_entiny_pin_limit_title(),
+	}));
 	return true;
 }
 

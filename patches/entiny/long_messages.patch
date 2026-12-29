@@ -1,0 +1,180 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:29:58 +0200
+Subject: collapse long messages with an expand action.
+
+---
+ Telegram/CMakeLists.txt                           |  2 ++
+ Telegram/Resources/langs/lang.strings             |  3 +++
+ Telegram/SourceFiles/core/click_handler_types.cpp | 15 +++++++++++++++
+ .../history/view/history_view_element.cpp         |  5 +++++
+ .../history/view/history_view_element.h           | 10 ++++++++++
+ Telegram/SourceFiles/main/main_session.cpp        |  2 ++
+ 6 files changed, 37 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1153,6 +1153,8 @@ PRIVATE
+     entiny/chats/entiny_message_details.h
+     entiny/chats/entiny_long_captions.cpp
+     entiny/chats/entiny_long_captions.h
++    entiny/chats/entiny_long_messages.cpp
++    entiny/chats/entiny_long_messages.h
+     entiny/chats/entiny_forward_comment.cpp
+     entiny/chats/entiny_forward_comment.h
+     entiny/chats/entiny_currency_lens.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -827,6 +827,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
+ "lng_entiny_forward_comment_after" = "Send comment after forwarded messages";
+ "lng_entiny_hide_bubble_tails" = "Bubble tails";
++"lng_entiny_collapse_long_messages" = "Shorten long messages";
++"lng_entiny_show_more" = "Show more";
+ "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
+ "lng_entiny_mention_separator" = "Append a separator after mentions";
+ "lng_entiny_mention_separator_picker" = "Separator after mention";
+@@ -10250,6 +10252,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_chats_stop_autoplay" = "Stops playback at the end of a track or voice message instead of starting the next one.";
+ "lng_entiny_desc_chats_unread_top" = "Moves unread chats with notifications enabled above read chats in the chat list.";
+ "lng_entiny_desc_clean_media_metadata" = "Remove location, camera and date tags from JPEG, PNG, WebP, MP4 and MOV copies, including documents. HEIC, HEIF and AVIF still images up to 64 MiB are supported. Unsupported layouts cannot be sent with cleaning on.";
++"lng_entiny_desc_collapse_long_messages" = "Shows only the beginning of long messages and posts. Tap the link at the end of the text to read the rest.";
+ "lng_entiny_desc_compact_edited" = "Shows a small pencil icon instead of the word \"edited\" next to the timestamp.";
+ "lng_entiny_desc_confirm_bot_commands" = "Asks for confirmation before sending a tapped bot command from a message or the bot menu.";
+ "lng_entiny_desc_confirm_gifs" = "Asks for confirmation before sending a GIF.";
+diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/SourceFiles/core/click_handler_types.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/core/click_handler_types.cpp
++++ b/Telegram/SourceFiles/core/click_handler_types.cpp
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/unixtime.h"
+ #include "entiny/chats/entiny_chats.h"
+ #include "entiny/chats/entiny_currency_lens.h"
++#include "entiny/chats/entiny_long_messages.h"
+ #include "entiny/confirm/entiny_confirm.h"
+ #include "entiny/links/entiny_link_mismatch.h"
+ #include "lang/lang_keys.h"
+@@ -536,6 +537,20 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+ 		return;
+ 	}
+ 
++	if (url.startsWith(u"internal:entiny_show_more"_q, Qt::CaseInsensitive)) {
++		const auto my = context.value<ClickHandlerContext>();
++		const auto controller = my.sessionWindow.get();
++		const auto use = controller
++			? controller
++			: Core::App().activeWindow()
++			? Core::App().activeWindow()->sessionController()
++			: nullptr;
++		if (use) {
++			::Entiny::LongMessages::Expand(my.itemId, &use->session());
++		}
++		return;
++	}
++
+ 	if (url.startsWith(u"internal:entiny_currency_lens"_q, Qt::CaseInsensitive)) {
+ 		const auto my = context.value<ClickHandlerContext>();
+ 		const auto controller = my.sessionWindow.get();
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_element.h"
+ 
+ #include "entiny/config/entiny_config.h"
++#include "entiny/chats/entiny_long_messages.h"
+ #include "entiny/premium/entiny_local_premium.h"
+ 
+ #include "apiwrap.h"
+@@ -1659,6 +1660,7 @@ bool Element::isHidden() const {
+ void Element::overrideMedia(std::unique_ptr<Media> media) {
+ 	Expects(!history()->owner().groups().find(data()));
+ 
++	_flags &= ~Flag::EntinyCollapsed;
+ 	_text = Ui::Text::String(st::msgMinWidth);
+ 	invalidateTextSizeCache();
+ 
+@@ -1902,6 +1904,7 @@ int Element::textHeightFor(int textWidth) const {
+ 		return 0;
+ 	}
+ 	const_cast<Element*>(this)->validateText();
++	::Entiny::LongMessages::Apply(const_cast<Element*>(this), textWidth);
+ 	if (_textWidth != textWidth) {
+ 		_textWidth = textWidth;
+ 		if (const auto rich = const_cast<Element*>(this)->richpage()) {
+@@ -2313,6 +2316,7 @@ void Element::validateText() {
+ void Element::setTextWithLinks(
+ 		const TextWithEntities &text,
+ 		const std::vector<ClickHandlerPtr> &links) {
++	_flags &= ~Flag::EntinyCollapsed;
+ 	const auto context = Core::TextContext({
+ 		.session = &history()->session(),
+ 		.repaint = [=] { customEmojiRepaint(); },
+@@ -3148,6 +3152,7 @@ void Element::itemTextUpdated() {
+ 	}
+ 	_flags &= ~Flag::SummaryShown;
+ 	clearSpecialOnlyEmoji();
++	_flags &= ~Flag::EntinyCollapsed;
+ 	_text = Ui::Text::String(st::msgMinWidth);
+ 	invalidateTextSizeCache();
+ 	if (_media && !data()->media()) {
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.h b/Telegram/SourceFiles/history/view/history_view_element.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.h
++++ b/Telegram/SourceFiles/history/view/history_view_element.h
+@@ -22,6 +22,14 @@ struct PreparedServiceText;
+ struct HistoryMessageReplyMarkup;
+ class ReplyKeyboard;
+ 
++namespace HistoryView {
++class Element;
++}
++
++namespace Entiny::LongMessages {
++void Apply(not_null<HistoryView::Element*> view, int width);
++}
++
+ namespace Data {
+ class Thread;
+ struct Reaction;
+@@ -453,6 +461,7 @@ public:
+ 		MediaOverriden           = 0x0800,
+ 		HeavyCustomEmoji         = 0x1000,
+ 		SummaryShown             = 0x2000,
++		EntinyCollapsed          = 0x4000,
+ 	};
+ 	using Flags = base::flags<Flag>;
+ 	friend inline constexpr auto is_flag_type(Flag) { return true; }
+@@ -851,6 +860,7 @@ private:
+ 	}
+ 
+ 	void refreshMedia(Element *replacing);
++	friend void Entiny::LongMessages::Apply(not_null<Element*>, int);
+ 	void setTextWithLinks(
+ 		const TextWithEntities &text,
+ 		const std::vector<ClickHandlerPtr> &links = {});
+diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/main/main_session.cpp
++++ b/Telegram/SourceFiles/main/main_session.cpp
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/folders/entiny_local_folders.h"
+ #include "entiny/folders/entiny_system_folders.h"
+ #include "entiny/chats/entiny_channel_preview.h"
++#include "entiny/chats/entiny_long_messages.h"
+ 
+ #include "apiwrap.h"
+ #include "api/api_peer_colors.h"
+@@ -215,6 +216,7 @@ Session::Session(
+ 	::Entiny::CurrencyLens::Start(this);
+ 	::Entiny::LocalPremium::Start(this);
+ 	::Entiny::ChannelPreview::Start(this);
++	::Entiny::LongMessages::Start(this);
+ 
+ 	_api->requestTermsUpdate();
+ 	_api->requestFullPeer(_user);

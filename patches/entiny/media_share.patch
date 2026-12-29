@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Oleksii Kulinich <entaytion@gmail.com>
+Date: Tue, 29 Dec 2026 11:30:03 +0200
+Subject: copy message media to the clipboard.
+
+---
+ Telegram/CMakeLists.txt                                    | 2 ++
+ Telegram/Resources/langs/lang.strings                      | 5 +++++
+ .../SourceFiles/history/view/history_view_context_menu.cpp | 7 +++++++
+ 3 files changed, 14 insertions(+)
+
+diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
+index 0000000..0000000 100644
+--- a/Telegram/CMakeLists.txt
++++ b/Telegram/CMakeLists.txt
+@@ -1070,6 +1070,8 @@ PRIVATE
+     entiny/chats/entiny_channel_preview.h
+     entiny/chats/entiny_attach_saved.cpp
+     entiny/chats/entiny_attach_saved.h
++    entiny/chats/entiny_media_share.cpp
++    entiny/chats/entiny_media_share.h
+     entiny/chats/entiny_inline_without_via.cpp
+     entiny/chats/entiny_inline_without_via.h
+     entiny/chats/entiny_merge_messages.cpp
+diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
+index 0000000..0000000 100644
+--- a/Telegram/Resources/langs/lang.strings
++++ b/Telegram/Resources/langs/lang.strings
+@@ -654,6 +654,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_attach_saved_messages" = "Saved Messages in attachments";
+ "lng_entiny_attach_saved" = "Saved Messages";
+ "lng_entiny_attach_saved_empty" = "No files, photos, videos or music in Saved Messages.";
++"lng_entiny_media_share" = "Share file";
++"lng_entiny_media_share_copied" = "File copied. Paste it into another app.";
++"lng_entiny_media_share_saving" = "Saving the file. It will be copied when it is ready.";
++"lng_entiny_media_share_failed" = "Could not share the file";
+ "lng_entiny_send_without_via" = "Send without via";
+ "lng_entiny_send_without_via_confirm" = "Send this result as a regular message (without \"via\")?";
+ "lng_entiny_send_without_via_restricted" = "Inline bots are restricted in this chat. Send this result as a regular message instead?";
+@@ -10409,6 +10413,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_entiny_desc_mass_delete" = "Adds actions to delete all profile photos, your messages in a chat, or your reactions.";
+ "lng_entiny_desc_mass_delete_photos" = "Delete every profile photo on this account.";
+ "lng_entiny_desc_match_composer_text_size" = "Apply the custom message font size to the input field in new chat views.";
++"lng_entiny_desc_media_share" = "Adds Share file to the message menu. The photo or file is copied when it is ready so you can paste it into another app.";
+ "lng_entiny_desc_member_messages" = "Adds View messages to the member list menu in groups.";
+ "lng_entiny_desc_mention_separator" = "Appends a chosen punctuation separator automatically after inserted user mentions.";
+ "lng_entiny_desc_mention_separator_bots" = "Also append the mention separator after bot mentions.";
+diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
+@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/restrictions/entiny_media_resend.h"
+ #include "entiny/chats/entiny_bookmarks.h"
+ #include "entiny/chats/entiny_currency_lens.h"
++#include "entiny/chats/entiny_media_share.h"
+ #include "entiny/chats/entiny_text_cleaner.h"
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "entiny/saving/entiny_saving.h"
+@@ -2027,6 +2028,12 @@ void FillContextMenuItems(
+ 			result,
+ 			list->controller(),
+ 			request.item);
++		if (request.item && !list->hasCopyMediaRestriction(request.item)) {
++			::Entiny::MediaShare::AddAction(
++				result,
++				list->controller(),
++				request.item);
++		}
+ 	}
+ 
+ 	const auto wasAmount = result->actions().size();
