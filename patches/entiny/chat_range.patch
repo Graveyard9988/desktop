@@ -6,11 +6,13 @@ Subject: select loaded messages between selected items in chats and topics.
 ---
  Telegram/CMakeLists.txt                       |  1 +
  Telegram/Resources/langs/lang.strings         |  2 +-
- .../history/history_inner_widget.cpp          | 30 +++++++++++++++++++
- .../view/history_view_context_menu.cpp        |  5 ++++
- .../history/view/history_view_list_widget.cpp | 26 ++++++++++++++++
+ .../history/history_inner_widget.cpp          | 36 +++++++++++++++++++
+ .../view/history_view_context_menu.cpp        |  5 +++
+ .../history/view/history_view_element.cpp     |  7 ++--
+ .../history/view/history_view_element.h       |  1 +
+ .../history/view/history_view_list_widget.cpp | 32 +++++++++++++++++
  .../history/view/history_view_list_widget.h   |  2 ++
- 6 files changed, 65 insertions(+), 1 deletion(-)
+ 8 files changed, 83 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
@@ -49,7 +51,7 @@ index 0000000..0000000 100644
  #include "entiny/config/entiny_config.h"
  
  #include "api/api_polls.h"
-@@ -3955,6 +3956,35 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3955,6 +3956,41 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  		}
  	}
  
@@ -64,6 +66,12 @@ index 0000000..0000000 100644
 +			if (!history) continue;
 +			for (const auto &block : history->blocks) {
 +				for (const auto &view : block->messages) {
++					if (range.done()) {
++						return range.take();
++					}
++					if (view->entinyFiltered()) {
++						continue;
++					}
 +					const auto item = view->data();
 +					range.visit(item, _selected.contains(item), item->canBeSelected());
 +				}
@@ -101,6 +109,36 @@ index 0000000..0000000 100644
  	menu->addAction(tr::lng_context_clear_selection(tr::now), [=] {
  		list->cancelSelection();
  	}, &st::menuIconSelect);
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegram/SourceFiles/history/view/history_view_element.cpp
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
+@@ -1652,8 +1652,11 @@ bool Element::isHiddenByGroup() const {
+ }
+ 
+ bool Element::isHidden() const {
+-	return isHiddenByGroup()
+-		|| ::Entiny::LocalHide::IsHidden(data())
++	return isHiddenByGroup() || entinyFiltered();
++}
++
++bool Element::entinyFiltered() const {
++	return ::Entiny::LocalHide::IsHidden(data())
+ 		|| ::Entiny::LocalHide::IsBlockedInGroup(data())
+ 		|| ::Entiny::ShadowBan::IsHidden(data())
+ 		|| ::Entiny::TextCleaner::Hides(data())
+diff --git a/Telegram/SourceFiles/history/view/history_view_element.h b/Telegram/SourceFiles/history/view/history_view_element.h
+index 0000000..0000000 100644
+--- a/Telegram/SourceFiles/history/view/history_view_element.h
++++ b/Telegram/SourceFiles/history/view/history_view_element.h
+@@ -525,6 +525,7 @@ public:
+ 	[[nodiscard]] virtual bool bottomInfoIsWide() const;
+ 
+ 	[[nodiscard]] bool isHiddenByGroup() const;
++	[[nodiscard]] bool entinyFiltered() const;
+ 	[[nodiscard]] virtual bool isHidden() const;
+ 
+ 	[[nodiscard]] bool isIsolatedEmoji() const {
 diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
@@ -113,7 +151,7 @@ index 0000000..0000000 100644
  #include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_deleted.h"
  
-@@ -2278,6 +2279,31 @@ bool ListWidget::canSelectItemsUpTo(not_null<HistoryItem*> item) const {
+@@ -2278,6 +2279,37 @@ bool ListWidget::canSelectItemsUpTo(not_null<HistoryItem*> item) const {
  	return !hasSelectRestriction() && !selectionUpTo(item).empty();
  }
  
@@ -126,6 +164,12 @@ index 0000000..0000000 100644
 +	auto range = ::Entiny::SelectionRange<not_null<HistoryItem*>>(
 +		int(_selected.size()), selectionLimit());
 +	for (const auto &view : _items) {
++		if (range.done()) {
++			return range.take();
++		}
++		if (view->entinyFiltered()) {
++			continue;
++		}
 +		const auto item = view->data();
 +		range.visit(item, _selected.contains(item->fullId()),
 +			_delegate->listIsItemGoodForSelection(item));

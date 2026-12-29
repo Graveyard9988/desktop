@@ -13,8 +13,12 @@ public:
 	, _capacity(limit - selected) {
 	}
 
+	[[nodiscard]] bool done() const {
+		return _remaining <= 0 || _capacity < 0;
+	}
+
 	void visit(Item item, bool selected, bool eligible) {
-		if (_remaining <= 0 || _capacity < 0) {
+		if (done()) {
 			return;
 		}
 		if (selected) {
