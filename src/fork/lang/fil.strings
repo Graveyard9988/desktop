@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Panatilihin ang mga nakaraang larawan ng contact";
 "lng_entiny_contact_changes" = "Mga pagbabago sa contact";
 "lng_entiny_contact_changes_empty" = "Wala pang mga pagbabagong na-save para sa contact na ito";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Nabago ang larawan sa profile";
 "lng_entiny_contact_first" = "Pangalan";
 "lng_entiny_contact_last" = "Apelyido";
@@ -1152,7 +1152,7 @@
 "lng_entiny_desc_zalgo_filter" = "Nililimitahan ang mga stacked mark sa mga mensahe, pangalan, preview at notification nang hindi binabago ang orihinal na text.";
 "lng_entiny_copy_markdown" = "Kopyahin bilang Markdown";
 "lng_entiny_multi_stash" = "Panatilihin ang maraming draft sa memorya";
-"lng_entiny_desc_multi_stash" = "Ang Ctrl+S ay nagse-save ng hanggang tatlong draft na may mga attachment sa bawat chat o paksa hanggang sa lumabas. I-right-click ang stash button para pumili ng draft.";
+"lng_entiny_desc_multi_stash" = "Pindutin ang Ctrl+S para magtago ng hanggang tatlong draft na may mga attachment sa bawat chat o paksa hanggang sa isara ang app. I-right-click ang button ng mga draft para pumili ng draft.";
 "lng_entiny_stash_full" = "Na-save na ang tatlong draft. I-restore o tanggalin muna ang isa.";
 "lng_entiny_stash_busy" = "Ibalik sa isang walang laman na field ng mensahe.";
 "lng_entiny_voice_effects" = "Mga epekto ng mensahe ng boses";

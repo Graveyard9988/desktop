@@ -51,8 +51,28 @@ const tags = (value) => (value.match(/\{[a-z_]+\}/g) ?? []).sort().join();
 
 const source = read('worktree/Telegram/Resources/langs/lang.strings');
 const errors = [];
+const rtl = new Set(['ar', 'ckb', 'fa', 'ps', 'ur']);
 for (const language of languages) {
 	const translated = read(`src/fork/lang/${language}.strings`);
+	if (additions.includes(language)) {
+		// Isolate each name so a pair of opposite-direction names cannot swap.
+		const arrow = rtl.has(language) ? '←' : '→';
+		const change = `{field}: \u2068{old}\u2069 ${arrow} \u2068{new}\u2069`;
+		if (translated.get('lng_entiny_contact_change_line') !== change) {
+			errors.push(`${language}: check contact change direction and name isolation`);
+		}
+		for (const [key, text] of translated) {
+			if (!text.trim() || text.includes('\uFFFD')) {
+				errors.push(`${language}: empty or corrupted string in ${key}`);
+			}
+			// A leading Latin brand or shortcut can flip Qt's auto direction.
+			const plain = text.replace(/\{[a-z_]+\}/g, '');
+			if (rtl.has(language) && /\p{Script=Arabic}/u.test(plain)
+				&& /^[^\p{L}\u200F]*[A-Za-z]/u.test(plain)) {
+				errors.push(`${language}: missing RTL mark before Latin prefix in ${key}`);
+			}
+		}
+	}
 	for (const [key, value] of source) {
 		if (!translated.has(key)) {
 			errors.push(`${language}: missing ${key}`);

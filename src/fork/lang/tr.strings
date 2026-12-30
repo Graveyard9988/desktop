@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Önceki kişi fotoğraflarını sakla";
 "lng_entiny_contact_changes" = "Kişi değişiklikleri";
 "lng_entiny_contact_changes_empty" = "Bu kişi için henüz hiçbir değişiklik kaydedilmedi";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Profil fotoğrafı değiştirildi";
 "lng_entiny_contact_first" = "Ad";
 "lng_entiny_contact_last" = "Soyadı";
@@ -1157,11 +1157,11 @@
 "lng_entiny_stash_busy" = "Boş bir mesaj alanına geri yükleyin.";
 "lng_entiny_voice_effects" = "Sesli mesaj efektleri";
 "lng_entiny_voice_original" = "Orijinal ses";
-"lng_entiny_voice_echo" = "yankı";
-"lng_entiny_voice_robot" = "robot";
+"lng_entiny_voice_echo" = "Yankı";
+"lng_entiny_voice_robot" = "Robot";
 "lng_entiny_voice_radio" = "Radyo";
 "lng_entiny_voice_tremolo" = "Tremolo";
 "lng_entiny_voice_working" = "Sesli mesaj işleniyor…";
-"lng_entiny_voice_failed" = "Efekt kullanılamıyor. Önceki ses tutuldu.";
+"lng_entiny_voice_failed" = "Efekt uygulanamadı. Önceki ses korundu.";
 "lng_entiny_voice_hint" = "Ses efektleri için Oynat'a sağ tıklayın";
 "lng_entiny_voice_effects_about" = "Göndermeden önce önizleyin. Bir efekt seçmek veya orijinali geri yüklemek için Oynat'a sağ tıklayın. Kaydı sürdürmek efekti sıfırlar.";

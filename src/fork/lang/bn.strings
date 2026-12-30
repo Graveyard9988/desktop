@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "আগের যোগাযোগের ছবি রাখুন";
 "lng_entiny_contact_changes" = "যোগাযোগ পরিবর্তন";
 "lng_entiny_contact_changes_empty" = "এই পরিচিতির জন্য এখনো কোনো পরিবর্তন সংরক্ষিত হয়নি";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "প্রোফাইল ফটো পরিবর্তন করা হয়েছে";
 "lng_entiny_contact_first" = "প্রথম নাম";
 "lng_entiny_contact_last" = "পদবি";

@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "以前の連絡先の写真を保存する";
 "lng_entiny_contact_changes" = "連絡先の変更";
 "lng_entiny_contact_changes_empty" = "この連絡先にはまだ変更が保存されていません";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "プロフィール写真が変更されました";
 "lng_entiny_contact_first" = "名";
 "lng_entiny_contact_last" = "姓";

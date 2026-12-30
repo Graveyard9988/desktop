@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Алдыңғы контакт фотосуреттерін сақтаңыз";
 "lng_entiny_contact_changes" = "Контакт өзгерістері";
 "lng_entiny_contact_changes_empty" = "Бұл контакт үшін әлі ешқандай өзгерістер сақталмады";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Профиль суреті өзгертілді";
 "lng_entiny_contact_first" = "Аты";
 "lng_entiny_contact_last" = "Фамилия";

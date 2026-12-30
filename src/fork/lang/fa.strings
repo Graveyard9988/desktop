@@ -4,7 +4,7 @@
 "lng_entiny_login_bot_token_hint" = "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11";
 "lng_entiny_login_tdata" = "وارد کردن TData";
 "lng_entiny_login_tdata_passcode" = "رمز عبور محلی";
-"lng_entiny_login_tdata_failed" = "نمی توان این پوشه TData را خواند.";
+"lng_entiny_login_tdata_failed" = "خواندن این پوشهٔ TData ممکن نیست.";
 "lng_entiny_login_tdata_account#one" = "حساب {index}";
 "lng_entiny_login_tdata_account#other" = "حساب {index}";
 "lng_entiny_login_auth_key" = "ورود با کلید احراز هویت";
@@ -18,8 +18,8 @@
 "lng_entiny_unreleased" = "منتشرنشده";
 "lng_entiny_release_notes_empty" = "هیچ یادداشت انتشار موجود نیست";
 "lng_entiny_about" = "درباره";
-"lng_entiny_about_text1" = "برنامه پیام رسانی رایگان غیر رسمی بر اساس {api_link}\nبرای سرعت و امنیت، ساخته شده بر روی Telegram Desktop.";
-"lng_entiny_about_text2" = "این نرم افزار تحت مجوز {gpl_link} نسخه 3 است.\nکد منبع در {github_link} موجود است.";
+"lng_entiny_about_text1" = "پیام‌رسان رایگان و غیررسمی مبتنی بر {api_link}\nساخته‌شده بر پایهٔ Telegram Desktop برای سرعت و امنیت بیشتر.";
+"lng_entiny_about_text2" = "این نرم‌افزار تحت مجوز {gpl_link} نسخهٔ ۳ منتشر شده است.\nکد منبع در {github_link} در دسترس است.";
 "lng_entiny_about_text3" = "برای به‌روزرسانی، {channel_link} را دنبال کنید.";
 "lng_entiny_about_text3_channel" = "کانال entinyGram";
 "lng_entiny_proxy_page" = "پروکسی";
@@ -122,7 +122,7 @@
 "lng_entiny_proxy_section" = "پروکسی";
 "lng_entiny_chat_background" = "پس زمینه چت";
 "lng_entiny_premium_access" = "آنلاک پریمیوم";
-"lng_entiny_local_premium" = "Premium تلگرام محلی";
+"lng_entiny_local_premium" = "تلگرام پریمیوم محلی";
 "lng_entiny_local_custom_emoji" = "ایموجی سفارشی محلی";
 "lng_entiny_local_custom_emoji_info" = "ایموجی‌های ممتاز را به عنوان پیوندهای مخفی ارسال می‌کند تا سایر مشتریان همچنان بتوانند آنها را نشان دهند. جفت شدن با Local Telegram Premium.";
 "lng_entiny_mention_separator_bots" = "جداکننده را برای ربات‌ها اعمال کنید";
@@ -170,10 +170,10 @@
 "lng_entiny_local_names_import_failed" = "هیچ نام محلی معتبری برای وارد کردن وجود ندارد.";
 "lng_entiny_save_user_info" = "ذخیره اطلاعات کاربر";
 "lng_entiny_save_user_info_info" = "کشور تلفن و گزارشی از تغییرات نام، نام کاربری، بیوگرافی و عکس را پس از اینکه سرور بازگرداندن آنها را متوقف کند، حفظ می‌کند.";
-"lng_entiny_save_contact_photos" = "عکس‌های مخاطب قبلی را نگه دارید";
-"lng_entiny_contact_changes" = "تغییرات تماس";
+"lng_entiny_save_contact_photos" = "نگهداری عکس‌های قبلی مخاطب";
+"lng_entiny_contact_changes" = "تغییرات مخاطب";
 "lng_entiny_contact_changes_empty" = "هنوز هیچ تغییری برای این مخاطب ذخیره نشده است";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ ← ⁨{new}⁩";
 "lng_entiny_contact_photo" = "عکس پروفایل تغییر کرد";
 "lng_entiny_contact_first" = "نام کوچک";
 "lng_entiny_contact_last" = "نام خانوادگی";
@@ -246,11 +246,11 @@
 "lng_entiny_local_hide" = "تا زمانی که ترک کنی پنهان شو";
 "lng_entiny_show_mutual_contact_in_chats" = "در لیست اعضا";
 "lng_entiny_mutual_contact_icon_left" = "قبل از آواتار";
-"lng_entiny_mutual_contact_section" = "تماس‌های متقابل";
+"lng_entiny_mutual_contact_section" = "مخاطبان متقابل";
 "lng_entiny_show_mutual_contact_icon" = "نماد در مخاطبین";
 "lng_entiny_show_mutual_contacts" = "مخاطبین متقابل را در پروفایل‌ها علامت گذاری کنید";
-"lng_entiny_mutual_contact" = "تماس متقابل";
-"lng_entiny_mutual_contact_description" = "این تماس یک تماس متقابل است";
+"lng_entiny_mutual_contact" = "مخاطب متقابل";
+"lng_entiny_mutual_contact_description" = "شما و این کاربر در فهرست مخاطبان یکدیگر هستید.";
 "lng_entiny_save_view_once" = "رسانه یک بار مشاهده را نگه دارید و ذخیره کنید";
 "lng_entiny_timed_profile_media" = "نمایش رسانه ذخیره‌شده زمان‌دار در نمایه‌ها";
 "lng_entiny_avatar_skips_stories" = "آواتار روی پرش از داستان‌ها کلیک می‌کند";
@@ -320,8 +320,8 @@
 "lng_entiny_streamer_about" = "پنجره‌های اصلی، نمایشگر رسانه و اعلان‌های درون‌برنامه را از ضبط صفحه پنهان می‌کند. تماس ها، تصویر در تصویر و اعلان‌های سیستم پوشش داده نمی‌شوند.";
 "lng_entiny_instant_notifications" = "بدون معطلی اطلاع دهید";
 "lng_entiny_strict_downloads" = "بررسی‌های دقیق تکمیل دانلود";
-"lng_entiny_no_cloud_drafts" = "پیش نویس‌ها را آپلود نکنید";
-"lng_entiny_save_article_to_cloud" = "این پیش نویس مقاله در فضای ابری تلگرام ذخیره شود؟";
+"lng_entiny_no_cloud_drafts" = "پیش‌نویس‌ها را آپلود نکنید";
+"lng_entiny_save_article_to_cloud" = "این پیش‌نویس مقاله در فضای ابری تلگرام ذخیره شود؟";
 "lng_entiny_close_article_without_save" = "بدون ذخیره کردن ببندید";
 "lng_entiny_hide_bot_menu" = "دکمه منوی ربات";
 "lng_entiny_disable_chat_themes" = "تم‌ها و تصاویر پس زمینه چت";
@@ -382,12 +382,12 @@
 "lng_entiny_auto_translate_all" = "ترجمه خودکار هر چت";
 "lng_entiny_translation_provider" = "ارائه دهنده ترجمه";
 "lng_entiny_translation_stock" = "تلگرام / پیله (پیش‌فرض)";
-"lng_entiny_translation_google" = "Google Translate (متن را به Google ارسال می‌کند)";
-"lng_entiny_translation_libre" = "LibreTranslate (سرور شما)";
-"lng_entiny_translation_cloud" = "Google Cloud Translation (کلید API)";
-"lng_entiny_translation_mymemory" = "MyMemory (متن را به MyMemory می‌فرستد)";
+"lng_entiny_translation_google" = "‏Google Translate (متن را به Google ارسال می‌کند)";
+"lng_entiny_translation_libre" = "‏LibreTranslate (سرور شما)";
+"lng_entiny_translation_cloud" = "‏Google Cloud Translation (کلید API)";
+"lng_entiny_translation_mymemory" = "‏MyMemory (متن را به MyMemory می‌فرستد)";
 "lng_entiny_translation_deepl" = "DeepL";
-"lng_entiny_translation_microsoft" = "Microsoft Azure (کلید API)";
+"lng_entiny_translation_microsoft" = "‏Microsoft Azure (کلید API)";
 "lng_entiny_translate_test" = "تست اتصال";
 "lng_entiny_translate_test_failed" = "تست ترجمه ناموفق بود";
 "lng_entiny_translate_style" = "سبک ترجمه";
@@ -562,7 +562,7 @@
 "lng_entiny_order_reset" = "بازنشانی کنید";
 "lng_entiny_crash_report" = "گزارش بعد از تصادف";
 "lng_entiny_crash_restart" = "بعد از خرابی راه اندازی مجدد";
-"lng_entiny_crash_title" = "entinyGram آخرین بار خراب شد";
+"lng_entiny_crash_title" = "اجرای قبلی entinyGram به‌طور غیرمنتظره متوقف شد";
 "lng_entiny_crash_text" = "از این بابت متاسفم. می‌توانید گزارش خرابی را برای توسعه‌دهنده ارسال کنید تا به رفع آن کمک کند.";
 "lng_entiny_crash_show" = "نمایش فایل ها";
 "lng_entiny_crash_copy" = "کپی گزارش";
@@ -767,7 +767,7 @@
 "lng_entiny_glossary_edit" = "ویرایش واژه نامه شخصی";
 "lng_entiny_glossary_help" = "برای ترجمه‌های خروجی یک قانون در هر خط: اصطلاح = جایگزینی، یا فقط یک عبارت برای حفظ آن. مورد مهم است قوانین شخصی بر شرایط افزونه یکسان اولویت دارند. مسابقات را قبل از ارسال مرور کنید. فقط متن ساده";
 "lng_entiny_glossary_invalid" = "قوانین را بررسی کنید: حداکثر 64 عبارت منحصر به فرد، 64 کاراکتر در هر طرف و مجموع 8 کیلوبایت. شرایط نمی‌تواند شامل = @ # : /، بک اسلش یا کاراکترهای کنترل باشد.";
-"lng_entiny_glossary_error" = "نمی توان به طور ایمن واژه نامه را اعمال کرد. پیش نویس شما بدون تغییر است.";
+"lng_entiny_glossary_error" = "نمی‌توان به طور ایمن واژه نامه را اعمال کرد. پیش‌نویس شما بدون تغییر است.";
 "lng_entiny_plugins" = "پلاگین‌های دسکتاپ";
 "lng_entiny_plugins_list" = "بسته‌های محلی";
 "lng_entiny_plugins_add" = "افزودن پلاگین محلی";
@@ -776,7 +776,7 @@
 "lng_entiny_plugins_medium" = "متوسط";
 "lng_entiny_plugins_code" = "کد پویا یا بارگذاری ماژول";
 "lng_entiny_plugins_process" = "دسترسی به فرآیند یا پوسته";
-"lng_entiny_plugins_url" = "URL مشکوک";
+"lng_entiny_plugins_url" = "نشانی مشکوک";
 "lng_entiny_plugins_hidden" = "متن مبهم";
 "lng_entiny_plugins_network" = "دسترسی به شبکه";
 "lng_entiny_plugins_files" = "دسترسی به فایل";
@@ -786,7 +786,7 @@
 "lng_entiny_plugins_required" = "قبل از پس انداز خطر را تأیید کنید.";
 "lng_entiny_plugins_about" = "ذخیره جایگزین همان شناسه می‌شود و آن افزونه را متوقف می‌کند. فقط کدی را اجرا کنید که به آن اعتماد دارید. عملکردهای منو می‌توانند شناسه چت و پیامی را که انتخاب می‌کنید بخوانند. وقتی افزونه را متوقف کنید یا از برنامه خارج شوید، دسترسی به پایان می‌رسد.";
 "lng_entiny_plugins_enabled" = "اجازه دهید این کد برای این جلسه اجرا شود";
-"lng_entiny_plugins_error" = "نمی توان بسته را خواند یا ذخیره کرد. فرمت و محدودیت 8 بسته را بررسی کنید.";
+"lng_entiny_plugins_error" = "نمی‌توان بسته را خواند یا ذخیره کرد. فرمت و محدودیت 8 بسته را بررسی کنید.";
 "lng_entiny_plugins_settings" = "تنظیمات افزونه";
 "lng_entiny_plugins_controls" = "تنظیمات و اقدامات";
 "lng_entiny_plugins_actions" = "اقدامات";
@@ -800,7 +800,7 @@
 "lng_entiny_plugins_busy" = "پلاگین مشغول است. دستور شما ارسال نشد";
 "lng_entiny_glossary_plugin" = "افزونه واژه نامه";
 "lng_entiny_glossary_plugin_about" = "یک واژه نامه محلی JSON برای این حساب وارد کنید. واژه نامه ترجمه را برای استفاده از آن روشن کنید. قوانین شخصی اولویت دارند.";
-"lng_entiny_glossary_plugin_choose" = "JSON را انتخاب کنید";
+"lng_entiny_glossary_plugin_choose" = "انتخاب فایل JSON";
 "lng_entiny_glossary_plugin_empty" = "هیچ قانونی وارد نشده است.";
 "lng_entiny_glossary_plugin_preview" = "قبل از درخواست، این قوانین تایید نشده را بررسی کنید. آنها می‌توانند ترجمه‌های خروجی را تغییر دهند و فقط قوانین وارد شده را جایگزین خواهند کرد.";
 "lng_entiny_glossary_plugin_remove" = "قوانین وارد شده برای این حساب حذف شود؟ واژه نامه شخصی شما باقی خواهد ماند.";
@@ -849,7 +849,7 @@
 "lng_entiny_desc_action_bar_snowflakes" = "دانه‌های برف در حال سقوط را روی سرصفحه چت ترسیم می‌کند.";
 "lng_entiny_desc_add_to_folder_in_chat" = "\"افزودن به پوشه\" را در منوی سه نقطه داخل یک چت نشان می‌دهد.";
 "lng_entiny_desc_advanced_chat_search" = "از:، نوع:، ext:، بعد از: و قبل از: در جستجوی چت، به اضافه عبارات نقل قول شده و موارد استثنا می‌فهمد.";
-"lng_entiny_desc_ai_allow_insecure" = "HTTP ساده را برای ارائه دهندگان بدون TLS اجازه می‌دهد. فقط در شبکه‌های محلی قابل اعتماد (بدون رمزگذاری) استفاده کنید.";
+"lng_entiny_desc_ai_allow_insecure" = "‏HTTP ساده را برای ارائه دهندگان بدون TLS اجازه می‌دهد. فقط در شبکه‌های محلی قابل اعتماد (بدون رمزگذاری) استفاده کنید.";
 "lng_entiny_desc_ai_compose" = "متن آهنگساز فعلی را از طریق نمایه هوش مصنوعی اختصاص داده شده به دستیار نوشتن بازنویسی می‌کند.";
 "lng_entiny_desc_ai_summary" = "دکمه خلاصه‌سازی را روی پست‌های طولانی دریافتی اضافه می‌کند و آن را از طریق نمایه هوش مصنوعی اختصاص داده شده به خلاصه‌ها پر می‌کند.";
 "lng_entiny_desc_anonymous_file_names" = "عکس‌ها و فیلم‌های پیوست شده را به‌جای نام اصلی فایل، با نام خنثی ارسال کنید. فایل‌های دیگر نام خود را حفظ می‌کنند.";
@@ -862,7 +862,7 @@
 "lng_entiny_desc_avatar_skips_stories" = "با کلیک کردن روی آواتار دارای داستان‌های فعال، چت، نمایه یا عکس به جای استوری باز می‌شود.";
 "lng_entiny_desc_bell_in_chat_menu" = "زنگ پخش بی صدا را از فیلدهای ورودی کانال حذف کرده و به منوی چت منتقل می‌کند.";
 "lng_entiny_desc_bookmarks_enabled" = "به شما امکان می‌دهد پیام‌ها را در یک لیست رمزگذاری شده برای هر حساب نشانه گذاری کنید.";
-"lng_entiny_desc_burn_message" = "Burn را به پیام‌های شما اضافه می‌کند: آنها را برای طرف مقابل حذف می‌کند در حالی که کپی شما را در چت نگه می‌دارد.";
+"lng_entiny_desc_burn_message" = "‏Burn را به پیام‌های شما اضافه می‌کند: آنها را برای طرف مقابل حذف می‌کند در حالی که کپی شما را در چت نگه می‌دارد.";
 "lng_entiny_desc_bypass_gif_restrictions" = "هنگامی که گروهی GIF‌ها را محدود می‌کند، یک GIF ذخیره شده در حافظه پنهان را به عنوان یک ویدیوی معمولی ارسال کنید.";
 "lng_entiny_desc_call_insights" = "از منوی تماس گروهی یا با کلیک کردن روی شکلک‌های کلید تماس باز کنید. شناسه‌ها و تنظیمات پنهان را نشان می‌دهد. IP‌های همتا پوشیده می‌مانند.";
 "lng_entiny_desc_channel_bottom_discuss" = "در کانال‌های دارای گروه بحث پیوندی، نوار پایینی گروه را به‌جای تغییر دادن اعلان‌ها باز می‌کند.";
@@ -1014,7 +1014,7 @@
 "lng_entiny_desc_local_premium" = "امتیازهای Premium سمت مشتری را باز می‌کند، اما موارد سمت سرور (آپلودها، محدودیت‌های ابری) همچنان به اشتراک رسمی نیاز دارند.";
 "lng_entiny_desc_local_reactions" = "به شما امکان می‌دهد تا 3 واکنش یا برچسب پیام‌های ذخیره شده را بدون Premium قرار دهید. موارد اضافی در این دستگاه نگهداری می‌شوند و هیچ کس دیگری آنها را نمی‌بیند.";
 "lng_entiny_desc_many_accounts_warning" = "قبل از افزودن حساب نهم یا جدیدتر، یک هشدار تأیید را نشان می‌دهد.";
-"lng_entiny_desc_markdown_links" = "[text](https://example.com) را به عنوان پیوند قابل کلیک ارسال کنید.";
+"lng_entiny_desc_markdown_links" = "‏[text](https://example.com) را به عنوان پیوند قابل کلیک ارسال کنید.";
 "lng_entiny_desc_mass_delete" = "اقداماتی را برای حذف همه عکس‌های نمایه، پیام‌های شما در چت یا واکنش‌های شما اضافه می‌کند.";
 "lng_entiny_desc_mass_delete_photos" = "هر عکس نمایه در این حساب را حذف کنید.";
 "lng_entiny_desc_match_composer_text_size" = "اندازه قلم پیام سفارشی را در قسمت ورودی در نماهای چت جدید اعمال کنید.";
@@ -1032,7 +1032,7 @@
 "lng_entiny_desc_message_shot" = "پیام‌ها را انتخاب کنید، سپس آنها را از منوی انتخاب به تصویر تبدیل کنید.";
 "lng_entiny_desc_multi_account" = "بدون نیاز به اشتراک تلگرام Premium محدودیت حساب را به 16 افزایش می‌دهد.";
 "lng_entiny_desc_music_sleep_timer" = "پخش را پس از 15، 30 یا 60 دقیقه متوقف کنید، یا پس از آهنگ فعلی، از منوی پخش کننده متوقف شوید.";
-"lng_entiny_desc_mutual_contact_icon_left" = "نماد تماس متقابل را در سمت چپ آواتار قرار دهید.";
+"lng_entiny_desc_mutual_contact_icon_left" = "نماد مخاطب متقابل را در سمت چپ آواتار قرار دهید.";
 "lng_entiny_desc_no_cloud_drafts" = "پیش‌نویس‌های متن و مقاله ارسال‌نشده را به‌جای همگام‌سازی با فضای ابری تلگرام در این رایانه نگه می‌دارد.";
 "lng_entiny_desc_no_forward_limit" = "عملکردی را برای بازارسال همه پیام‌های قابل بازارسال از یک چت و انتخاب همه رسانه‌های بارگذاری شده اضافه می‌کند.";
 "lng_entiny_desc_no_forward_selection_cap" = "سقف انتخاب 100 مورد را در چت ها، رسانه‌های مشترک و جستجوی رسانه‌های جهانی حذف می‌کند.";
@@ -1059,7 +1059,7 @@
 "lng_entiny_desc_quote_protected" = "یک پیام محافظت شده را به عنوان یک بلوک نقل قول با نام چت در قسمت ورودی گپ دیگر وارد کنید.";
 "lng_entiny_desc_read_notifications" = "هنگامی که شخصی پیام‌های شما را در یک چت خصوصی می‌خواند، هشدار می‌دهد، حتی اگر چت در پس زمینه باشد.";
 "lng_entiny_desc_read_notifications_picked" = "هشدارهای خواندن بی‌صدا را برای چت‌هایی که از منوی گپ انتخاب می‌کنید محدود می‌کند.";
-"lng_entiny_desc_refresh_sticker_set" = "Refresh را به منوی استیکر یا بسته ایموجی اضافه می‌کند تا بسته دوباره از تلگرام بارگذاری شود.";
+"lng_entiny_desc_refresh_sticker_set" = "‏Refresh را به منوی استیکر یا بسته ایموجی اضافه می‌کند تا بسته دوباره از تلگرام بارگذاری شود.";
 "lng_entiny_desc_regex_clean" = "متن منطبق با قوانین regex شما را از پیام‌ها و زیرنویس‌های نمایش داده شده حذف می‌کند.";
 "lng_entiny_desc_regex_hide" = "پیام‌هایی را پنهان می‌کند که با قوانین regex شما مطابقت دارند، به‌جای اینکه فقط متن منطبق را برش دهد.";
 "lng_entiny_desc_registration_date" = "یک ماه تخمینی ثبت حساب را در نمایه‌های کاربر بر اساس شناسه کاربر نشان می‌دهد.";
@@ -1114,7 +1114,7 @@
 "lng_entiny_desc_show_forward_time" = "زمان ارسال پیام اصلی در سربرگ Forwarded From را نشان می‌دهد.";
 "lng_entiny_desc_show_media_size" = "اندازه فایل‌ها را روی عکس‌های چت و در کنار مدت زمان در پیام‌های صوتی دانلود شده نمایش می‌دهد.";
 "lng_entiny_desc_show_mutual_contact_icon" = "مخاطبین متقابل را با یک نماد در لیست مخاطبین علامت گذاری کنید.";
-"lng_entiny_desc_show_mutual_contact_in_chats" = "همچنین نماد تماس متقابل را در لیست اعضای گروه و کانال نشان دهید.";
+"lng_entiny_desc_show_mutual_contact_in_chats" = "همچنین نماد مخاطب متقابل را در لیست اعضای گروه و کانال نشان دهید.";
 "lng_entiny_desc_show_sensitive" = "رسانه‌های حساس را بدون پوشش تاری نمایش دهید.";
 "lng_entiny_desc_skip_deleted_bots" = "پیام‌های ربات حذف شده در بایگانی باقی می‌مانند.";
 "lng_entiny_desc_small_gifs" = "پیش نمایش‌های GIF را با اندازه فشرده تر در چت‌ها نمایش می‌دهد.";
@@ -1152,7 +1152,7 @@
 "lng_entiny_desc_zalgo_filter" = "علامت‌های روی هم در پیام‌ها، نام‌ها، پیش‌نمایش‌ها و اعلان‌ها را بدون تغییر متن اصلی محدود می‌کند.";
 "lng_entiny_copy_markdown" = "کپی به‌صورت Markdown";
 "lng_entiny_multi_stash" = "نگهداری چند پیش‌نویس در حافظه";
-"lng_entiny_desc_multi_stash" = "با Ctrl+S در هر گفت‌وگو یا موضوع تا سه پیش‌نویس همراه با پیوست‌ها را تا زمان خروج از برنامه نگه دارید. برای انتخاب پیش‌نویس روی دکمهٔ بازیابی راست‌کلیک کنید.";
+"lng_entiny_desc_multi_stash" = "با Ctrl+S در هر گفت‌وگو یا موضوع تا سه پیش‌نویس همراه با پیوست‌ها را تا زمان خروج از برنامه نگه دارید. برای انتخاب پیش‌نویس روی دکمهٔ پیش‌نویس‌ها راست‌کلیک کنید.";
 "lng_entiny_stash_full" = "سه پیش‌نویس قبلاً ذخیره شده است. ابتدا یکی را بازیابی یا حذف کنید.";
 "lng_entiny_stash_busy" = "برای بازیابی پیش‌نویس، ابتدا کادر پیام را خالی کنید.";
 "lng_entiny_voice_effects" = "افکت‌های پیام صوتی";

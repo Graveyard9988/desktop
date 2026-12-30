@@ -13,7 +13,7 @@
 "lng_entiny_login_auth_key_dc" = "معرف العاصمة";
 "lng_entiny_login_auth_key_user" = "معرف المستخدم (اختياري)";
 "lng_entiny_login_failed" = "تعذر تسجيل الدخول باستخدام بيانات الاعتماد هذه.";
-"lng_entiny_settings" = "entinyGram الإعدادات";
+"lng_entiny_settings" = "‏entinyGram الإعدادات";
 "lng_entiny_whats_new" = "ما هو الجديد";
 "lng_entiny_unreleased" = "غير منشور";
 "lng_entiny_release_notes_empty" = "لا توجد ملاحظات الإصدار المتاحة";
@@ -21,7 +21,7 @@
 "lng_entiny_about_text1" = "تطبيق مراسلة مجاني غير رسمي يعتمد على {api_link}\nللسرعة والأمان، المبني على Telegram Desktop.";
 "lng_entiny_about_text2" = "هذا البرنامج مرخص بموجب {gpl_link} الإصدار 3.\nكود المصدر متاح على {github_link}.";
 "lng_entiny_about_text3" = "اتبع {channel_link} للحصول على التحديثات.";
-"lng_entiny_about_text3_channel" = "entinyGram قناة";
+"lng_entiny_about_text3_channel" = "‏entinyGram قناة";
 "lng_entiny_proxy_page" = "وكيل";
 "lng_entiny_ai_translator" = "الذكاء الاصطناعي والمترجم";
 "lng_entiny_translator" = "مترجم";
@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "احتفظ بصور جهات الاتصال السابقة";
 "lng_entiny_contact_changes" = "تغييرات الاتصال";
 "lng_entiny_contact_changes_empty" = "لم يتم حفظ أي تغييرات لجهة الاتصال هذه حتى الآن";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ ← ⁨{new}⁩";
 "lng_entiny_contact_photo" = "تم تغيير صورة الملف الشخصي";
 "lng_entiny_contact_first" = "الاسم الأول";
 "lng_entiny_contact_last" = "الاسم الأخير";
@@ -382,12 +382,12 @@
 "lng_entiny_auto_translate_all" = "الترجمة التلقائية لكل محادثة";
 "lng_entiny_translation_provider" = "مزود الترجمة";
 "lng_entiny_translation_stock" = "برقية / شرنقة (افتراضي)";
-"lng_entiny_translation_google" = "Google Translate (يرسل رسالة نصية إلى Google)";
-"lng_entiny_translation_libre" = "LibreTranslate (خادمك)";
-"lng_entiny_translation_cloud" = "Google Cloud Translation (مفتاح واجهة برمجة التطبيقات)";
-"lng_entiny_translation_mymemory" = "MyMemory (يرسل نصًا إلى MyMemory)";
+"lng_entiny_translation_google" = "‏Google Translate (يرسل رسالة نصية إلى Google)";
+"lng_entiny_translation_libre" = "‏LibreTranslate (خادمك)";
+"lng_entiny_translation_cloud" = "‏Google Cloud Translation (مفتاح واجهة برمجة التطبيقات)";
+"lng_entiny_translation_mymemory" = "‏MyMemory (يرسل نصًا إلى MyMemory)";
 "lng_entiny_translation_deepl" = "DeepL";
-"lng_entiny_translation_microsoft" = "Microsoft Azure (مفتاح واجهة برمجة التطبيقات)";
+"lng_entiny_translation_microsoft" = "‏Microsoft Azure (مفتاح واجهة برمجة التطبيقات)";
 "lng_entiny_translate_test" = "اتصال الاختبار";
 "lng_entiny_translate_test_failed" = "فشل اختبار الترجمة";
 "lng_entiny_translate_style" = "أسلوب الترجمة";
@@ -400,10 +400,10 @@
 "lng_entiny_translate_llm_prompt" = "موجه النظام (اختياري)";
 "lng_entiny_translate_fallback" = "تبديل المزود عند حظره";
 "lng_entiny_translate_another" = "الترجمة مع مزود آخر";
-"lng_entiny_libre_translate_url" = "LibreTranslate عنوان URL للخادم";
-"lng_entiny_libre_translate_key" = "LibreTranslate مفتاح واجهة برمجة التطبيقات (اختياري)";
-"lng_entiny_google_cloud_translate_key" = "Google Cloud Translation مفتاح واجهة برمجة التطبيقات";
-"lng_entiny_deepl_translate_key" = "DeepL مفتاح واجهة برمجة التطبيقات";
+"lng_entiny_libre_translate_url" = "‏LibreTranslate عنوان URL للخادم";
+"lng_entiny_libre_translate_key" = "‏LibreTranslate مفتاح واجهة برمجة التطبيقات (اختياري)";
+"lng_entiny_google_cloud_translate_key" = "‏Google Cloud Translation مفتاح واجهة برمجة التطبيقات";
+"lng_entiny_deepl_translate_key" = "‏DeepL مفتاح واجهة برمجة التطبيقات";
 "lng_entiny_microsoft_translate_key" = "مفتاح Azure Translator API";
 "lng_entiny_microsoft_translate_region" = "المنطقة الزرقاء (اختياري)";
 "lng_entiny_show_sensitive" = "عرض الوسائط الحساسة";
@@ -1152,7 +1152,7 @@
 "lng_entiny_desc_zalgo_filter" = "يحد من العلامات المكدسة في الرسائل والأسماء والمعاينات والإشعارات دون تغيير النص الأصلي.";
 "lng_entiny_copy_markdown" = "نسخ كـ Markdown";
 "lng_entiny_multi_stash" = "احتفظ بمسودات متعددة في الذاكرة";
-"lng_entiny_desc_multi_stash" = "Ctrl+S يحفظ ما يصل إلى ثلاث مسودات تحتوي على مرفقات لكل دردشة أو موضوع حتى الخروج. انقر بزر الماوس الأيمن على زر التخزين المؤقت لاختيار مسودة.";
+"lng_entiny_desc_multi_stash" = "استخدم Ctrl+S لحفظ ما يصل إلى ثلاث مسودات مع مرفقاتها لكل محادثة أو موضوع حتى الخروج من التطبيق. لاختيار مسودة، انقر بزر الفأرة الأيمن على زر المسودات.";
 "lng_entiny_stash_full" = "تم حفظ ثلاث مسودات بالفعل. استعادة أو حذف واحد أولا.";
 "lng_entiny_stash_busy" = "استعادة في حقل رسالة فارغة.";
 "lng_entiny_voice_effects" = "تأثيرات الرسائل الصوتية";
@@ -1164,4 +1164,4 @@
 "lng_entiny_voice_working" = "جارٍ معالجة الرسالة الصوتية…";
 "lng_entiny_voice_failed" = "التأثير غير متاح. تم الاحتفاظ بالصوت السابق.";
 "lng_entiny_voice_hint" = "انقر بزر الماوس الأيمن فوق تشغيل للتأثيرات الصوتية";
-"lng_entiny_voice_effects_about" = "معاينة قبل الإرسال. انقر بزر الماوس الأيمن فوق تشغيل لاختيار تأثير أو استعادة الأصل. يؤدي استئناف التسجيل إلى إعادة ضبط التأثير.";
+"lng_entiny_voice_effects_about" = "استمع إلى الرسالة قبل إرسالها. انقر بزر الفأرة الأيمن على زر التشغيل لاختيار تأثير أو استعادة الصوت الأصلي. يُلغى التأثير عند متابعة التسجيل.";

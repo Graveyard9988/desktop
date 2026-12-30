@@ -13,7 +13,7 @@
 "lng_entiny_login_auth_key_dc" = "DC id";
 "lng_entiny_login_auth_key_user" = "ناسنامەی بەکارهێنەر (ئیختیاری)";
 "lng_entiny_login_failed" = "نەتوانرا بەم بڕوانامانە بچۆرە ژوورەوە.";
-"lng_entiny_settings" = "entinyGram ڕێکخستنەکان";
+"lng_entiny_settings" = "‏entinyGram ڕێکخستنەکان";
 "lng_entiny_whats_new" = "چی نوێیە";
 "lng_entiny_unreleased" = "بڵاونەکراوەتەوە";
 "lng_entiny_release_notes_empty" = "هیچ تێبینییەکی بڵاوکردنەوە لەبەردەستدا نییە";
@@ -21,9 +21,9 @@
 "lng_entiny_about_text1" = "ئەپی نافەرمی نامە ناردنی بێبەرامبەر لەسەر بنەمای {api_link}\nبۆ خێرایی و ئاسایش، لەسەر Telegram Desktop دروستکراوە.";
 "lng_entiny_about_text2" = "ئەم نەرمەکاڵایە مۆڵەتی هەیە لە ژێر {gpl_link} وەشانی 3.\nکۆدی سەرچاوە لە {github_link} بەردەستە.";
 "lng_entiny_about_text3" = "بۆ زانینی نوێکارییەکان فۆڵۆوی {channel_link} بکە.";
-"lng_entiny_about_text3_channel" = "entinyGram کەناڵ";
+"lng_entiny_about_text3_channel" = "‏entinyGram کەناڵ";
 "lng_entiny_proxy_page" = "پرۆکسی";
-"lng_entiny_ai_translator" = "AI و وەرگێڕ";
+"lng_entiny_ai_translator" = "‏AI و وەرگێڕ";
 "lng_entiny_translator" = "وەرگێڕ";
 "lng_entiny_anti_deletion" = "پاراستنی پەیام";
 "lng_entiny_ads_section" = "ڕێکلامەکان";
@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "وێنەی پەیوەندییەکانی پێشوو بهێڵەرەوە";
 "lng_entiny_contact_changes" = "گۆڕانکاری پەیوەندی";
 "lng_entiny_contact_changes_empty" = "هێشتا هیچ گۆڕانکارییەک بۆ ئەم پەیوەندییە پاشەکەوت نەکراوە";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ ← ⁨{new}⁩";
 "lng_entiny_contact_photo" = "وێنەی پڕۆفایل گۆڕدرا";
 "lng_entiny_contact_first" = "ناوی یەکەم";
 "lng_entiny_contact_last" = "ناوی کۆتایی";
@@ -233,7 +233,7 @@
 "lng_entiny_bell_in_chat_menu" = "زەنگی پەخشی بێدەنگ بگوازەرەوە بۆ مینیوی چات";
 "lng_entiny_add_to_folder_in_chat" = "لە مینیوی چاتەکاندا زیادکردن بۆ فۆڵدەر پیشان بدە";
 "lng_entiny_group_chat_actions" = "کردارەکانی چاتی گروپ لە ژێر entinyGram";
-"lng_entiny_jump_to_discussion_setting" = "Show Open لە گروپی گفتوگۆ لە کۆمێنت";
+"lng_entiny_jump_to_discussion_setting" = "‏Show Open لە گروپی گفتوگۆ لە کۆمێنت";
 "lng_entiny_jump_to_discussion" = "لە گروپی گفتوگۆدا کراوە دەبێت";
 "lng_entiny_save_selected_media" = "فایلە هەڵبژێردراوەکان لە میدیای هاوبەشەوە هەڵبگرە و گەڕان";
 "lng_entiny_post_silently" = "پۆست بەبێ ئاگادارکردنەوە";
@@ -272,7 +272,7 @@
 "lng_entiny_only_selected_edits" = "دەستکارییەکان تەنها لە چاتە هەڵبژێردراوەکاندا هەڵبگرە";
 "lng_entiny_skip_deleted_bots" = "شاردنەوەی نامەی بۆت سڕاوەکان لە چاتەکاندا";
 "lng_entiny_keep_reply_position" = "دوای وەڵامدانەوە لە شوێنی خۆی بمێنەرەوە";
-"lng_entiny_markdown_links" = "Markdown بەستەرەکانی ناو هێڵ";
+"lng_entiny_markdown_links" = "‏Markdown بەستەرەکانی ناو هێڵ";
 "lng_entiny_send_to_discuss_without_join" = "بەبێ بەشداریکردن لە گروپی گفتوگۆدا بنووسە";
 "lng_entiny_send_inline_without_via" = "ناردنی ئەنجامەکانی ناو هێڵ بەبێ ڤیای...";
 "lng_entiny_attach_saved_messages" = "پەیامە پاشەکەوتکراوەکان لە هاوپێچەکاندا";
@@ -382,12 +382,12 @@
 "lng_entiny_auto_translate_all" = "وەرگێڕانی ئۆتۆماتیکی هەموو چاتێک";
 "lng_entiny_translation_provider" = "دابینکەری وەرگێڕان";
 "lng_entiny_translation_stock" = "تێلێگرام / کوکۆن (بەپێی پێشوەختە)";
-"lng_entiny_translation_google" = "Google Translate (دەق دەنێرێت بۆ گووگڵ)";
-"lng_entiny_translation_libre" = "LibreTranslate (سێرڤەرەکەت)";
-"lng_entiny_translation_cloud" = "Google Cloud Translation (کلیلی API)";
-"lng_entiny_translation_mymemory" = "MyMemory (دەق دەنێرێت بۆ MyMemory)";
+"lng_entiny_translation_google" = "‏Google Translate (دەق دەنێرێت بۆ گووگڵ)";
+"lng_entiny_translation_libre" = "‏LibreTranslate (سێرڤەرەکەت)";
+"lng_entiny_translation_cloud" = "‏Google Cloud Translation (کلیلی API)";
+"lng_entiny_translation_mymemory" = "‏MyMemory (دەق دەنێرێت بۆ MyMemory)";
 "lng_entiny_translation_deepl" = "DeepL";
-"lng_entiny_translation_microsoft" = "Microsoft Azure (کلیلی API)";
+"lng_entiny_translation_microsoft" = "‏Microsoft Azure (کلیلی API)";
 "lng_entiny_translate_test" = "پەیوەندی تاقی بکەرەوە";
 "lng_entiny_translate_test_failed" = "تاقیکردنەوەی وەرگێڕان شکستی هێنا";
 "lng_entiny_translate_style" = "شێوازی وەرگێڕان";
@@ -400,10 +400,10 @@
 "lng_entiny_translate_llm_prompt" = "ئامۆژگاری سیستەم (ئیختیاری)";
 "lng_entiny_translate_fallback" = "دابینکەر بگۆڕە کاتێک بلۆک دەکرێت";
 "lng_entiny_translate_another" = "لەگەڵ دابینکەرێکی تر وەرگێڕان بکە";
-"lng_entiny_libre_translate_url" = "LibreTranslate URLی سێرڤەر";
-"lng_entiny_libre_translate_key" = "LibreTranslate کلیلی API (ئیختیاری)";
-"lng_entiny_google_cloud_translate_key" = "Google Cloud Translation کلیلی API";
-"lng_entiny_deepl_translate_key" = "DeepL کلیلی API";
+"lng_entiny_libre_translate_url" = "‏LibreTranslate URLی سێرڤەر";
+"lng_entiny_libre_translate_key" = "‏LibreTranslate کلیلی API (ئیختیاری)";
+"lng_entiny_google_cloud_translate_key" = "‏Google Cloud Translation کلیلی API";
+"lng_entiny_deepl_translate_key" = "‏DeepL کلیلی API";
 "lng_entiny_microsoft_translate_key" = "کلیلی API وەرگێڕی Azure";
 "lng_entiny_microsoft_translate_region" = "ناوچەی Azure (ئیختیاری)";
 "lng_entiny_show_sensitive" = "میدیای هەستیار پیشان بدە";
@@ -473,7 +473,7 @@
 "lng_entiny_zalgo_filter" = "فلتەری زالگۆ";
 "lng_entiny_side_button_action" = "کرداری دوگمەی هاوبەشکردن";
 "lng_entiny_side_button_action_info" = "ئەوەی دوگمەی دەوری تەنیشت پۆستی کەناڵ و نامە پێشوەختەکان دەیکات.";
-"lng_entiny_forward_no_quote" = "No-Quote بۆ پێشەوە";
+"lng_entiny_forward_no_quote" = "‏No-Quote بۆ پێشەوە";
 "lng_entiny_select_all" = "هەموویان هەڵبژێرە";
 "lng_entiny_shared_media_range" = "هەڵبژاردنی مەودا لە گفتوگۆکان، بابەتەکان و میدیای هاوبەشدا";
 "lng_entiny_select_between" = "بابەتەکان لە نێوان...";
@@ -562,7 +562,7 @@
 "lng_entiny_order_reset" = "ڕێستکردنەوە";
 "lng_entiny_crash_report" = "ڕاپۆرت دوای کەوتنەخوارەوە";
 "lng_entiny_crash_restart" = "دوای کەوتنەخوارەوە دووبارە دەستپێبکەرەوە";
-"lng_entiny_crash_title" = "entinyGram دوایین جار کەوتە خوارەوە";
+"lng_entiny_crash_title" = "‏entinyGram دوایین جار کەوتە خوارەوە";
 "lng_entiny_crash_text" = "ببورن لەو بارەیەوە. دەتوانیت لۆگی کەوتنەخوارەوە بنێریت بۆ گەشەپێدەر بۆ ئەوەی یارمەتیت بدات لە چاککردنی.";
 "lng_entiny_crash_show" = "فایلەکان پیشان بدە";
 "lng_entiny_crash_copy" = "لۆگ کۆپی بکە";
@@ -593,7 +593,7 @@
 "lng_entiny_disable_animated_avatars" = "ئاڤاتاری ئەنیمەیشن یاری مەکە";
 "lng_entiny_custom_chat_menu_order" = "لە ژێر مینیوی entinyGram چاتدا ڕێزبەندییەکی تایبەتمەند بەکاربهێنە";
 "lng_entiny_chat_menu_order" = "دووبارە ڕێکخستنەوەی کردارەکانی چات";
-"lng_entiny_small_gifs" = "GIF بچووکترەکان لە چاتەکاندا (پێویستە دووبارە دەستپێبکەنەوە)";
+"lng_entiny_small_gifs" = "‏GIF بچووکترەکان لە چاتەکاندا (پێویستە دووبارە دەستپێبکەنەوە)";
 "lng_entiny_hide_reply_background" = "شاردنەوەی پاشبنەمای وەڵامدانەوە لە ناو بڵقی پەیامەکاندا";
 "lng_entiny_rounded_stickers" = "گۆشەی ستیکەری گوڵاو";
 "lng_entiny_sticker_size" = "قەبارەی ستیکەر (پێویستە دووبارە دەستپێبکاتەوە)";
@@ -614,8 +614,8 @@
 "lng_entiny_disable_link_preview" = "پێشبینی بەستەر بشارەوە";
 "lng_entiny_profile_numeric_id" = "ناسنامەی ئەکاونت";
 "lng_entiny_profile_estimated_registration" = "بەرواری مەزەندەکراوی ناو تۆمارکردن";
-"lng_entiny_developer_badges" = "entinyGram نیشانە پیشان بدە";
-"lng_entiny_developer_badge" = "entinyGram نیشانە";
+"lng_entiny_developer_badges" = "‏entinyGram نیشانە پیشان بدە";
+"lng_entiny_developer_badge" = "‏entinyGram نیشانە";
 "lng_entiny_developer_badge_info" = "ئەم ئەکاونتە لەلایەن تیمی entinyGram دەناسرێتەوە.";
 "lng_entiny_supporter_number" = "ژمارە";
 "lng_entiny_supporter_since" = "لەگەڵ ئێمە لەو کاتەوە";
@@ -776,7 +776,7 @@
 "lng_entiny_plugins_medium" = "مامناوەند";
 "lng_entiny_plugins_code" = "کۆدی داینامیکی یان بارکردنی مۆدیول";
 "lng_entiny_plugins_process" = "دەستڕاگەیشتن بە پرۆسێس یان توێکڵ";
-"lng_entiny_plugins_url" = "URL ی گوماناوی";
+"lng_entiny_plugins_url" = "‏URL ی گوماناوی";
 "lng_entiny_plugins_hidden" = "دەقی تەمومژاوی";
 "lng_entiny_plugins_network" = "دەستڕاگەیشتن بە تۆڕ";
 "lng_entiny_plugins_files" = "دەستڕاگەیشتن بە فایلەکان";
@@ -800,7 +800,7 @@
 "lng_entiny_plugins_busy" = "پلاگین سەرقاڵی. فەرمانەکەت نەنێردرا.";
 "lng_entiny_glossary_plugin" = "پێوەکراوێکی فەرهەنگ";
 "lng_entiny_glossary_plugin_about" = "فەرهەنگێکی ناوخۆیی JSON بۆ ئەم ئەکاونتە هاوردە بکە. بۆ بەکارهێنانی فەرهەنگی وەرگێڕانەکە دابگیرسێنە. یاساکانی کەسی لە پێشینەدان.";
-"lng_entiny_glossary_plugin_choose" = "JSON هەڵبژێرە";
+"lng_entiny_glossary_plugin_choose" = "‏JSON هەڵبژێرە";
 "lng_entiny_glossary_plugin_empty" = "هیچ یاسایەک هاوردە نەکراوە.";
 "lng_entiny_glossary_plugin_preview" = "پێش پێشکەشکردنی داواکاری ئەم یاسایە پشتڕاستنەکراوە بپشکنە. دەتوانن وەرگێڕانی دەرچوو بگۆڕن و تەنها یاسا هاوردەکراوەکان جێگەی دەگرێتەوە.";
 "lng_entiny_glossary_plugin_remove" = "یاسا هاوردەکراوەکان بۆ ئەم ئەکاونتە لاببەن؟ فەرهەنگی کەسی تۆ دەمێنێتەوە.";
@@ -862,8 +862,8 @@
 "lng_entiny_desc_avatar_skips_stories" = "کلیککردن لەسەر ئاڤاتارییەک کە چیرۆکە چالاکەکانی تێدایە، لەبری چیرۆکەکان چات، پڕۆفایلی یان وێنەکە دەکاتەوە.";
 "lng_entiny_desc_bell_in_chat_menu" = "زەنگی پەخشی بێدەنگ لە بواری هاتنە ژوورەوەی کەناڵەکانەوە لادەبات و دەیگوازێتەوە بۆ مینیوی چات.";
 "lng_entiny_desc_bookmarks_enabled" = "ڕێگەت پێدەدات پەیامەکان لە لیستی کۆدکراودا بۆ هەر ئەکاونتێک نیشان بدەیت.";
-"lng_entiny_desc_burn_message" = "Burn زیاد دەکات بۆ نامەکانت: بۆ لایەنی بەرامبەر دەیانسڕێتەوە لەکاتێکدا کۆپیەکەت لە چاتەکەدا دەهێڵێتەوە.";
-"lng_entiny_desc_bypass_gif_restrictions" = "GIF ێکی کاشکراو وەک ڤیدیۆیەکی ئاسایی بنێرە کاتێک گروپێک GIF سنووردار دەکات.";
+"lng_entiny_desc_burn_message" = "‏Burn زیاد دەکات بۆ نامەکانت: بۆ لایەنی بەرامبەر دەیانسڕێتەوە لەکاتێکدا کۆپیەکەت لە چاتەکەدا دەهێڵێتەوە.";
+"lng_entiny_desc_bypass_gif_restrictions" = "‏GIF ێکی کاشکراو وەک ڤیدیۆیەکی ئاسایی بنێرە کاتێک گروپێک GIF سنووردار دەکات.";
 "lng_entiny_desc_call_insights" = "لە مینیوی پەیوەندی گروپەوە یان بە کرتەکردن لەسەر ئیمۆجیەکانی کلیلی پەیوەندی بکەرەوە. ناسنامە و ڕێکخستنە شاراوەکان پیشان دەدات؛ ئایپی هاوتاکان بە دەمامکەوە دەمێننەوە.";
 "lng_entiny_desc_channel_bottom_discuss" = "لەو کەناڵانەی کە گروپێکی گفتوگۆی بەستراویان هەیە، باری خوارەوە گروپەکە دەکاتەوە لەبری ئەوەی ئاگادارکردنەوەکان بگۆڕێت.";
 "lng_entiny_desc_chat_list_sender_avatar" = "ئاڤاتاری بچووکی دوا نێرەر پێش دەقی نامەکە لە چاتی گروپیدا نیشان دەدات.";
@@ -895,7 +895,7 @@
 "lng_entiny_desc_currency_lens" = "بۆ گۆڕینی بۆ دراوەکەت، پەنجە بنێ بە نرخە دیاریکراوەکان.";
 "lng_entiny_desc_custom_chat_menu_order" = "ڕێگەت پێدەدات entinyGram کردارەکان لە مینیوی چاتەکاندا ڕێکبخەیتەوە.";
 "lng_entiny_desc_deeplink_in_search" = "ڕیزێکی کراوە لە گەڕانی چاتدا نیشان دەدات کاتێک پرسیارەکە بەستەرێکی تێلێگرام یان بەستەرێکی قووڵی ناوی بەکارهێنەر بێت.";
-"lng_entiny_desc_developer_badges" = "entinyGram نیشانە لەسەر کەسەکان و چاتەکان لە تۆماری ڕاستەوخۆوە پیشان دەدات. نیشانەیەکی پشتڕاستکردنەوەی سێرڤەر لە پێشەوە دەمێنێتەوە.";
+"lng_entiny_desc_developer_badges" = "‏entinyGram نیشانە لەسەر کەسەکان و چاتەکان لە تۆماری ڕاستەوخۆوە پیشان دەدات. نیشانەیەکی پشتڕاستکردنەوەی سێرڤەر لە پێشەوە دەمێنێتەوە.";
 "lng_entiny_desc_device_info_enabled" = "ناردنی مۆدێلی ئامێری تایبەت و وەشانی سیستەم و وەشانی ئەپ بۆ تێلێگرام لە کاتی دەستپێکردندا.";
 "lng_entiny_desc_disable_animated_avatars" = "وێنەی وەستاو لەبری ڤیدیۆی پڕۆفایلی ئەنیمەیشن لە چات و لیستی چات و پڕۆفایلی پیشان دەدات.";
 "lng_entiny_desc_disable_call_debug_upload" = "ئەپەکە لە ناردنی لۆگی چاککردنەوەی پەیوەندییەکان بۆ تێلێگرام دەواسێت کاتێک سێرڤەرەکە دوای پەیوەندییەک داوای دەکات.";
@@ -929,7 +929,7 @@
 "lng_entiny_desc_ghost_silent" = "نامە بنێرە بە بێدەنگی لە دۆخی جنۆکەدا، تەنها لە نامە هەڵگیراوەکاندا نەبێت.";
 "lng_entiny_desc_ghost_story_alert" = "کاتێک دۆخی جنۆکە چالاکە بەڵام دیمەنی چیرۆک ناشارێتەوە، پێش کردنەوەی چیرۆکێکی نەخوێندراو پرسیار بکە.";
 "lng_entiny_desc_google_translate_fallback" = "ئەگەر Google Translate شکستی هێنا، دووبارە هەوڵبدەرەوە لەگەڵ Bing، پاشان MyMemory. دەقەکەت لەبری ئەوە لەوێ دەنێردرێت.";
-"lng_entiny_desc_group_chat_actions" = "entinyGram کردارەکانی چات وەکو Ghost Mode سەرپێچیکردن و پەیامە سڕاوەکان لە یەک ژێر مینیودا گرووپ دەکات.";
+"lng_entiny_desc_group_chat_actions" = "‏entinyGram کردارەکانی چات وەکو Ghost Mode سەرپێچیکردن و پەیامە سڕاوەکان لە یەک ژێر مینیودا گرووپ دەکات.";
 "lng_entiny_desc_group_read_notifications" = "ئاگاداری دەکاتەوە کاتێک کەسێک لە گروپێکدا نامەکانت دەخوێنێتەوە.";
 "lng_entiny_desc_hidden_forum_topics" = "ڕێگەت پێدەدات بابەتەکانی مەکۆی هەڵبژێردراو بە شێوەیەکی ناوخۆیی لە لیستی بابەتەکان و تابەکان و پانێڵی لاوەکیدا بشاریتەوە و لە هەر کاتێکدا بیگەڕێنیتەوە.";
 "lng_entiny_desc_hide_ads" = "ڕێکلامە سپۆنسەرکراوەکان لە کەناڵەکاندا دەشارێتەوە و ڕێگری دەکات لە بارکردنی نامەی بانگەشە.";
@@ -1014,7 +1014,7 @@
 "lng_entiny_desc_local_premium" = "ئیمتیازاتی پریمیۆم لە لایەنی مشتەری دەکاتەوە، بەڵام ئەوانەی لە لایەن سێرڤەرەوەن (بارکردن، سنووردارکردنی هەور) هێشتا پێویستیان بە بەشداریکردنی فەرمی هەیە.";
 "lng_entiny_desc_local_reactions" = "ڕێگەت پێدەدات تا ٣ کاردانەوە یان تاگی پەیامە پاشەکەوتکراوەکان بەبێ پریمیۆم دابنێیت. زیادەکان لەسەر ئەم ئامێرە دەهێڵرێنەوە و کەسی تر نایانبینێت.";
 "lng_entiny_desc_many_accounts_warning" = "پێش زیادکردنی ئەکاونتی نۆیەم یان دواتر ئاگادارکردنەوەیەکی پشتڕاستکردنەوە پیشان دەدات.";
-"lng_entiny_desc_markdown_links" = "[text](https://example.com) وەک بەستەرێک بنێرە کە کلیک لەسەر بکرێت.";
+"lng_entiny_desc_markdown_links" = "‏[text](https://example.com) وەک بەستەرێک بنێرە کە کلیک لەسەر بکرێت.";
 "lng_entiny_desc_mass_delete" = "کردارەکان زیاد دەکات بۆ سڕینەوەی هەموو وێنەکانی پڕۆفایل، نامەکانت لە چاتێکدا، یان کاردانەوەکانت.";
 "lng_entiny_desc_mass_delete_photos" = "هەموو وێنەیەکی پڕۆفایلی ئەم ئەکاونتە بسڕەوە.";
 "lng_entiny_desc_match_composer_text_size" = "قەبارەی فۆنتەکانی پەیامی تایبەتمەند بەکاربهێنە بۆ بواری چوونەژوورەوە لە دیمەنە نوێیەکانی چاتدا.";
@@ -1059,7 +1059,7 @@
 "lng_entiny_desc_quote_protected" = "پەیامێکی پارێزراو وەکو بلۆککۆت لەگەڵ ناوی چاتەکە لە بواری چوونەژوورەوەی چاتێکی تردا دابنێ.";
 "lng_entiny_desc_read_notifications" = "ئاگاداری دەکاتەوە کاتێک کەسێک لە چاتێکی تایبەتدا نامەکانت دەخوێنێتەوە، تەنانەت ئەگەر چاتەکە لە پاشبنەمادا بێت.";
 "lng_entiny_desc_read_notifications_picked" = "ئاگادارکردنەوەکانی خوێندنەوەی بێدەنگ سنووردار دەکات بۆ ئەو چاتانەی کە لە مینیوی چاتەکاندا هەڵیاندەبژێریت.";
-"lng_entiny_desc_refresh_sticker_set" = "Refresh زیاد دەکات بۆ مینیوی ستیکەر یان پاکێجی ئیمۆجی بۆ ئەوەی پاکەتەکە لە تێلێگرامەوە باربکرێتەوە.";
+"lng_entiny_desc_refresh_sticker_set" = "‏Refresh زیاد دەکات بۆ مینیوی ستیکەر یان پاکێجی ئیمۆجی بۆ ئەوەی پاکەتەکە لە تێلێگرامەوە باربکرێتەوە.";
 "lng_entiny_desc_regex_clean" = "دەقێک کە یاساکانی regex ـت دەگونجێت لە پەیام و سەردێڕەکانی پیشان دراودا لا دەبات.";
 "lng_entiny_desc_regex_hide" = "ئەو نامانە دەشارێتەوە کە لەگەڵ یاساکانی regex ی تۆدا دەگونجێت لەبری ئەوەی تەنها دەقی هاوتاکراو ببڕێت.";
 "lng_entiny_desc_registration_date" = "مانگێکی خەمڵێنراوی تۆمارکردنی ئەکاونت لە پڕۆفایلی بەکارهێنەردا نیشان دەدات بە پشتبەستن بە ناسنامەی بەکارهێنەر.";
@@ -1104,7 +1104,7 @@
 "lng_entiny_desc_send_link_preview_media" = "بژاردەیەک زیاد دەکات بۆ ناردنی وێنە یان بەڵگەنامە ڕاستەوخۆ لە پێشبینی بەستەرەوە بۆ چاتێکی تر.";
 "lng_entiny_desc_send_photo_as_sticker_enabled" = "بژاردەیەک لە دیالۆگی هاوپێچەکاندا زیاد دەکات بۆ ناردنی یەک وێنەی دەستکارینەکراو وەک ستیکەری WebP.";
 "lng_entiny_desc_send_server_error" = "کاتێک تێلێگرام بەردەوام شکست دەهێنێت لە گەیاندنی پەیامێک لە کاتێکدا کە کرێکارەکە هێشتا هەوڵی دووبارە دەداتەوە، نانی بەیانی نیشان دەدات.";
-"lng_entiny_desc_send_sticker_without_pack" = "Send without pack زیاد دەکات بۆ مینیوی پانێڵی ستیکەر. ستیکەرەکە دووبارە باردەکرێتەوە بەبێ ئەوەی لینکی پاکەتەکەی هەبێت. دواتر دەنێرێت دووبارە ئەو بارکردنە بەکاربهێنێتەوە.";
+"lng_entiny_desc_send_sticker_without_pack" = "‏Send without pack زیاد دەکات بۆ مینیوی پانێڵی ستیکەر. ستیکەرەکە دووبارە باردەکرێتەوە بەبێ ئەوەی لینکی پاکەتەکەی هەبێت. دواتر دەنێرێت دووبارە ئەو بارکردنە بەکاربهێنێتەوە.";
 "lng_entiny_desc_send_to_discuss_without_join" = "ڕێگەت پێدەدات لە گروپێکی گفتوگۆی بەستراودا بنووسیت کە پێویستی بە بەشداریکردن نییە، تەنانەت ئەگەر بەشداریت نەکردبێت.";
 "lng_entiny_desc_send_video_2k" = "هەنگاوێکی 2K زیاد دەکات لەکاتی ناردنی ڤیدیۆی گەورەتر لە Full HD.";
 "lng_entiny_desc_shadow_ban" = "پەیامەکانی بەکارهێنەر و بۆت و کەناڵە هەڵبژێردراوەکان لە سەرانسەری گروپ و کۆمێنت و ئاگادارکردنەوەکان دەشارێتەوە بەبێ ئەوەی لە تێلێگرامدا بلۆکیان بکات.";
@@ -1152,7 +1152,7 @@
 "lng_entiny_desc_zalgo_filter" = "نیشانە کۆکراوەکان لە نامە و ناو و پێشبینی و ئاگادارکردنەوەکاندا سنووردار دەکات بەبێ گۆڕینی دەقی ئەسڵی.";
 "lng_entiny_copy_markdown" = "کۆپی بکە وەک Markdown";
 "lng_entiny_multi_stash" = "چەندین ڕەشنووس لە بیرگەدا هەڵبگرە";
-"lng_entiny_desc_multi_stash" = "Ctrl+S تا سێ ڕەشنووس لەگەڵ هاوپێچەکان بۆ هەر چاتێک یان بابەتێک پاشەکەوت دەکات تا دەرچوون. بۆ هەڵبژاردنی ڕەشنووسێک کلیکی ڕاست لەسەر دوگمەی stash بکە.";
+"lng_entiny_desc_multi_stash" = "بە Ctrl+S بۆ هەر گفتوگۆ یان بابەتێک تا سێ ڕەشنووس لەگەڵ هاوپێچەکان تا کاتی دەرچوون پاشەکەوت بکە. بۆ هەڵبژاردنی ڕەشنووسێک کلیکی ڕاست لەسەر دوگمەی ڕەشنووسەکان بکە.";
 "lng_entiny_stash_full" = "سێ ڕەشنووس پێشتر پاشەکەوت کراوە. سەرەتا یەکێکیان گەڕاندەوە یان بسڕەوە.";
 "lng_entiny_stash_busy" = "گەڕاندنەوە بۆ ناو مەیدانی پەیامی بەتاڵ.";
 "lng_entiny_voice_effects" = "کاریگەرییەکانی پەیامی دەنگی";
@@ -1163,5 +1163,5 @@
 "lng_entiny_voice_tremolo" = "ترێمۆلۆ";
 "lng_entiny_voice_working" = "پرۆسێسکردنی پەیامی دەنگی...";
 "lng_entiny_voice_failed" = "کاریگەری بەردەست نییە. دەنگی پێشوو هێڵراوەتەوە.";
-"lng_entiny_voice_hint" = "بۆ زانینی کاریگەری دەنگی کلیکی ڕاست لەسەر Play بکە";
-"lng_entiny_voice_effects_about" = "پێشبینی پێش ناردن. کلیکی ڕاست لەسەر Play بکە بۆ هەڵبژاردنی کاریگەرییەک یان گەڕاندنەوەی ئەسڵی. دەستپێکردنەوەی تۆمارکردن کاریگەرییەکە ڕێست دەکاتەوە.";
+"lng_entiny_voice_hint" = "بۆ هەڵبژاردنی کاریگەریی دەنگ کلیکی ڕاست لەسەر دوگمەی لێدان بکە";
+"lng_entiny_voice_effects_about" = "پێش ناردن گوێ لە پەیامەکە بگرە. بۆ هەڵبژاردنی کاریگەری یان گەڕاندنەوەی دەنگی ڕەسەن، کلیکی ڕاست لەسەر دوگمەی لێدان بکە. بە بەردەوامبوونی تۆمارکردن کاریگەرییەکە لادەچێت.";

@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Oldingi kontakt rasmlarini saqlang";
 "lng_entiny_contact_changes" = "Kontakt o'zgarishlari";
 "lng_entiny_contact_changes_empty" = "Bu kontakt uchun hali hech qanday o‘zgarishlar saqlanmadi";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Profil surati oʻzgartirildi";
 "lng_entiny_contact_first" = "Ism";
 "lng_entiny_contact_last" = "Familiya";

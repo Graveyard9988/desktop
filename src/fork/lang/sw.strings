@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Hifadhi picha za awali za mawasiliano";
 "lng_entiny_contact_changes" = "Mabadiliko ya mawasiliano";
 "lng_entiny_contact_changes_empty" = "Bado hakuna mabadiliko yaliyohifadhiwa kwa mtu huyu";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Picha ya wasifu imebadilishwa";
 "lng_entiny_contact_first" = "Jina la kwanza";
 "lng_entiny_contact_last" = "Jina la mwisho";

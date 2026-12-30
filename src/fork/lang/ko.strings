@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "이전 연락처 사진 유지";
 "lng_entiny_contact_changes" = "연락처 변경";
 "lng_entiny_contact_changes_empty" = "아직 이 연락처에 저장된 변경사항이 없습니다.";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "프로필 사진이 변경되었습니다.";
 "lng_entiny_contact_first" = "이름";
 "lng_entiny_contact_last" = "성";

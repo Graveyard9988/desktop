@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Суратҳои қаблии тамосро нигоҳ доред";
 "lng_entiny_contact_changes" = "Тағироти тамос";
 "lng_entiny_contact_changes_empty" = "То ҳол ягон тағирот барои ин мухотиб захира нашудааст";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Сурати профил иваз карда шуд";
 "lng_entiny_contact_first" = "Номи аввал";
 "lng_entiny_contact_last" = "Фамилия";
@@ -1151,10 +1151,10 @@
 "lng_entiny_desc_wide_channel_media" = "Суратҳо, видеоҳо ва албомҳоро дар паёмҳои канал ба паҳнои чат дароз мекунад.";
 "lng_entiny_desc_zalgo_filter" = "Аломатҳои ҷамъшударо дар паёмҳо, номҳо, пешнамоишҳо ва огоҳиҳо бидуни тағир додани матни аслӣ маҳдуд мекунад.";
 "lng_entiny_copy_markdown" = "Ҳамчун Markdown нусхабардорӣ кунед";
-"lng_entiny_multi_stash" = "Лоиҳаҳои сершуморро дар хотира нигоҳ доред";
-"lng_entiny_desc_multi_stash" = "Ctrl+S то се тарҳро бо замимаҳо дар як чат ё мавзӯъ то баромадан захира мекунад. Барои интихоби лоиҳа тугмаи stash-ро бо тугмаи рост клик кунед.";
-"lng_entiny_stash_full" = "Се лоиҳа аллакай захира карда шудааст. Аввалан якеро барқарор кунед ё нест кунед.";
-"lng_entiny_stash_busy" = "Ба майдони паёми холӣ барқарор кунед.";
+"lng_entiny_multi_stash" = "Нигоҳ доштани чанд сиёҳнавис дар хотира";
+"lng_entiny_desc_multi_stash" = "Бо Ctrl+S дар ҳар суҳбат ё мавзуъ то се сиёҳнависро бо замимаҳо то баромадан аз барнома нигоҳ доред. Барои интихоби сиёҳнавис тугмаи сиёҳнависҳоро бо тугмаи рости муш пахш кунед.";
+"lng_entiny_stash_full" = "Се сиёҳнавис аллакай захира шудааст. Аввал якеро барқарор ё нест кунед.";
+"lng_entiny_stash_busy" = "Барои барқарор кардани сиёҳнавис майдони паёмро холӣ кунед.";
 "lng_entiny_voice_effects" = "Таъсири паёми овозӣ";
 "lng_entiny_voice_original" = "Овози аслӣ";
 "lng_entiny_voice_echo" = "Эхо";

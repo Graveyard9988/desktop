@@ -173,7 +173,7 @@
 "lng_entiny_save_contact_photos" = "Öňki aragatnaşyk suratlaryňyzy saklaň";
 "lng_entiny_contact_changes" = "Aragatnaşyk üýtgeşmeleri";
 "lng_entiny_contact_changes_empty" = "Bu aragatnaşyk üçin entek hiç hili üýtgeşme saklanmady";
-"lng_entiny_contact_change_line" = "{field}: {old} → {new}";
+"lng_entiny_contact_change_line" = "{field}: ⁨{old}⁩ → ⁨{new}⁩";
 "lng_entiny_contact_photo" = "Profil suraty üýtgedi";
 "lng_entiny_contact_first" = "Ady";
 "lng_entiny_contact_last" = "Familiýasy";
@@ -1152,7 +1152,7 @@
 "lng_entiny_desc_zalgo_filter" = "Asyl teksti üýtgetmän habarlarda, atlarda, deslapky synlarda we habarnamalarda goýlan bellikleri çäklendirýär.";
 "lng_entiny_copy_markdown" = "Markdown görnüşinde göçür";
 "lng_entiny_multi_stash" = "Birnäçe garalamany ýatda saklaň";
-"lng_entiny_desc_multi_stash" = "Ctrl+S çykýança her söhbetdeşlikde ýa-da mowzukda goşundylar bilen üç sany garalama tygşytlaýar. Taslamany saýlamak üçin stash düwmesine sag basyň.";
+"lng_entiny_desc_multi_stash" = "Her söhbetde ýa-da mowzukda goşundylar bilen üçe çenli garalamany programmadan çykýançaňyz saklamak üçin Ctrl+S basyň. Garalamany saýlamak üçin garalamalar düwmesine syçanyň sag düwmesi bilen basyň.";
 "lng_entiny_stash_full" = "Üç garalama eýýäm ýatda saklandy. Ilki birini dikelt ýa-da poz.";
 "lng_entiny_stash_busy" = "Boş habar meýdanyna dikeldiň.";
 "lng_entiny_voice_effects" = "Ses habarynyň täsiri";
