@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1073,6 +1073,8 @@ PRIVATE
+@@ -1255,6 +1255,8 @@ PRIVATE
      entiny/restrictions/entiny_protected_quote.h
      entiny/restrictions/entiny_restrictions.cpp
      entiny/restrictions/entiny_restrictions.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -549,6 +549,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -559,6 +559,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mention_separator" = "Add a comma after mentions";
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
@@ -38,15 +38,15 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -66,6 +66,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
- #include "data/stickers/data_stickers.h"
- #include "data/data_send_action.h"
+@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_helpers.h"
 +#include "entiny/search/entiny_open_by_id.h"
- #include "base/call_delayed.h"
- #include "base/platform/base_platform_info.h"
- #include "base/unixtime.h"
-@@ -4630,6 +4631,13 @@ void InnerWidget::refreshFilterResults() {
+ #include "lottie/lottie_icon.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+@@ -5042,6 +5043,13 @@ void InnerWidget::refreshFilterResults() {
  			_filterResults.back().row->recountHeight(_narrowRatio, _filterId);
  		}
  	}

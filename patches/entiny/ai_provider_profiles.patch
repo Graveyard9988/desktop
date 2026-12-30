@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1080,6 +1080,8 @@ PRIVATE
+@@ -1262,6 +1262,8 @@ PRIVATE
      entiny/deleted/entiny_archive_media.h
      entiny/chats/entiny_text_cleaner.cpp
      entiny/chats/entiny_text_cleaner.h
@@ -25,7 +25,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9906,3 +9906,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10352,3 +10352,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_send_photo_as_sticker_enabled" = "Allow sending a single photo as a sticker";
  "lng_entiny_send_photo_as_sticker" = "Send photo as sticker";
  "lng_entiny_photo_as_sticker_failed" = "Could not encode this photo as a sticker";

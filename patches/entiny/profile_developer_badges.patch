@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9844,3 +9844,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10290,3 +10290,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_link_preview" = "Hide link preview";
  "lng_entiny_profile_numeric_id" = "Account ID";
  "lng_entiny_profile_estimated_registration" = "Estimated registration date";
@@ -24,15 +24,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "info/profile/info_profile_emoji_status_panel.h"
+ #include "info/profile/info_profile_values.h"
  #include "lang/lang_keys.h"
- #include "ui/widgets/buttons.h"
 +#include "ui/toast/toast.h"
- #include "ui/painter.h"
- #include "ui/power_saving.h"
+ #include "main/main_session.h"
  #include "ui/text/text_custom_emoji.h"
-@@ -87,6 +88,8 @@ void Badge::setContent(Content content) {
+ #include "ui/widgets/buttons.h"
+@@ -88,6 +89,8 @@ void Badge::setContent(Content content) {
  		switch (_content.badge) {
  		case BadgeType::Verified:
  			return tr::lng_sr_verified_badge(tr::now);
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  		case BadgeType::BotVerified:
  			return tr::lng_sr_bot_verified_badge(tr::now);
  		case BadgeType::Premium:
-@@ -107,6 +110,7 @@ void Badge::setContent(Content content) {
+@@ -108,6 +111,7 @@ void Badge::setContent(Content content) {
  	switch (_content.badge) {
  	case BadgeType::Verified:
  	case BadgeType::BotVerified:
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  	case BadgeType::Premium: {
  		const auto id = _content.emojiStatusId;
  		const auto emoji = id
-@@ -127,7 +131,8 @@ void Badge::setContent(Content content) {
+@@ -128,7 +132,8 @@ void Badge::setContent(Content content) {
  				Data::EmojiStatusCustomId(id),
  				[raw = _view.data()] { raw->update(); },
  				sizeTag());
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
  				_emojiStatus = MakeWrappedEmoji<Ui::Text::FirstFrameEmoji>(
  					std::move(_emojiStatus));
  			} else if (_customStatusLoopsLimit > 0) {
-@@ -211,7 +216,11 @@ void Badge::setContent(Content content) {
+@@ -212,7 +217,11 @@ void Badge::setContent(Content content) {
  	} break;
  	}
  
@@ -72,7 +72,7 @@ index 0000000..0000000 100644
  		_view->setAttribute(Qt::WA_TransparentForMouseEvents);
  	} else {
  		_view->setClickedCallback(_premiumClickCallback);
-@@ -317,11 +326,22 @@ rpl::producer<Badge::Content> VerifiedContentForPeer(
+@@ -318,11 +327,22 @@ rpl::producer<Badge::Content> VerifiedContentForPeer(
  
  rpl::producer<Badge::Content> BotVerifyBadgeForPeer(
  		not_null<PeerData*> peer) {

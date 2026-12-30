@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1250,6 +1250,8 @@ PRIVATE
+@@ -1432,6 +1432,8 @@ PRIVATE
      entiny/menu/entiny_menu_order.h
      entiny/previews/entiny_previews.cpp
      entiny/previews/entiny_previews.h
@@ -25,7 +25,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -483,6 +483,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -493,6 +493,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_anonymity" = "Anonymity";
  "lng_entiny_hide_my_phone" = "Hide my phone number";
  "lng_entiny_hide_other_phones" = "Hide other users' phone numbers";

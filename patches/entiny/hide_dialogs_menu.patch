@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -523,6 +523,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -533,6 +533,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chats_messages" = "Messages";
  "lng_entiny_chats_list" = "Chat list";
  "lng_entiny_side_menu" = "Side menu";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_chat_actions" = "Chat actions";
  "lng_entiny_chats_profiles" = "Profiles";
  "lng_entiny_chats_no_previews" = "Don't attach link previews";
-@@ -10280,6 +10281,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10726,6 +10727,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_call_rating" = "Skips the \"rate this call\" prompt after a voice or video call ends.";
  "lng_entiny_desc_hide_caption_limit_upsell" = "Hides the Premium upgrade prompt in the media caption length limit dialog.";
  "lng_entiny_desc_hide_channel_bottom_bar" = "Hides the Join and Mute bar at the bottom of channels; use the three-dot menu instead.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-@@ -1561,10 +1561,14 @@ void Widget::setupMainMenuToggle() {
+@@ -1626,10 +1626,14 @@ void Widget::setupMainMenuToggle() {
  
  	rpl::single(rpl::empty) | rpl::then(
  		controller()->filtersMenuChanged()
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  		_searchForNarrowLayout->setVisible(!filtersHidden);
  		updateControlsGeometry();
  	}, lifetime());
-@@ -4690,7 +4694,8 @@ void Widget::updateControlsGeometry() {
+@@ -4823,7 +4827,8 @@ void Widget::updateControlsGeometry() {
  
  	auto filterLeft = (controller()->filtersWidth()
  		? st::dialogsFilterSkip

@@ -6,16 +6,16 @@ Subject: open discussions from the channel footer.
 ---
  Telegram/CMakeLists.txt                       |  2 ++
  Telegram/Resources/langs/lang.strings         |  3 +++
- .../SourceFiles/history/history_widget.cpp    | 25 ++++++++++++++++---
- .../controls/history_view_bottom_controls.cpp | 21 +++++++++++++---
- .../view/history_view_chat_section.cpp        |  5 ++++
- 5 files changed, 49 insertions(+), 7 deletions(-)
+ .../SourceFiles/history/history_widget.cpp    | 19 +++++++++++++++++++
+ .../controls/history_view_bottom_controls.cpp | 15 ++++++++++++++-
+ .../view/history_view_chat_section.cpp        |  5 +++++
+ 5 files changed, 43 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1049,6 +1049,8 @@ PRIVATE
+@@ -1231,6 +1231,8 @@ PRIVATE
      entiny/calendar/entiny_jump_to_beginning.h
      entiny/chats/entiny_chats.cpp
      entiny/chats/entiny_chats.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -435,6 +435,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -445,6 +445,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_gift_button" = "Gift button in message field";
  "lng_entiny_hide_share_button" = "Share button next to messages";
  "lng_entiny_hide_channel_bottom_bar" = "Join and notification buttons at the bottom of channels";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_stories" = "Stories bar";
  "lng_entiny_hide_offers" = "Premium offers";
  "lng_entiny_hide_birthdays" = "Birthday suggestions";
-@@ -10091,6 +10093,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10537,6 +10539,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_bell_in_chat_menu" = "Removes the silent broadcast bell from channel input fields and moves it to the chat menu.";
  "lng_entiny_desc_bookmarks_enabled" = "Lets you bookmark messages in an encrypted per-account list.";
  "lng_entiny_desc_bypass_gif_restrictions" = "Send a cached GIF as a regular video when a group restricts GIFs.";
@@ -49,15 +49,15 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_unread_things.h"
- #include "base/random.h"
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/peers/edit_peer_permissions_box.h" // ShowAboutGigagroup.
+ #include "boxes/peers/edit_peer_requests_box.h"
  #include "boxes/compose_ai_box.h"
 +#include "entiny/chats/entiny_channel_discuss.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/chats/entiny_pinned_return.h"
-@@ -859,6 +860,15 @@ HistoryWidget::HistoryWidget(
+@@ -891,6 +892,15 @@ HistoryWidget::HistoryWidget(
  		}
  	}, lifetime());
  
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
  	::Entiny::Config::HideBotMenu.changes(
  	) | rpl::on_next([=] {
  		if (updateCmdStartShown()) {
-@@ -1131,6 +1141,9 @@ HistoryWidget::HistoryWidget(
+@@ -1173,6 +1183,9 @@ HistoryWidget::HistoryWidget(
  			| PeerUpdateFlag::DiscussionLink)) {
  			handlePeerUpdate();
  		}
@@ -83,23 +83,17 @@ index 0000000..0000000 100644
  		if (flags & PeerUpdateFlag::MessagesTTL) {
  			checkMessagesTTL();
  		}
-@@ -4156,9 +4169,12 @@ void HistoryWidget::updateNotifyControls() {
- 		return;
+@@ -4400,6 +4413,9 @@ void HistoryWidget::updateNotifyControls() {
  	}
  
--	_muteUnmute->setText(Ui::Text::Upper(_history->muted()
--		? tr::lng_channel_unmute(tr::now)
--		: tr::lng_channel_mute(tr::now)));
-+	_muteUnmute->setText(Ui::Text::Upper(
-+		::Entiny::Chats::ChannelBottomDiscussion(_peer)
-+			? tr::lng_entiny_view_discussion(tr::now)
-+			: (_history->muted()
-+				? tr::lng_channel_unmute(tr::now)
-+				: tr::lng_channel_mute(tr::now))));
+ 	HistoryView::UpdateMuteBarButton(_muteUnmute.data(), _history);
++	if (::Entiny::Chats::ChannelBottomDiscussion(_peer)) {
++		_muteUnmute->setText(Ui::Text::Upper(tr::lng_entiny_view_discussion(tr::now)));
++	}
  	if (!session().data().notifySettings().silentPostsUnknown(_peer)) {
  		if (_silent) {
  			_silent->setChecked(
-@@ -6454,6 +6470,9 @@ void HistoryWidget::joinChannel() {
+@@ -6854,6 +6870,9 @@ void HistoryWidget::joinChannel() {
  }
  
  void HistoryWidget::toggleMuteUnmute() {
@@ -113,15 +107,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_bottom_cont
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_user.h"
- #include "data/notify/data_notify_settings.h"
+ #include "history/view/controls/compose_controls_common.h"
+ #include "history/view/controls/history_view_channel_bar.h"
 +#include "entiny/chats/entiny_channel_discuss.h"
  #include "entiny/config/entiny_config.h"
  #include "history/history.h"
  #include "history/history_item_helpers.h"
-@@ -123,7 +124,7 @@ void BottomControls::applyPeerUpdate(Data::PeerUpdate::Flags flags) {
+@@ -130,7 +131,7 @@ void BottomControls::applyPeerUpdate(Data::PeerUpdate::Flags flags) {
  		refreshGiftToChannelShown();
  		refreshDirectMessageShown();
  	}
@@ -130,7 +124,7 @@ index 0000000..0000000 100644
  		refreshMuteUnmuteText();
  	}
  }
-@@ -433,6 +434,15 @@ void BottomControls::setupPeerUpdates() {
+@@ -459,6 +460,15 @@ void BottomControls::setupPeerUpdates() {
  			updateControlsVisibility();
  		}
  	}, lifetime());
@@ -146,19 +140,13 @@ index 0000000..0000000 100644
  }
  
  void BottomControls::refreshJoinChannelText() {
-@@ -477,9 +487,12 @@ void BottomControls::refreshMuteUnmuteText() {
- 	if (!_muteUnmute) {
+@@ -500,6 +510,9 @@ void BottomControls::refreshMuteUnmuteText() {
  		return;
  	}
--	_muteUnmute->setText(Ui::Text::Upper(_history->muted()
--		? tr::lng_channel_unmute(tr::now)
--		: tr::lng_channel_mute(tr::now)));
-+	_muteUnmute->setText(Ui::Text::Upper(
-+		::Entiny::Chats::ChannelBottomDiscussion(_peer)
-+			? tr::lng_entiny_view_discussion(tr::now)
-+			: (_history->muted()
-+				? tr::lng_channel_unmute(tr::now)
-+				: tr::lng_channel_mute(tr::now))));
+ 	UpdateMuteBarButton(_muteUnmute.get(), _history);
++	if (::Entiny::Chats::ChannelBottomDiscussion(_peer)) {
++		_muteUnmute->setText(Ui::Text::Upper(tr::lng_entiny_view_discussion(tr::now)));
++	}
  }
  
  void BottomControls::refreshGiftToChannelShown() {
@@ -166,15 +154,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_gif_as_video.h"
  #include "entiny/chats/entiny_calculator.h"
  #include "entiny/chats/entiny_merge_messages.h"
 +#include "entiny/chats/entiny_channel_discuss.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/translate/entiny_draft_translation.h"
- 
-@@ -913,6 +914,7 @@ ChatWidget::ChatWidget(
+ #include "entiny/chats/entiny_pinned_return.h"
+@@ -934,6 +935,7 @@ ChatWidget::ChatWidget(
  			| PeerUpdateFlag::StarsPerMessage
  			| PeerUpdateFlag::Migration
  			| PeerUpdateFlag::UnavailableReason
@@ -182,7 +170,7 @@ index 0000000..0000000 100644
  	) | rpl::on_next([=](const Data::PeerUpdate &update) {
  		if (update.flags & PeerUpdateFlag::Migration) {
  			handlePeerMigration();
-@@ -3125,6 +3127,9 @@ void ChatWidget::joinGroupAction() {
+@@ -3351,6 +3353,9 @@ void ChatWidget::joinGroupAction() {
  }
  
  void ChatWidget::toggleMuteUnmute() {

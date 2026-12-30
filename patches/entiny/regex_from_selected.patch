@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -677,6 +677,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -687,6 +687,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_regex_pattern_hint" = "e.g. promo|casino";
  "lng_entiny_regex_pattern_error" = "Pattern error: {error}";
  "lng_entiny_regex_pattern_empty_match" = "The pattern matches empty text. Add a required part";
@@ -31,15 +31,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/chats/entiny_bookmarks.h"
 +#include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
- #include "history/view/history_view_list_widget.h"
-@@ -1857,6 +1858,16 @@ void FillContextMenuItems(
+ #include "boxes/delete_messages_box.h"
+@@ -1950,6 +1951,16 @@ void FillContextMenuItems(
  			list->copySelectedText();
  			list->clearSelected();
  		}, &st::menuIconCopy);

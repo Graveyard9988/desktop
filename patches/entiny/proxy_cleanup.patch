@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -557,6 +557,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -567,6 +567,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_saved_media_date" = "Media date in saved file names";
  "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
  "lng_entiny_avatar_profile" = "Avatars in the chat list open profiles";
@@ -27,14 +27,14 @@ index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/connection_box.cpp
 +++ b/Telegram/SourceFiles/boxes/connection_box.cpp
 @@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/ui_utility.h"
- #include "boxes/abstract_box.h" // Ui::show().
+ #include "ui/vertical_list.h"
  #include "window/window_session_controller.h"
+ 
 +#include "entiny/config/entiny_config.h"
  #include "styles/style_boxes.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_connection_box.h"
-@@ -1317,6 +1318,17 @@ void ProxiesBox::setupTopButton() {
+@@ -1329,6 +1330,17 @@ void ProxiesBox::setupTopButton() {
  			.handler = [=] { AddProxyFromClipboard(_controller, uiShow()); },
  			.icon = &st::menuIconImportTheme,
  		});
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
  		if (!_rows.empty()) {
  			addAction({
  				.text = tr::lng_group_invite_context_delete_all(tr::now),
-@@ -2640,6 +2652,18 @@ void ProxiesBoxController::deleteItems(const base::flat_set<int> &ids) {
+@@ -2603,6 +2615,18 @@ void ProxiesBoxController::deleteItems(const base::flat_set<int> &ids) {
  	}
  }
  
@@ -75,7 +75,7 @@ diff --git a/Telegram/SourceFiles/boxes/connection_box.h b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/connection_box.h
 +++ b/Telegram/SourceFiles/boxes/connection_box.h
-@@ -83,6 +83,7 @@ public:
+@@ -82,6 +82,7 @@ public:
  	void deleteItem(int id);
  	void deleteItems();
  	void deleteItems(const base::flat_set<int> &ids);

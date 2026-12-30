@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -617,7 +617,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -627,7 +627,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_set_reactions" = "Disable setting reactions";
  "lng_entiny_instant_read_reactions" = "Instantly mark reactions as read";
  "lng_entiny_local_reactions" = "Local reactions";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_local_hide_message" = "Hide messages until you leave the chat";
  "lng_entiny_local_hide" = "Hide until you leave";
  "lng_entiny_show_mutual_contact_in_chats" = "In member lists";
-@@ -10375,7 +10375,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10821,7 +10821,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_local_message_edit" = "Adds an option to edit any message's text locally. Changes stay on this device and the original text is kept.";
  "lng_entiny_desc_local_names" = "Set local names, usernames, photos, bios and emoji badges for people, groups and channels on this device.";
  "lng_entiny_desc_local_premium" = "Unlocks client-side Premium perks, but server-side ones (uploads, cloud limits) still need an official subscription.";

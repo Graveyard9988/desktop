@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -490,6 +490,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -500,6 +500,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_registration_date" = "Estimated registration date in profiles";
  "lng_entiny_registered" = "registered: {date}";
  "lng_entiny_hide_story_entries" = "Post story buttons";
@@ -26,15 +26,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_top_bar_widget.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_chat_participants.h"
+ #include "apiwrap.h"
 +#include "entiny/config/entiny_config.h"
- #include "history/history.h"
- #include "history/view/history_view_send_action.h"
+ #include "base/call_delayed.h"
+ #include "base/unixtime.h"
  #include "boxes/add_contact_box.h"
-@@ -1441,7 +1442,9 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1480,7 +1481,9 @@ void TopBarWidget::updateControlsVisibility() {
  		&& !_chooseForReportReason);
  	const auto groupCallsEnabled = [&] {
  		if (const auto peer = _activeChat.key.peer()) {
@@ -49,7 +49,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -1409,8 +1409,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
+@@ -1440,8 +1440,9 @@ void TopBar::setupActions(not_null<Window::SessionController*> controller) {
  	if (chechMax()) {
  		return;
  	}
@@ -65,7 +65,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -4445,7 +4445,8 @@ bool FillVideoChatMenu(
+@@ -4351,7 +4351,8 @@ bool FillVideoChatMenu(
  	};
  	const auto livestream = !peer->isMegagroup() && peer->isChannel();
  	const auto has = (peer->groupCall() != nullptr);

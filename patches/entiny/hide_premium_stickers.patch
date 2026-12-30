@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -493,6 +493,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -503,6 +503,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_live_buttons" = "Video chat and live stream buttons";
  "lng_entiny_hide_similar_tab" = "Similar channels and bots tab";
  "lng_entiny_hide_psa" = "Public service announcement chat";
@@ -24,14 +24,14 @@ diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_cloud_file.h"
- #include "data/data_changes.h"
- #include "data/data_peer_values.h"
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/options.h"
+ #include "base/random.h"
+ #include "base/timer_rpl.h"
 +#include "entiny/config/entiny_config.h"
- #include "menu/menu_send.h" // SendMenu::FillSendMenu
- #include "chat_helpers/stickers_lottie.h"
- #include "chat_helpers/stickers_list_footer.h"
+ #include "boxes/share_box.h"
+ #include "boxes/sticker_set_box.h"
+ #include "boxes/stickers_box.h"
 @@ -221,7 +222,10 @@ auto StickersListWidget::PrepareStickers(
  	return ranges::views::all(
  		pack

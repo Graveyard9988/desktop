@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1073,6 +1073,8 @@ PRIVATE
+@@ -1255,6 +1255,8 @@ PRIVATE
      entiny/chats/entiny_channel_preview.h
      entiny/chats/entiny_attach_saved.cpp
      entiny/chats/entiny_attach_saved.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -654,6 +654,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -664,6 +664,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_attach_saved_messages" = "Saved Messages in attachments";
  "lng_entiny_attach_saved" = "Saved Messages";
  "lng_entiny_attach_saved_empty" = "No files, photos, videos or music in Saved Messages.";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_send_without_via" = "Send without via";
  "lng_entiny_send_without_via_confirm" = "Send this result as a regular message (without \"via\")?";
  "lng_entiny_send_without_via_restricted" = "Inline bots are restricted in this chat. Send this result as a regular message instead?";
-@@ -10409,6 +10413,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10855,6 +10859,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_mass_delete" = "Adds actions to delete all profile photos, your messages in a chat, or your reactions.";
  "lng_entiny_desc_mass_delete_photos" = "Delete every profile photo on this account.";
  "lng_entiny_desc_match_composer_text_size" = "Apply the custom message font size to the input field in new chat views.";
@@ -49,7 +49,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -32,6 +32,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/chats/entiny_bookmarks.h"
  #include "entiny/chats/entiny_currency_lens.h"
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
-@@ -2027,6 +2028,12 @@ void FillContextMenuItems(
+@@ -2124,6 +2125,12 @@ void FillContextMenuItems(
  			result,
  			list->controller(),
  			request.item);
@@ -69,4 +69,4 @@ index 0000000..0000000 100644
 +		}
  	}
  
- 	const auto wasAmount = result->actions().size();
+ 	const auto wasAmount = result->items().size();

@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -602,6 +602,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -612,6 +612,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_rules_enabled" = "Archive rules for chats and users";
  "lng_entiny_only_selected_deleted" = "Save deletions only in selected chats";
  "lng_entiny_only_selected_edits" = "Save edits only in selected chats";
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  "lng_entiny_delete_rule" = "Deleted messages";
  "lng_entiny_edit_rule" = "Edit history";
  "lng_entiny_archive_default" = "Default";
-@@ -10211,6 +10212,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10657,6 +10658,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_show_mutual_contact_icon" = "Mark mutual contacts with an icon in the contacts list.";
  "lng_entiny_desc_show_mutual_contact_in_chats" = "Also show the mutual contact icon in group and channel member lists.";
  "lng_entiny_desc_show_sensitive" = "Display sensitive media without the blur cover.";

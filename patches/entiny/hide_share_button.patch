@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -418,6 +418,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -428,6 +428,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_ads" = "Sponsored messages (ads)";
  "lng_entiny_hide_similar" = "Similar channels card";
  "lng_entiny_hide_gift_button" = "Gift button in message field";
@@ -24,7 +24,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -6053,7 +6053,9 @@ std::optional<QSize> Message::rightActionSize() const {
+@@ -6187,7 +6187,9 @@ std::optional<QSize> Message::rightActionSize() const {
  bool Message::displayFastShare() const {
  	const auto item = data();
  	const auto peer = item->history()->peer;

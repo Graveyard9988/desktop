@@ -12,7 +12,7 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -692,6 +692,11 @@ void Histories::reportPendingDeliveries() {
+@@ -738,6 +738,11 @@ void Histories::reportPendingDeliveries() {
  	auto &pending = _pendingDeliveryReport;
  	for (auto i = begin(pending); i != end(pending);) {
  		auto &[peer, ids] = *i;
@@ -35,8 +35,8 @@ index 0000000..0000000 100644
 +#include "entiny/ghost/entiny_ghost.h"
  
  #include "entiny/config/entiny_config.h"
- #include "menu/menu_checked_action.h"
-@@ -990,6 +991,11 @@ void SetupUnreadMentionsMenu(
+ #include "api/api_common.h"
+@@ -1088,6 +1089,11 @@ void SetupUnreadMentionsMenu(
  		const auto peer = thread->peer();
  		const auto topic = thread->asTopic();
  		const auto rootId = topic ? topic->rootId() : 0;
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
  		using Flag = MTPmessages_ReadMentions::Flag;
  		peer->session().api().request(MTPmessages_ReadMentions(
  			MTP_flags(rootId ? Flag::f_top_msg_id : Flag()),
-@@ -1032,6 +1038,11 @@ void SetupUnreadReactionsMenu(
+@@ -1130,6 +1136,11 @@ void SetupUnreadReactionsMenu(
  		const auto sublist = thread->asSublist();
  		const auto peer = thread->peer();
  		const auto rootId = topic ? topic->rootId() : 0;

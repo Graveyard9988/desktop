@@ -21,7 +21,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1024,6 +1024,12 @@ PRIVATE
+@@ -1206,6 +1206,12 @@ PRIVATE
      editor/video/video_timeline_seeker.h
      editor/video_item_timeline.cpp
      editor/video_item_timeline.h
@@ -38,7 +38,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -411,6 +411,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -421,6 +421,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_updates_channel" = "Updates channel";
  "lng_entiny_github" = "GitHub";
  "lng_entiny_support" = "Support entinyGram";
@@ -85,15 +85,15 @@ diff --git a/Telegram/SourceFiles/data/components/sponsored_messages.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/components/sponsored_messages.cpp
 +++ b/Telegram/SourceFiles/data/components/sponsored_messages.cpp
-@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_photo.h"
  #include "data/data_session.h"
  #include "data/data_user.h"
 +#include "entiny/config/entiny_config.h"
- #include "history/history.h"
  #include "history/view/history_view_element.h"
+ #include "history/history.h"
  #include "lang/lang_keys.h"
-@@ -302,7 +303,9 @@ HistoryItem *SponsoredMessages::injectItem(
+@@ -313,7 +314,9 @@ HistoryItem *SponsoredMessages::injectItem(
  }
  
  bool SponsoredMessages::canHaveFor(not_null<History*> history) const {
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
  		return true;
  	} else if (const auto user = history->peer->asUser()) {
  		return user->isBot();
-@@ -311,7 +314,8 @@ bool SponsoredMessages::canHaveFor(not_null<History*> history) const {
+@@ -322,7 +325,8 @@ bool SponsoredMessages::canHaveFor(not_null<History*> history) const {
  }
  
  bool SponsoredMessages::canHaveFor(not_null<HistoryItem*> item) const {
@@ -125,8 +125,8 @@ index 0000000..0000000 100644
 +#include "entiny/hide/entiny_hide.h"
  #include "main/main_session.h"
  #include "mainwindow.h"
- #include "ui/ui_utility.h"
-@@ -134,7 +135,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
+ #include "ui/wrap/slide_wrap.h"
+@@ -135,7 +136,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
  			auto winner = (const TopBarSuggestions::Spec*)(nullptr);
  			for (auto i = 0; i < int(specs->size()); ++i) {
  				const auto &spec = (*specs)[i];
@@ -136,7 +136,7 @@ index 0000000..0000000 100644
  					winner = &spec;
  					break;
  				}
-@@ -250,7 +252,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
+@@ -251,7 +253,8 @@ rpl::producer<Ui::SlideWrap<Ui::RpWidget>*> TopBarSuggestionValue(
  			session->promoSuggestions().value(),
  			session->api().authorizations().unreviewedChanges(),
  			Data::AmPremiumValue(session) | rpl::skip(1) | rpl::to_empty,
@@ -150,15 +150,15 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_stories_content.cpp
-@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_story_drafts.h"
  #include "data/data_user.h"
  #include "dialogs/ui/dialogs_stories_list.h"
 +#include "entiny/config/entiny_config.h"
  #include "info/stories/info_stories_widget.h"
- #include "info/info_controller.h"
  #include "info/info_memento.h"
-@@ -72,6 +73,10 @@ State::State(not_null<Data::Stories*> data, Data::StorySourcesList list)
+ #include "lang/lang_keys.h"
+@@ -67,6 +68,10 @@ State::State(not_null<Data::Stories*> data, Data::StorySourcesList list)
  }
  
  Content State::next() {
@@ -169,7 +169,7 @@ index 0000000..0000000 100644
  	const auto &sources = _data->sources(_list);
  	auto result = Content{ .total = int(sources.size()) };
  	result.elements.reserve(sources.size());
-@@ -186,7 +191,8 @@ rpl::producer<Content> ContentForSession(
+@@ -183,7 +188,8 @@ rpl::producer<Content> ContentForSession(
  			stories->sourcesChanged(list),
  			session->api().stories().uploadsChanges(),
  			session->appConfig().refreshed(),
@@ -183,15 +183,15 @@ diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
-@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_stories.h"
  #include "data/data_user.h"
+ #include "history/view/controls/compose_controls_common.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/view/controls/history_view_suggest_options.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -1226,7 +1227,10 @@ not_null<HistoryItem*> GenerateJoinedMessage(
+@@ -1458,7 +1459,10 @@ not_null<HistoryItem*> GenerateJoinedMessage(
  		bool viaRequest) {
  	return history->makeMessage({
  		.id = history->owner().nextLocalMessageId(),
@@ -207,15 +207,15 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_unread_things.h"
- #include "base/random.h"
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/peers/edit_peer_permissions_box.h" // ShowAboutGigagroup.
+ #include "boxes/peers/edit_peer_requests_box.h"
  #include "boxes/compose_ai_box.h"
 +#include "entiny/config/entiny_config.h"
- #include "ui/boxes/confirm_box.h"
  #include "boxes/delete_messages_box.h"
- #include "boxes/send_credits_box.h"
-@@ -4149,6 +4150,7 @@ void HistoryWidget::refreshSendGiftToggle() {
+ #include "boxes/edit_caption_box.h"
+ #include "boxes/message_video_edit.h"
+@@ -4392,6 +4393,7 @@ void HistoryWidget::refreshSendGiftToggle() {
  		| Type::Limited
  		| Type::Unique;
  	const auto has = user
@@ -227,15 +227,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_stickers.h"
- #include "data/stickers/data_custom_emoji.h"
- #include "data/data_web_page.h"
+@@ -74,6 +74,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/controls/history_view_agent_model_pill.h"
+ #include "history/view/controls/history_view_bot_menu_button.h"
+ #include "history/view/controls/history_view_bot_menu_hold.h"
 +#include "entiny/config/entiny_config.h"
- #include "storage/storage_account.h"
- #include "api/api_forward_reply.h"
- #include "api/api_global_privacy.h"
-@@ -5706,6 +5707,7 @@ void ComposeControls::refreshSendGiftToggle() {
+ #include "history/view/controls/history_view_characters_limit.h"
+ #include "history/view/controls/history_view_compose_ai_button.h"
+ #include "history/view/controls/history_view_compose_ai_rewrite.h"
+@@ -6180,6 +6181,7 @@ void ComposeControls::refreshSendGiftToggle() {
  		| Type::Unique;
  	const auto has = _regularWindow
  		&& user
@@ -247,15 +247,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_channel.h"
- #include "data/data_forum_topic.h"
+@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_message_reactions.h"
+ #include "data/data_session.h"
+ #include "data/data_user.h"
 +#include "entiny/config/entiny_config.h"
  #include "lang/lang_keys.h"
- #include "mainwidget.h"
  #include "main/main_session.h"
-@@ -5559,7 +5560,9 @@ void Message::validateFromNameText(PeerData *from) const {
+ #include "mainwidget.h"
+@@ -5653,7 +5654,9 @@ void Message::validateFromNameText(PeerData *from) const {
  			from->name(),
  			Ui::NameTextOptions());
  	}
@@ -270,15 +270,15 @@ diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/m
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
 +++ b/Telegram/SourceFiles/main/main_session.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_peer_colors.h"
- #include "api/api_updates.h"
- #include "api/api_user_privacy.h"
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/unixtime.h"
+ #include "calls/calls_instance.h"
+ #include "chat_helpers/spellchecker_common.h"
 +#include "entiny/config/entiny_config.h"
- #include "main/main_account.h"
- #include "main/main_domain.h"
- #include "main/main_session_settings.h"
-@@ -380,6 +381,9 @@ bool Session::premiumPossible() const {
+ #include "chat_helpers/stickers_dice_pack.h"
+ #include "chat_helpers/stickers_emoji_pack.h"
+ #include "chat_helpers/stickers_gift_box_pack.h"
+@@ -393,6 +394,9 @@ bool Session::premiumPossible() const {
  }
  
  bool Session::premiumBadgesShown() const {

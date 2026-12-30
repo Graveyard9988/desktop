@@ -19,7 +19,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -467,6 +467,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -477,6 +477,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
  "lng_entiny_hide_business_bot" = "Business bot panel";
  "lng_entiny_hide_call_rating" = "Call rating prompt";
@@ -33,15 +33,15 @@ diff --git a/Telegram/SourceFiles/boxes/star_gift_box.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/star_gift_box.cpp
 +++ b/Telegram/SourceFiles/boxes/star_gift_box.cpp
-@@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -54,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_premium_limits.h"
  #include "data/data_session.h"
  #include "data/data_user.h"
- #include "data/stickers/data_custom_emoji.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/admin_log/history_admin_log_item.h"
  #include "history/view/controls/history_view_suggest_options.h"
  #include "history/view/media/history_view_media_generic.h"
-@@ -2515,7 +2516,9 @@ void ChooseStarGiftRecipient(
+@@ -2473,7 +2474,9 @@ void ChooseStarGiftRecipient(
  }
  
  bool CanSendStarGiftTo(not_null<PeerData*> peer) {
@@ -56,7 +56,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -1304,7 +1304,8 @@ void HistoryWidget::refreshGiftToChannelShown() {
+@@ -1369,7 +1369,8 @@ void HistoryWidget::refreshGiftToChannelShown() {
  	const auto channel = _peer->asChannel();
  	_giftToChannel->setVisible(channel
  		&& channel->isBroadcast()
@@ -70,15 +70,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_bottom_cont
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_user.h"
- #include "data/notify/data_notify_settings.h"
+ #include "history/view/controls/compose_controls_common.h"
+ #include "history/view/controls/history_view_channel_bar.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/history.h"
  #include "history/history_item_helpers.h"
- #include "history/view/controls/compose_controls_common.h"
-@@ -481,7 +482,8 @@ void BottomControls::refreshGiftToChannelShown() {
+ #include "lang/lang_keys.h"
+@@ -501,7 +502,8 @@ void BottomControls::refreshGiftToChannelShown() {
  	const auto channel = _peer->asChannel();
  	_giftToChannel->setVisible(channel
  		&& channel->isBroadcast()
@@ -92,15 +92,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_toggling_media.h" // Api::ToggleFavedSticker
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/qt/qt_key_modifiers.h"
+ #include "base/call_delayed.h"
  #include "base/unixtime.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/view/history_view_list_widget.h"
- #include "history/view/controls/history_view_suggest_options.h"
-@@ -2336,7 +2337,9 @@ void AddGiftMessageAction(
+ #include "boxes/delete_messages_box.h"
+ #include "boxes/moderate_messages_box.h"
+@@ -2433,7 +2434,9 @@ void AddGiftMessageAction(
  		not_null<Window::SessionController*> controller) {
  	const auto media = item->media();
  	const auto gift = media ? media->gift() : nullptr;
@@ -115,15 +115,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
- #include "dialogs/ui/dialogs_layout.h"
+@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "dialogs/ui/dialogs_message_view.h"
+ #include "history/view/reactions/history_view_reactions_list.h"
+ #include "history/view/history_view_item_preview.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_item_components.h"
-@@ -964,7 +965,8 @@ void DeleteContactNote(
+@@ -968,7 +969,8 @@ void DeleteContactNote(
  	}) | rpl::flatten_latest(
  	) | rpl::distinct_until_changed(
  	) | rpl::on_next([=](bool today) {
@@ -137,15 +137,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -49,6 +49,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -51,6 +51,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "editor/video/video_editor_layer.h"
  #include "editor/photo_editor_common.h"
  #include "editor/photo_editor_layer_widget.h"
- #include "editor/video/video_editor_layer.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/history.h"
  #include "info/channel_statistics/boosts/giveaway/boost_badge.h"
  #include "info/channel_statistics/boosts/info_boosts_widget.h"
-@@ -3581,6 +3582,12 @@ void TopBar::paintAnimatedPattern(
+@@ -3616,6 +3617,12 @@ void TopBar::paintAnimatedPattern(
  
  void TopBar::setupPinnedToTopGifts(
  		not_null<Window::SessionController*> controller) {
@@ -162,14 +162,14 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_values.cpp b/Telegra
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_values.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "api/api_chat_participants.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "apiwrap.h"
+ #include "base/timer_rpl.h"
+ #include "chat_helpers/stickers_emoji_pack.h"
 +#include "entiny/config/entiny_config.h"
- #include "info/profile/info_profile_phone_menu.h"
- #include "info/profile/info_profile_badge.h"
  #include "core/application.h"
+ #include "core/click_handler_types.h"
+ #include "countries/countries_instance.h"
 @@ -677,7 +678,9 @@ rpl::producer<int> PeerGiftsCountValue(not_null<PeerData*> peer) {
  		peer,
  		UpdateFlag::PeerGifts
@@ -185,15 +185,15 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "window/window_peer_menu.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
- #include "base/call_delayed.h"
+ #include "api/api_blocked_peers.h"
+ #include "api/api_chat_filters.h"
 +#include "entiny/config/entiny_config.h"
- #include "menu/menu_check_item.h"
- #include "menu/menu_mark_as_read.h"
- #include "boxes/about_box.h"
-@@ -1701,6 +1702,9 @@ void Filler::addTTLSubmenu(bool addSeparator) {
+ #include "api/api_chat_participants.h"
+ #include "api/api_communities.h"
+ #include "api/api_global_privacy.h"
+@@ -1723,6 +1724,9 @@ void Filler::addTTLSubmenu(bool addSeparator) {
  }
  
  void Filler::addSendGift() {

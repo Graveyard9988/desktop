@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -479,6 +479,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -489,6 +489,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_bell_in_chat_menu" = "Move the silent broadcast bell to the chat menu";
  "lng_entiny_post_silently" = "Post without notifications";
  "lng_entiny_post_notify" = "Notify subscribers about posts";
@@ -26,15 +26,15 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_premium.h"
  #include "api/api_sensitive_content.h"
- #include "api/api_transcribes.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "lang/lang_keys.h"
- #include "calls/calls_instance.h" // Core::App().calls().joinGroupCall.
-@@ -3823,6 +3824,9 @@ void HistoryItem::translationDone(
+ #include "api/api_text_entities.h"
+ #include "api/api_transcribes.h"
+@@ -3883,6 +3884,9 @@ void HistoryItem::translationDone(
  bool HistoryItem::canReact() const {
  	if (!isRegular()) {
  		return false;
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  #include "history/view/history_view_element.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -103,6 +104,12 @@ void TryAddingPaidReaction(
+@@ -101,6 +102,12 @@ void TryAddingPaidReaction(
  		std::optional<PeerId> shownPeer,
  		std::shared_ptr<Main::SessionShow> show,
  		Fn<void(bool)> finished) {
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
  	TryAddingPaidReaction(
  		std::move(show),
  		item->fullId(),
-@@ -156,6 +163,10 @@ void ShowPaidReactionDetails(
+@@ -154,6 +161,10 @@ void ShowPaidReactionDetails(
  	Expects(item->history()->peer->isBroadcast()
  		|| item->isDiscussionPost());
  
@@ -89,10 +89,10 @@ index 0000000..0000000 100644
  #include "window/section_widget.h"
  
 +#include "entiny/config/entiny_config.h"
- #include "mainwidget.h"
- #include "mainwindow.h"
- #include "ui/ui_utility.h"
-@@ -652,6 +653,8 @@ bool ShowReactPremiumError(
+ #include "boxes/premium_preview_box.h"
+ #include "core/application.h"
+ #include "data/data_changes.h"
+@@ -651,6 +652,8 @@ bool ShowReactPremiumError(
  		}
  		ShowPremiumPreviewBox(controller, PremiumFeature::TagsForMessages);
  		return true;

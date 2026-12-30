@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -496,6 +496,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -506,6 +506,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_premium_stickers" = "Locked Premium stickers";
  "lng_entiny_hide_verification_badge" = "Organization verification badge";
  "lng_entiny_peek_view_once" = "Do not mark view-once media as viewed";
@@ -24,15 +24,15 @@ diff --git a/Telegram/SourceFiles/data/data_story.cpp b/Telegram/SourceFiles/dat
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_story.cpp
 +++ b/Telegram/SourceFiles/data/data_story.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_stories.h"
  #include "data/data_thread.h"
+ #include "data/data_user.h"
 +#include "entiny/config/entiny_config.h"
  #include "history/history_item.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
-@@ -498,11 +499,14 @@ bool Story::out() const {
+@@ -499,11 +500,14 @@ bool Story::out() const {
  }
  
  bool Story::canDownloadIfPremium() const {

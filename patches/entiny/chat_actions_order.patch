@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9823,3 +9823,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10269,3 +10269,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
  "lng_entiny_voice_enhance" = "Boost quiet voice recordings";
  "lng_entiny_fast_file_upload" = "Faster file uploads";
@@ -22,16 +22,16 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -16,6 +16,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -17,6 +17,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_archive.h"
  #include "entiny/ghost/entiny_ghost.h"
 +#include "entiny/menu/entiny_menu_order.h"
 +#include <algorithm>
- #include "menu/menu_check_item.h"
- #include "menu/menu_mark_as_read.h"
- #include "boxes/about_box.h"
-@@ -323,7 +325,7 @@ private:
+ #include "api/api_chat_participants.h"
+ #include "api/api_communities.h"
+ #include "api/api_global_privacy.h"
+@@ -331,7 +333,7 @@ private:
  	void addStoryArchive();
  	void addNewWindow(bool addSeparator = true);
  	void addUngroup();
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  	void addToggleUnreadMark();
  	void addToggleArchive();
  	void addClearHistory();
-@@ -710,7 +712,7 @@ void Filler::addStoryArchive() {
+@@ -721,7 +723,7 @@ void Filler::addStoryArchive() {
  	}, &st::menuIconStoriesArchiveSection);
  }
  
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  	const auto controller = _controller;
  	const auto history = _request.key.history();
  	if (_topic
-@@ -731,11 +733,11 @@ void Filler::addToggleFolder() {
+@@ -742,11 +744,11 @@ void Filler::addToggleFolder() {
  	} else if (InsideCollapsedCommunity(history)) {
  		return;
  	}
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
  			FillChooseFilterMenu(controller, menu, history);
  		},
  		.submenuSt = &st::foldersMenu,
-@@ -1978,13 +1980,15 @@ void Filler::fillContextMenuActions() {
+@@ -2023,13 +2025,15 @@ void Filler::fillSearchResultMenuActions() {
  
  void Filler::fillHistoryActions() {
  	const auto group = ::Entiny::Config::GroupEntinyChatActions.current();
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
  	if (::Entiny::Config::NoForwardLimit.current()
  		&& _thread
  		&& _peer
-@@ -1992,7 +1996,8 @@ void Filler::fillHistoryActions() {
+@@ -2037,7 +2041,8 @@ void Filler::fillHistoryActions() {
  		const auto show = _controller->uiShow();
  		const auto peer = _peer;
  		const auto topicRootId = _thread->topicRootId();
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
  			::Entiny::Chats::ForwardAll(show, peer, topicRootId);
  		}, &st::menuIconForward);
  	}
-@@ -2023,15 +2028,17 @@ void Filler::fillHistoryActions() {
+@@ -2068,15 +2073,17 @@ void Filler::fillHistoryActions() {
  			}
  		}
  	}
@@ -117,7 +117,7 @@ index 0000000..0000000 100644
  			(hidden ? tr::lng_entiny_show_pinned_bar : tr::lng_entiny_hide_pinned_bar)(tr::now),
  			[=] { ::Entiny::Chats::SetPinnedBarHidden(peer, !hidden); },
  			hidden ? &st::menuIconPin : &st::menuIconUnpin);
-@@ -2053,29 +2060,45 @@ void Filler::fillHistoryActions() {
+@@ -2098,29 +2105,45 @@ void Filler::fillHistoryActions() {
  	addDirectMessages();
  	addExportChat();
  	if (::Entiny::Config::AddToFolderInChat.current()) {

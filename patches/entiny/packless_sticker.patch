@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1110,6 +1110,8 @@ PRIVATE
+@@ -1292,6 +1292,8 @@ PRIVATE
      entiny/restrictions/entiny_gif_as_video.h
      entiny/stickers/entiny_saved_gifs.cpp
      entiny/stickers/entiny_saved_gifs.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -891,6 +891,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -901,6 +901,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_download_sticker_pack_zip" = "Download pack as ZIP";
  "lng_entiny_sticker_pack_zip_failed" = "Failed to download the pack";
  "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  "lng_entiny_unlimited_recent_stickers" = "Show all recent stickers";
  "lng_entiny_avatar_profile" = "Avatars in the chat list open profiles";
  "lng_entiny_proxy_aggressive_rotation" = "Aggressive rotation";
-@@ -10490,6 +10493,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10936,6 +10939,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_send_inline_without_via" = "Lets you send an inline bot result as a regular message without the via label. Inline buttons are dropped. In chats that restrict inline bots, results can still be sent this way.";
  "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
  "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
@@ -57,8 +57,8 @@ index 0000000..0000000 100644
 +#include "entiny/stickers/entiny_packless_sticker.h"
  #include "entiny/config/entiny_config.h"
  
- #include "base/options.h"
-@@ -3115,6 +3116,8 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
+ #include "api/api_premium.h"
+@@ -3150,6 +3151,8 @@ base::unique_qptr<Ui::PopupMenu> StickersListWidget::fillContextMenu(
  		SendMenu::DefaultCallback(_show, send),
  		icons);
  
@@ -77,9 +77,9 @@ index 0000000..0000000 100644
  #include "entiny/media/entiny_round_video.h"
 +#include "entiny/stickers/entiny_packless_sticker.h"
  
- #include "api/api_text_entities.h"
  #include "api/api_sending.h"
-@@ -530,7 +531,8 @@ FileLoadTask::FileLoadTask(Args &&args)
+ #include "api/api_text_entities.h"
+@@ -518,7 +519,8 @@ FileLoadTask::FileLoadTask(Args &&args)
  , _animationAsGif(args.animationAsGif)
  , _archive(std::move(args.archive))
  , _temporaryPath(std::move(args.temporaryPath))
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
  	Expects(_to.options.scheduled
  		|| _to.options.shortcutId
  		|| !_to.replaceMediaOf
-@@ -635,6 +637,7 @@ bool FileLoadTask::IsVideoFile(
+@@ -637,6 +639,7 @@ bool FileLoadTask::IsVideoFile(
  	static const auto mimes = {
  		u"video/mp4"_q,
  		u"video/quicktime"_q,
@@ -97,10 +97,10 @@ index 0000000..0000000 100644
  	};
  	static const auto extensions = {
  		u".mp4"_q,
-@@ -1141,6 +1144,14 @@ void FileLoadTask::process(ProcessArgs &&args) {
- 					MTPint(),
+@@ -1208,6 +1211,14 @@ void FileLoadTask::process(ProcessArgs &&args) {
  					MTP_double(startTs / 1000.),
- 					MTPstring()));
+ 					MTPstring(),
+ 					MTPVideoMessageDisplayMetadata()));
 +				if (_entinyPacklessWebm && video->isWebmSticker) {
 +					attributes.push_back(MTP_documentAttributeSticker(
 +						MTP_flags(0),
@@ -116,7 +116,7 @@ diff --git a/Telegram/SourceFiles/storage/localimageloader.h b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.h
 +++ b/Telegram/SourceFiles/storage/localimageloader.h
-@@ -353,6 +353,7 @@ private:
+@@ -362,6 +362,7 @@ private:
  	std::shared_ptr<const QString> _temporaryPath;
  	bool _entinyCleanMetadata = false;
  	bool _entinyMetadataFailed = false;

@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1197,6 +1197,8 @@ PRIVATE
+@@ -1379,6 +1379,8 @@ PRIVATE
      entiny/confirm/entiny_confirm_reaction.h
      entiny/crash/entiny_crash.cpp
      entiny/crash/entiny_crash.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -406,6 +406,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -416,6 +416,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  "lng_intro_about" = "Welcome to the official Telegram Desktop app.\nIt's fast and secure.";
  "lng_entiny_intro_about" = "A Telegram client you make your own.\nUnofficial, built on Telegram Desktop.";
@@ -54,25 +54,22 @@ diff --git a/Telegram/SourceFiles/intro/intro_start.cpp b/Telegram/SourceFiles/i
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/intro/intro_start.cpp
 +++ b/Telegram/SourceFiles/intro/intro_start.cpp
-@@ -7,13 +7,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,10 +7,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "intro/intro_start.h"
  
 +#include "boxes/abstract_box.h"
 +#include "entiny/accounts/entiny_session_login.h"
- #include "lang/lang_keys.h"
  #include "intro/intro_qr.h"
- #include "intro/intro_phone.h"
+ #include "lang/lang_keys.h"
 +#include "ui/boxes/confirm_box.h"
- #include "ui/widgets/buttons.h"
- #include "ui/widgets/labels.h"
  #include "main/main_account.h"
  #include "main/main_app_config.h"
 +#include "styles/style_intro.h"
  
  namespace Intro {
  namespace details {
-@@ -26,10 +30,14 @@ StartWidget::StartWidget(
+@@ -23,10 +27,14 @@ StartWidget::StartWidget(
  	setMouseTracking(true);
  	setTitleText(rpl::single(u"entinyGram Desktop"_q));
  	setDescriptionText(tr::lng_entiny_intro_about());
@@ -87,7 +84,7 @@ index 0000000..0000000 100644
  	account().destroyStaleAuthorizationKeys();
  	goNext<QrWidget>();
  }
-@@ -51,5 +59,94 @@ void StartWidget::setInnerFocus() {
+@@ -48,5 +56,94 @@ void StartWidget::setInnerFocus() {
  	_nextButtonFocusRequests.fire({});
  }
  
@@ -205,7 +202,7 @@ diff --git a/Telegram/SourceFiles/main/main_account.cpp b/Telegram/SourceFiles/m
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/main/main_account.cpp
 +++ b/Telegram/SourceFiles/main/main_account.cpp
-@@ -643,4 +643,26 @@ void Account::resetAuthorizationKeys() {
+@@ -651,4 +651,26 @@ void Account::resetAuthorizationKeys() {
  	local().writeMtpData();
  }
  

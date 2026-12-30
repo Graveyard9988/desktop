@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1185,6 +1185,8 @@ PRIVATE
+@@ -1367,6 +1367,8 @@ PRIVATE
      entiny/links/entiny_tracking.cpp
      entiny/links/entiny_tracking.h
      entiny/media/entiny_voice_enhance.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -432,6 +432,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -442,6 +442,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_premium" = "Telegram Premium";
  "lng_entiny_merge_messages" = "Merge my messages";
  "lng_entiny_clean_media_metadata" = "Remove metadata before sending";
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
  "lng_entiny_send_separately" = "Send separately";
  "lng_entiny_metadata_failed" = "Could not remove metadata. The file was not sent.";
  "lng_entiny_hide_ads" = "Sponsored messages (ads)";
-@@ -10121,6 +10122,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10567,6 +10568,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
  "lng_entiny_desc_ai_compose" = "Rewrites the current composer text through the AI profile assigned to the writing assistant.";
  "lng_entiny_desc_ai_summary" = "Adds a summarize button on long incoming posts and fills it through the AI profile assigned to summaries.";
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
  #include "entiny/media/entiny_media_metadata.h"
  #include "entiny/media/entiny_round_video.h"
  
-@@ -1238,6 +1239,25 @@ void FileLoadTask::process(ProcessArgs &&args) {
+@@ -1305,6 +1306,25 @@ void FileLoadTask::process(ProcessArgs &&args) {
  		_type = SendMediaType::File;
  	}
  

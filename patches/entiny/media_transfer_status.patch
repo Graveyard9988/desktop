@@ -10,16 +10,16 @@ Subject: show media transfer progress and speed where space allows and the file 
  Telegram/SourceFiles/data/data_photo.cpp      | 11 ++++
  Telegram/SourceFiles/data/data_photo.h        |  1 +
  .../view/media/history_view_document.cpp      |  8 +++
- .../history/view/media/history_view_gif.cpp   | 65 ++++++++++++++++---
+ .../history/view/media/history_view_gif.cpp   | 63 ++++++++++++++++---
  .../history/view/media/history_view_gif.h     |  2 +-
  .../history/view/media/history_view_photo.cpp |  5 ++
- 9 files changed, 97 insertions(+), 10 deletions(-)
+ 9 files changed, 96 insertions(+), 9 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9927,4 +9927,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10373,4 +10373,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_export_json" = "Export archive as JSON";
  "lng_entiny_archive_export_done" = "Archive exported";
  "lng_entiny_archive_export_failed" = "Could not export the archive";
@@ -30,7 +30,7 @@ diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
-@@ -1144,6 +1144,18 @@ int64 DocumentData::loadOffset() const {
+@@ -1302,6 +1302,18 @@ int64 DocumentData::loadOffset() const {
  	return loading() ? _loader->currentOffset() : 0;
  }
  
@@ -53,7 +53,7 @@ diff --git a/Telegram/SourceFiles/data/data_document.h b/Telegram/SourceFiles/da
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_document.h
 +++ b/Telegram/SourceFiles/data/data_document.h
-@@ -153,6 +153,7 @@ public:
+@@ -195,6 +195,7 @@ public:
  	void resetCancelled();
  	[[nodiscard]] float64 progress() const;
  	[[nodiscard]] int64 loadOffset() const;
@@ -99,17 +99,17 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/media/history_view_document.h"
- 
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_transcribes.h"
+ #include "apiwrap.h"
  #include "base/random.h"
 +#include "entiny/chats/entiny_media_status.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "lang/lang_keys.h"
-@@ -1037,6 +1038,13 @@ void Document::draw(
+ #include "core/click_handler_types.h" // kDocumentFilenameTooltipProperty.
+@@ -1244,6 +1245,13 @@ void Document::draw(
  			const auto y = st.padding.top() - topMinus;
- 			voice->transcribe->paint(p, x, y, context);
+ 			button->paint(p, x, y, context);
  		}
 +		if (mode == LayoutMode::Full
 +			&& _statusSize == Ui::FileStatusSizeLoaded
@@ -125,15 +125,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_transfer_progress.h"
  #include "entiny/spoilers/entiny_spoilers.h"
  #include "lang/lang_keys.h"
- #include "mainwindow.h"
-@@ -902,6 +903,11 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+ #include "main/main_session.h"
+@@ -1027,6 +1028,11 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
  					rinner,
  					st::msgFileRadialLine,
  					sti->historyFileThumbRadialFg);
@@ -145,7 +145,7 @@ index 0000000..0000000 100644
  			}
  		}
  		p.setOpacity(1.);
-@@ -933,7 +939,7 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -1061,7 +1067,7 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
  			if (ttlCovered) {
  				PaintTtlLabel(p, QPoint(), width(), _realParent, context);
  			} else {
@@ -154,16 +154,16 @@ index 0000000..0000000 100644
  			}
  		}
  	} else if (!skipDrawingSurrounding) {
-@@ -1346,7 +1352,7 @@ void Gif::validateSpoilerImageCache(
+@@ -1544,7 +1550,7 @@ void Gif::validateSpoilerImageCache(
  void Gif::drawCornerStatus(
- 		Painter &p,
+ 		QPainter &p,
  		const PaintContext &context,
 -		QPoint position) const {
 +		const QRect &geometry) const {
  	if (!needCornerStatusDisplay()) {
  		return;
  	}
-@@ -1354,19 +1360,55 @@ void Gif::drawCornerStatus(
+@@ -1552,19 +1558,55 @@ void Gif::drawCornerStatus(
  	const auto download = downloadInCorner()
  		&& !dataLoaded()
  		&& !_data->loadedInMediaCache();
@@ -225,7 +225,7 @@ index 0000000..0000000 100644
  	});
  }
  
-@@ -1985,12 +2027,17 @@ void Gif::drawGrouped(
+@@ -2231,6 +2273,11 @@ void Gif::drawGrouped(
  					rinner,
  					st::msgFileRadialLine,
  					sti->historyFileThumbRadialFg);
@@ -237,20 +237,13 @@ index 0000000..0000000 100644
  			}
  		}
  		p.setOpacity(1.);
- 	}
- 	if (!_smallGroupPart && !mediaEditor) {
--		drawCornerStatus(p, context, geometry.topLeft());
-+		drawCornerStatus(p, context, geometry);
- 	}
- }
- 
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.h b/Telegram/SourceFiles/history/view/media/history_view_gif.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.h
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.h
-@@ -248,7 +248,7 @@ private:
+@@ -257,7 +257,7 @@ private:
  	void drawCornerStatus(
- 		Painter &p,
+ 		QPainter &p,
  		const PaintContext &context,
 -		QPoint position) const;
 +		const QRect &geometry) const;
@@ -261,15 +254,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "boxes/send_credits_box.h"
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_photo.h"
+ #include "data/data_photo_media.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/chats/entiny_transfer_progress.h"
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "history/history_item_components.h"
- #include "history/history_item.h"
-@@ -555,6 +556,8 @@ void Photo::draw(Painter &p, const PaintContext &context) const {
+ #include "data/data_session.h"
+ #include "data/data_stories.h"
+@@ -553,6 +554,8 @@ void Photo::draw(QPainter &p, const PaintContext &context) const {
  		if (radial) {
  			QRect rinner(inner.marginsRemoved(QMargins(st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine)));
  			_animation->radial.draw(p, rinner, st::msgFileRadialLine, sti->historyFileThumbRadialFg);
@@ -278,7 +271,7 @@ index 0000000..0000000 100644
  		} else if (ttlCovered && !_data->loading()) {
  			paintTtlCountdown(
  				p,
-@@ -1051,6 +1054,8 @@ void Photo::drawGrouped(
+@@ -1066,6 +1069,8 @@ void Photo::drawGrouped(
  			const auto line = st::historyGroupRadialLine;
  			const auto rinner = inner.marginsRemoved({ line, line, line, line });
  			_animation->radial.draw(p, rinner, line, sti->historyFileThumbRadialFg);

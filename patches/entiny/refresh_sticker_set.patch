@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -900,6 +900,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -910,6 +910,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_unlimited_favorite_stickers" = "Keep extra favorite stickers and GIFs on this device";
  "lng_entiny_download_sticker_pack_zip" = "Download pack as ZIP";
  "lng_entiny_sticker_pack_zip_failed" = "Failed to download the pack";
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
  "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
  "lng_entiny_send_sticker_without_pack" = "Allow sending stickers without their pack";
  "lng_entiny_send_without_pack" = "Send without pack";
-@@ -10488,6 +10492,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10934,6 +10938,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_quote_protected" = "Insert a protected message as a blockquote with the chat name in another chat's input field.";
  "lng_entiny_desc_read_notifications" = "Alerts when someone reads your messages in a private chat, even if the chat is in the background.";
  "lng_entiny_desc_read_notifications_picked" = "Limits silent read alerts to chats you pick from the chat menu.";
@@ -35,15 +35,15 @@ diff --git a/Telegram/SourceFiles/boxes/sticker_set_box.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/sticker_set_box.cpp
 +++ b/Telegram/SourceFiles/boxes/sticker_set_box.cpp
-@@ -494,6 +494,7 @@ public:
+@@ -496,6 +496,7 @@ public:
+ 	[[nodiscard]] rpl::producer<Error> errors() const;
  
- 	void archiveStickers();
  	void entinySavePackZip();
 +	void entinyRefreshSet();
- 
  	[[nodiscard]] Data::StickersType setType() const;
  
-@@ -662,6 +663,7 @@ private:
+ 	[[nodiscard]] bool amSetCreator() const {
+@@ -665,6 +666,7 @@ private:
  	QMargins _padding;
  
  	mtpRequestId _installRequest = 0;
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  
  	int _selected = -1;
  	bool _addCellHovered = false;
-@@ -860,6 +862,29 @@ void StickerSetBox::Inner::entinySavePackZip() {
+@@ -831,6 +833,29 @@ void StickerSetBox::Inner::entinySavePackZip() {
  		_emoji);
  }
  
@@ -79,9 +79,9 @@ index 0000000..0000000 100644
 +}
 +
  void StickerSetBox::updateTitleAndButtons() {
- 	setTitle(_inner->title());
- 	updateButtons();
-@@ -1112,6 +1137,12 @@ void StickerSetBox::updateButtons() {
+ 	if (_inner->loaded()
+ 		&& base::take(_startEditing)
+@@ -1092,6 +1117,12 @@ void StickerSetBox::updateButtons() {
  					tr::lng_context_copy_link(tr::now),
  					copyLink,
  					&st::menuIconCopy);

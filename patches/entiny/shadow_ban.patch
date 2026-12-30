@@ -26,8 +26,8 @@ index 0000000..0000000 100644
 +#include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/deleted/entiny_deleted.h"
  #include "entiny/deleted/entiny_archive.h"
- #include "main/main_session.h"
-@@ -551,6 +552,25 @@ Session::Session(not_null<Main::Session*> session)
+ #include "api/api_bot.h"
+@@ -612,6 +613,25 @@ Session::Session(not_null<Main::Session*> session)
  	}, _lifetime);
  }
  
@@ -57,7 +57,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.h b/Telegram/SourceFiles/dat
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.h
 +++ b/Telegram/SourceFiles/data/data_session.h
-@@ -179,6 +179,8 @@ public:
+@@ -181,6 +181,8 @@ public:
  	explicit Session(not_null<Main::Session*> session);
  	~Session();
  
@@ -70,15 +70,15 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/phone_click_handler.h"
- #include "data/data_chat_participant_status.h"
+@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "dialogs/ui/dialogs_video_userpic.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/chats/entiny_message_details.h"
  #include "entiny/edits/entiny_edits.h"
  #include "entiny/edits/entiny_local_edit.h"
-@@ -3937,6 +3938,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3980,6 +3981,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			_menu.get(),
  			_controller,
  			_dragStateItem);
@@ -93,15 +93,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/qt/qt_key_modifiers.h"
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/call_delayed.h"
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/chats/entiny_message_details.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/edits/entiny_edits.h"
-@@ -1984,6 +1985,10 @@ void FillContextMenuItems(
+@@ -2081,6 +2082,10 @@ void FillContextMenuItems(
  			result,
  			list->controller(),
  			request.item);
@@ -116,20 +116,20 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/gifts/entiny_gifts.h"
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "history/view/history_view_service_message.h"
-@@ -1650,7 +1651,8 @@ bool Element::isHiddenByGroup() const {
- bool Element::isHidden() const {
+ #include "history/view/media/history_view_community_added.h"
+@@ -1722,7 +1723,8 @@ bool Element::isHidden() const {
  	return isHiddenByGroup()
  		|| ::Entiny::LocalHide::IsHidden(data())
--		|| ::Entiny::LocalHide::IsBlockedInGroup(data());
-+		|| ::Entiny::LocalHide::IsBlockedInGroup(data())
+ 		|| ::Entiny::LocalHide::IsBlockedInGroup(data())
+-		|| PendingRemoval(data());
++		|| PendingRemoval(data())
 +		|| ::Entiny::ShadowBan::IsHidden(data());
  }
  
@@ -174,15 +174,15 @@ diff --git a/Telegram/SourceFiles/window/notifications_manager.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/notifications_manager.cpp
 +++ b/Telegram/SourceFiles/window/notifications_manager.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_document.h"
- #include "data/data_poll.h"
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/notifications_manager.h"
+ 
  #include "entiny/config/entiny_config.h"
 +#include "entiny/privacy/entiny_shadow_ban.h"
- #include "base/unixtime.h"
- #include "window/window_controller.h"
- #include "window/window_session_controller.h"
-@@ -325,6 +326,7 @@ System::SkipState System::skipNotification(
+ #include "api/api_reactions_notify_settings.h"
+ #include "api/api_updates.h"
+ #include "apiwrap.h"
+@@ -355,6 +356,7 @@ System::SkipState System::skipNotification(
  	const auto thread = item->maybeNotificationThread();
  	if (!thread
  		|| !thread->currentNotification()
@@ -194,15 +194,15 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/ghost/entiny_typing_spoof.h"
  #include "entiny/menu/entiny_menu_order.h"
 +#include "entiny/privacy/entiny_shadow_ban.h"
  #include <algorithm>
- #include "menu/menu_check_item.h"
- #include "menu/menu_mark_as_read.h"
-@@ -2115,6 +2116,7 @@ void Filler::fillProfileActions() {
+ #include "api/api_chat_participants.h"
+ #include "api/api_communities.h"
+@@ -2160,6 +2161,7 @@ void Filler::fillProfileActions() {
  	::Entiny::ContactChanges::AddAction(_controller, _peer, _addAction);
  	::Entiny::ContactPresence::AddAction(_controller, _peer, _addAction);
  	::Entiny::Ghost::AddOverridesAction(_peer, _addAction);

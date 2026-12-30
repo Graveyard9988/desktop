@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1098,6 +1098,8 @@ PRIVATE
+@@ -1280,6 +1280,8 @@ PRIVATE
      entiny/chats/entiny_text_cleaner.h
      entiny/translate/entiny_ai_client.cpp
      entiny/translate/entiny_ai_client.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9972,6 +9972,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10418,6 +10418,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
  "lng_entiny_ai_transcribe_failed" = "AI transcription failed";
  "lng_entiny_ai_allow_insecure" = "Allow insecure AI endpoints";
-@@ -10114,6 +10116,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10560,6 +10562,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
  "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
  "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
@@ -55,9 +55,9 @@ index 0000000..0000000 100644
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/translate/entiny_ai_compose.h"
  #include "entiny/chats/entiny_input_actions.h"
- 
  #include "entiny/premium/entiny_local_premium.h"
-@@ -5753,6 +5754,16 @@ void HistoryWidget::showAiComposeBox() {
+ #include "api/api_bot.h"
+@@ -6027,6 +6028,16 @@ void HistoryWidget::showAiComposeBox() {
  	if (text.text.isEmpty()) {
  		return;
  	}
@@ -78,15 +78,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "entiny/chats/entiny_message_text_style.h"
- 
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/base_platform_info.h"
+ #include "base/qt/qt_key_modifiers.h"
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/translate/entiny_ai_compose.h"
  #include "entiny/chats/entiny_input_actions.h"
- 
  #include "entiny/confirm/entiny_confirm.h"
-@@ -5562,6 +5563,16 @@ void ComposeControls::showAiComposeBox() {
+ #include "entiny/deleted/entiny_deleted.h"
+@@ -6020,6 +6021,16 @@ void ComposeControls::showAiComposeBox() {
  	if (text.text.isEmpty()) {
  		return;
  	}
@@ -115,7 +115,7 @@ index 0000000..0000000 100644
 +
  #include "base/options.h"
  #include "boxes/compose_ai_box.h"
- #include "core/mime_type.h"
+ #include "chat_helpers/message_field.h"
 @@ -173,6 +175,17 @@ auto SetupCaptionAiButton(SetupCaptionAiButtonArgs &&args)
  			textWithTags.text,
  			TextUtilities::ConvertTextTagsToEntities(textWithTags.tags),

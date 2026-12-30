@@ -11,15 +11,15 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_user.h"
+ #include "history/view/history_view_element.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/deleted/entiny_deleted.h"
  #include "entiny/ghost/entiny_ghost.h"
- #include "base/unixtime.h"
- #include "base/random.h"
-@@ -1091,6 +1092,9 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
+ #include "history/history.h"
+ #include "history/history_item.h"
+@@ -1122,6 +1123,9 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
  	}
  
  	if (!remove.empty()) {

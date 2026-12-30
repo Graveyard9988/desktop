@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -515,6 +515,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -525,6 +525,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chats_no_previews" = "Don't attach link previews";
  "lng_entiny_translate_on_send" = "Translate on send";
  "lng_entiny_input_translate" = "Translate before sending";

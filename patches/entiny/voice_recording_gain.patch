@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1112,6 +1112,7 @@ PRIVATE
+@@ -1294,6 +1294,7 @@ PRIVATE
      entiny/fonts/entiny_fonts.qrc
      entiny/links/entiny_tracking.cpp
      entiny/links/entiny_tracking.h
@@ -25,7 +25,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9819,3 +9819,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10265,3 +10265,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sleep_timer_minutes" = "Pause in {minutes} minutes";
  "lng_entiny_sleep_timer_track" = "Stop at the end of this track";
  "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
@@ -41,19 +41,19 @@ index 0000000..0000000 100644
 +#include "entiny/config/entiny_config.h"
 +#include "entiny/media/entiny_voice_enhance.h"
  
- #include "media/audio/media_audio_capture_common.h"
- #include "media/audio/media_audio_ffmpeg_loader.h"
-@@ -89,7 +91,8 @@ public:
- 		Webrtc::DeviceResolvedId id,
+ #include "base/timer.h"
+ #include "ffmpeg/ffmpeg_utility.h"
+@@ -148,7 +150,8 @@ public:
  		Fn<void(Update)> updated,
  		Fn<void()> error,
--		Fn<void(Chunk)> externalProcessing);
-+		Fn<void(Chunk)> externalProcessing,
+ 		Fn<void(Chunk)> externalProcessing,
+-		Fn<void(gsl::span<const int16>)> tap);
++		Fn<void(gsl::span<const int16>)> tap,
 +		bool enhanceVoice);
  	void stop(Fn<void(Result&&)> callback = nullptr);
  	void pause(bool value, Fn<void(Result&&)> callback);
  
-@@ -115,6 +118,8 @@ private:
+@@ -176,6 +179,8 @@ private:
  	base::Timer _timer;
  	QByteArray _captured;
  
@@ -62,38 +62,38 @@ index 0000000..0000000 100644
  	bool _paused = false;
  
  };
-@@ -137,6 +142,7 @@ Instance::Instance() : _inner(std::make_unique<Inner>(&_thread)) {
- void Instance::start(Fn<void(Chunk)> externalProcessing) {
+@@ -200,6 +205,7 @@ void Instance::start(
+ 		Fn<void(gsl::span<const int16>)> tap) {
  	_updates.fire_done();
  	const auto id = Audio::Current().captureDeviceId();
 +	const auto enhance = ::Entiny::Config::VoiceEnhance.current();
  	InvokeQueued(_inner.get(), [=] {
  		_inner->start(id, [=](Update update) {
  			crl::on_main(this, [=] {
-@@ -146,7 +152,7 @@ void Instance::start(Fn<void(Chunk)> externalProcessing) {
+@@ -209,7 +215,7 @@ void Instance::start(
  			crl::on_main(this, [=] {
  				_updates.fire_error(Error::Other);
  			});
--		}, externalProcessing);
-+		}, externalProcessing, enhance);
+-		}, externalProcessing, tap);
++		}, externalProcessing, tap, enhance);
  		crl::on_main(this, [=] {
  			_started = true;
  		});
-@@ -312,7 +318,10 @@ void Instance::Inner::start(
- 		Webrtc::DeviceResolvedId id,
+@@ -379,7 +385,10 @@ void Instance::Inner::start(
  		Fn<void(Update)> updated,
  		Fn<void()> error,
--		Fn<void(Chunk)> externalProcessing) {
-+		Fn<void(Chunk)> externalProcessing,
+ 		Fn<void(Chunk)> externalProcessing,
+-		Fn<void(gsl::span<const int16>)> tap) {
++		Fn<void(gsl::span<const int16>)> tap,
 +		bool enhanceVoice) {
 +	_enhanceVoice = enhanceVoice;
 +	_voiceGain = 1.;
  	_externalProcessing = std::move(externalProcessing);
+ 	_tap = std::move(tap);
  	_updated = std::move(updated);
- 	_error = std::move(error);
-@@ -659,6 +668,13 @@ void Instance::Inner::process() {
- 			return;
- 		}
+@@ -757,6 +766,13 @@ void Instance::Inner::process() {
+ 			samplesFull - samples,
+ 			gsl::make_span(fresh, samples));
  
 +		if (_enhanceVoice) {
 +			::Entiny::Media::EnhanceVoice(
@@ -103,5 +103,5 @@ index 0000000..0000000 100644
 +		}
 +
  		// Count new recording level and update view
- 		auto skipSamples = kCaptureSkipDuration * kCaptureFrequency / 1000;
- 		auto fadeSamples = kCaptureFadeInDuration * kCaptureFrequency / 1000;
+ 		for (auto ptr = (const short*)(_captured.constData() + s), end = (const short*)(_captured.constData() + news); ptr < end; ++ptr) {
+ 			const auto value = uint16(std::abs(int(*ptr)));

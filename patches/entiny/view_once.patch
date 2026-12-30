@@ -19,10 +19,10 @@ index 0000000..0000000 100644
  #include "entiny/deleted/entiny_burn.h"
  #include "entiny/chats/entiny_long_captions.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
- #include "main/main_session.h"
- #include "main/main_session_settings.h"
- #include "main/main_app_config.h"
-@@ -3242,6 +3243,7 @@ bool Session::updateExistingMessage(const MTPDmessage &data) {
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+ #include "api/api_premium.h"
+@@ -3358,6 +3359,7 @@ bool Session::updateExistingMessage(const MTPDmessage &data) {
  	}
  	existing->applySentMessage(data);
  	::Entiny::Deleted::Remember(existing);
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
  	const auto result = (existing->mainView() != nullptr);
  	if (result) {
  		stickers().checkSavedGif(existing);
-@@ -3416,9 +3418,20 @@ void Session::checkTTLs() {
+@@ -3532,9 +3534,20 @@ void Session::checkTTLs() {
  		expired.insert(expired.end(), items.begin(), items.end());
  	}
  	if (!expired.empty()) {
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
  		}
  	}
  	scheduleNextTTLs();
-@@ -3563,6 +3576,7 @@ void Session::processMessagesDeleted(
+@@ -3680,6 +3693,7 @@ void Session::processMessagesDeleted(
  			}
  		}
  	}
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
  	::Entiny::Deleted::Keep(toDestroy);
  	if (!toDestroy.empty()) {
  		notifyItemsAboutToBeDestroyed(toDestroy);
-@@ -3590,6 +3604,7 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
+@@ -3707,6 +3721,7 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
  			::Entiny::Archive::Recover(_session, FullMsgId(PeerId(), messageId.v));
  		}
  	}
@@ -79,9 +79,9 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
  
- #include "history/view/history_view_element.h"
- #include "history/view/history_view_item_preview.h"
-@@ -640,19 +641,26 @@ not_null<HistoryItem*> History::createItem(
+ #include "api/api_ai_compose_styles.h"
+ #include "api/api_chat_participants.h"
+@@ -654,19 +655,26 @@ not_null<HistoryItem*> History::createItem(
  		MessageFlags localFlags,
  		bool detachExistingItem,
  		bool newMessage) {
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
  	if (newMessage && result->out() && result->isRegular()) {
  		session().topPeers().increment(peer, result->date());
  		if (result->starsPaid()) {
-@@ -4341,6 +4349,7 @@ void History::checkLocalMessages() {
+@@ -4430,6 +4438,7 @@ void History::checkLocalMessages() {
  		checkNewPeerMessages();
  	}
  	::Entiny::Deleted::Restore(this);
@@ -124,7 +124,7 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -122,6 +122,8 @@ template <typename T>
+@@ -123,6 +123,8 @@ template <typename T>
  		const MTPMessageMedia &media) {
  	if (item->out() || item->hasUnreadMediaFlag()) {
  		return false;
@@ -133,21 +133,21 @@ index 0000000..0000000 100644
  	}
  	return media.match([](const MTPDmessageMediaPhoto &data) {
  		return data.vttl_seconds().has_value();
-@@ -4570,6 +4572,9 @@ bool HistoryItem::canUpdateDate() const {
+@@ -4646,6 +4648,9 @@ bool HistoryItem::canUpdateDate() const {
  }
  
  void HistoryItem::applyTTL(TimeId destroyAt) {
 +	if (::Entiny::Restrictions::KeepsViewOnce(this)) {
 +		destroyAt = 0;
 +	}
- 	const auto previousDestroyAt = std::exchange(_ttlDestroyAt, destroyAt);
- 	if (previousDestroyAt) {
- 		_history->owner().unregisterMessageTTL(previousDestroyAt, this);
+ 	if (destroyAt && isTtlCoveredMedia()) {
+ 		const auto selfdestruct = Get<HistoryServiceSelfDestruct>();
+ 		const auto armed = selfdestruct
 diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/history/history_item.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.h
 +++ b/Telegram/SourceFiles/history/history_item.h
-@@ -700,6 +700,9 @@ public:
+@@ -706,6 +706,9 @@ public:
  	std::shared_ptr<::Entiny::MergeBatch> entinyMergeBatch;
  	TimeId entinyMergedAt = 0;
  

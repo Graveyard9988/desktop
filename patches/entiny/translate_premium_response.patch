@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9891,3 +9891,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10337,3 +10337,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_menu_clear_cache_confirm" = "Clear cached media for this account?";
  "lng_entiny_ghost_chat_indicators" = "Show Ghost Mode in the chat list and header";
  "lng_entiny_hide_ghost_header_indicator" = "Hide the Ghost Mode indicator in chat headers";
@@ -31,8 +31,8 @@ index 0000000..0000000 100644
  
  #include "api/api_text_entities.h"
  #include "data/data_peer.h"
-@@ -107,7 +110,15 @@ public:
- 				MTPstring() // tone
+@@ -113,7 +116,15 @@ public:
+ 				MTP_string(ref)
  			)).done([=](const MTPmessages_TranslatedText &result) {
  				doneFromList(result.data().vresult().v);
 -			}).fail([=](const MTP::Error &) {
@@ -48,9 +48,9 @@ index 0000000..0000000 100644
  				failAll();
  			}).send();
  			return;
-@@ -154,6 +165,7 @@ public:
- private:
+@@ -162,6 +173,7 @@ private:
  	const not_null<Main::Session*> _session;
+ 	const Fn<QString()> _ref;
  	MTP::Sender _api;
 +	bool _notifiedPremium = false;
  

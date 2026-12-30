@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -518,6 +518,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -528,6 +528,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_streamer_mode" = "Streamer mode";
  "lng_entiny_streamer_about" = "Hides main windows, the media viewer and in-app notifications from screen capture. Calls, picture-in-picture and system notifications are not covered.";
  "lng_entiny_instant_notifications" = "Notify without delay";
@@ -24,7 +24,7 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -2458,6 +2458,13 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
+@@ -2645,6 +2645,13 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
  		})
  		: std::shared_ptr<Callbacks>();
  
@@ -37,4 +37,4 @@ index 0000000..0000000 100644
 +
  	auto reply = draft.reply;
  	const auto replyItem = _session->data().message(reply.messageId);
- 	if (replyItem && replyItem->isEphemeral()) {
+ 	if (IsClientMsgId(reply.messageId.msg)

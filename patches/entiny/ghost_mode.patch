@@ -21,7 +21,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1026,12 +1026,18 @@ PRIVATE
+@@ -1208,12 +1208,18 @@ PRIVATE
      editor/video_item_timeline.h
      entiny/config/entiny_config.cpp
      entiny/config/entiny_config.h
@@ -44,7 +44,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -425,6 +425,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -435,6 +435,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_server_promo" = "Custom server suggestions";
  "lng_entiny_hide_badge" = "Premium badge and emoji status";
  "lng_entiny_hide_about" = "Some changes apply after reopening a chat or restarting the app.";
@@ -64,14 +64,14 @@ diff --git a/Telegram/SourceFiles/api/api_send_progress.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_send_progress.cpp
 +++ b/Telegram/SourceFiles/api/api_send_progress.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
- #include "base/unixtime.h"
- #include "data/data_peer_values.h"
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "api/api_send_progress.h"
+ 
 +#include "entiny/ghost/entiny_ghost.h"
  #include "apiwrap.h"
- 
- namespace Api {
+ #include "base/unixtime.h"
+ #include "data/data_peer.h"
 @@ -153,7 +154,12 @@ void SendProgressManager::send(const Key &key, int progress) {
  
  bool SendProgressManager::skipRequest(const Key &key) const {
@@ -90,17 +90,17 @@ diff --git a/Telegram/SourceFiles/api/api_updates.cpp b/Telegram/SourceFiles/api
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_updates.cpp
 +++ b/Telegram/SourceFiles/api/api_updates.cpp
-@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_send_action.h"
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
  #include "data/data_stories.h"
- #include "data/data_message_reactions.h"
+ #include "data/data_user.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "inline_bots/bot_attach_web_view.h"
- #include "chat_helpers/emoji_interactions.h"
- #include "lang/lang_cloud_manager.h"
-@@ -282,6 +283,11 @@ Updates::Updates(not_null<Main::Session*> session)
- 		stateDone(result);
- 	}).send();
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_helpers.h"
+@@ -280,6 +281,11 @@ Updates::Updates(not_null<Main::Session*> session)
+ 
+ 	requestSimBindState();
  
 +	Entiny::Ghost::OnlineChanges(
 +	) | rpl::on_next([=] {
@@ -110,7 +110,7 @@ index 0000000..0000000 100644
  	using namespace rpl::mappers;
  	session->changes().peerUpdates(
  		Data::PeerUpdate::Flag::FullInfo
-@@ -1108,13 +1114,15 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
+@@ -1229,13 +1235,15 @@ void Updates::updateOnline(crl::time lastNonIdleTime, bool gotOtherOffline) {
  
  		_lastWasOnline = isOnline;
  		_lastSetOnline = ms;
@@ -155,15 +155,15 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_chat_filters.h"
- #include "data/data_histories.h"
- #include "data/data_history_messages.h"
+@@ -89,6 +89,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/data_web_page.h"
+ #include "history/view/controls/history_view_forward_panel.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "core/core_cloud_password.h"
- #include "core/application.h"
- #include "base/unixtime.h"
-@@ -1491,7 +1492,9 @@ void ApiWrap::markContentsRead(
+ #include "history/history.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
+@@ -1620,7 +1621,9 @@ void ApiWrap::markContentsRead(
  		QVector<MTPint>>();
  	markedIds.reserve(items.size());
  	for (const auto &item : items) {
@@ -174,7 +174,7 @@ index 0000000..0000000 100644
  			continue;
  		}
  		if (const auto channel = item->history()->peer->asChannel()) {
-@@ -1516,7 +1519,9 @@ void ApiWrap::markContentsRead(
+@@ -1645,7 +1648,9 @@ void ApiWrap::markContentsRead(
  }
  
  void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {
@@ -189,15 +189,15 @@ diff --git a/Telegram/SourceFiles/chat_helpers/emoji_interactions.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/chat_helpers/emoji_interactions.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/emoji_interactions.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_peer.h"
- #include "data/data_document.h"
- #include "data/data_document_media.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "main/main_session.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "ui/emoji_config.h"
- #include "base/random.h"
- #include "apiwrap.h"
-@@ -320,6 +321,10 @@ void EmojiInteractions::sendAccumulatedOutgoing(
+ 
+ #include <QtCore/QJsonDocument>
+ #include <QtCore/QJsonArray>
+@@ -319,6 +320,10 @@ void EmojiInteractions::sendAccumulatedOutgoing(
  	}
  	const auto peer = item->history()->peer;
  	const auto emoji = from->emoji;
@@ -208,7 +208,7 @@ index 0000000..0000000 100644
  	const auto requestId = _session->api().request(MTPmessages_SetTyping(
  		MTP_flags(0),
  		peer->input(),
-@@ -471,6 +476,9 @@ void EmojiInteractions::setWaitingForDownload(bool waiting) {
+@@ -470,6 +475,9 @@ void EmojiInteractions::setWaitingForDownload(bool waiting) {
  }
  
  void EmojiInteractions::playStarted(not_null<PeerData*> peer, QString emoji) {
@@ -222,14 +222,14 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_saved_sublist.h"
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_session.h"
  #include "data/data_user.h"
+ #include "history/view/history_view_element.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "base/unixtime.h"
- #include "base/random.h"
- #include "main/main_session.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
 @@ -321,6 +322,14 @@ void Histories::readInboxTill(
  		history->setInboxReadTill(tillId);
  		return;
@@ -249,14 +249,14 @@ diff --git a/Telegram/SourceFiles/data/data_replies_list.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_replies_list.cpp
 +++ b/Telegram/SourceFiles/data/data_replies_list.cpp
-@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_forum.h"
- #include "data/data_forum_topic.h"
- #include "data/data_unread_value.h"
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_helpers.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "window/notifications_manager.h"
- #include "core/application.h"
  #include "lang/lang_keys.h"
+ #include "main/main_session.h"
+ #include "window/notifications_manager.h"
 @@ -968,6 +969,9 @@ void RepliesList::sendReadTillRequest() {
  	if (_readRequestTimer.isActive()) {
  		_readRequestTimer.cancel();
@@ -279,7 +279,7 @@ index 0000000..0000000 100644
  #include "history/view/history_view_item_preview.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -653,6 +654,9 @@ void SavedSublist::sendReadTillRequest() {
+@@ -655,6 +656,9 @@ void SavedSublist::sendReadTillRequest() {
  	if (_readRequestTimer.isActive()) {
  		_readRequestTimer.cancel();
  	}
@@ -293,15 +293,15 @@ diff --git a/Telegram/SourceFiles/data/data_stories.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_stories.cpp
 +++ b/Telegram/SourceFiles/data/data_stories.cpp
-@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_photo.h"
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_story_drafts.h"
+ #include "data/data_story_edit_sources.h"
  #include "data/data_user.h"
- #include "data/data_session.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "history/history.h"
  #include "history/history_item.h"
- #include "lang/lang_keys.h"
-@@ -1440,6 +1441,9 @@ void Stories::toggleHidden(
+ #include "main/main_app_config.h"
+@@ -1468,6 +1469,9 @@ void Stories::moveSource(PeerId peerId, bool hidden) {
  void Stories::sendMarkAsReadRequest(
  		not_null<PeerData*> peer,
  		StoryId tillId) {
@@ -311,7 +311,7 @@ index 0000000..0000000 100644
  	const auto peerId = peer->id;
  	_markReadRequests.emplace(peerId);
  	const auto finish = [=] {
-@@ -1486,6 +1490,9 @@ void Stories::sendMarkAsReadRequests() {
+@@ -1511,6 +1515,9 @@ void Stories::sendMarkAsReadRequests() {
  void Stories::sendIncrementViewsRequests() {
  	if (_incrementViewsPending.empty()) {
  		return;

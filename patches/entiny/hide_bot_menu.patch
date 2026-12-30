@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -519,6 +519,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -529,6 +529,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_streamer_about" = "Hides main windows, the media viewer and in-app notifications from screen capture. Calls, picture-in-picture and system notifications are not covered.";
  "lng_entiny_instant_notifications" = "Notify without delay";
  "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
@@ -25,7 +25,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -834,6 +834,14 @@ HistoryWidget::HistoryWidget(
+@@ -868,6 +868,14 @@ HistoryWidget::HistoryWidget(
  		}
  	}, lifetime());
  
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  	using EntryUpdateFlag = Data::EntryUpdate::Flag;
  	session().changes().entryUpdates(
  		EntryUpdateFlag::HasPinnedMessages
-@@ -7162,6 +7170,7 @@ bool HistoryWidget::updateCmdStartShown() {
+@@ -7588,6 +7596,7 @@ bool HistoryWidget::updateCmdStartShown() {
  	const auto commandsChanged = (_cmdStartShown != cmdStartShown);
  	auto buttonChanged = false;
  	if (!bot
@@ -52,7 +52,7 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -1450,6 +1450,14 @@ ComposeControls::ComposeControls(
+@@ -1518,6 +1518,14 @@ ComposeControls::ComposeControls(
  			updateControlsGeometry(_wrap->size());
  		}
  	}, _sessionLifetime);
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
  }
  
  rpl::producer<> ComposeControls::showScheduledRequests() const {
-@@ -5635,6 +5643,7 @@ bool ComposeControls::refreshBotMenuButton() {
+@@ -6100,6 +6108,7 @@ bool ComposeControls::refreshBotMenuButton() {
  	}
  	auto buttonChanged = false;
  	if (!bot

@@ -6,17 +6,17 @@ Subject: send caption overflow as replies.
 ---
  Telegram/CMakeLists.txt                       |  2 +
  Telegram/Resources/langs/lang.strings         |  2 +
- Telegram/SourceFiles/api/api_sending.cpp      |  5 ++
+ Telegram/SourceFiles/api/api_sending.cpp      |  7 ++-
  Telegram/SourceFiles/boxes/send_files_box.cpp | 51 ++++++++++++++++---
  .../boxes/send_gif_with_caption_box.cpp       | 19 +++++--
  Telegram/SourceFiles/data/data_session.cpp    |  4 ++
- 6 files changed, 74 insertions(+), 9 deletions(-)
+ 6 files changed, 75 insertions(+), 10 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1154,6 +1154,8 @@ PRIVATE
+@@ -1336,6 +1336,8 @@ PRIVATE
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
      entiny/chats/entiny_message_details.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -431,6 +431,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -441,6 +441,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_chat_list" = "In the chat list";
  "lng_entiny_hide_premium" = "Telegram Premium";
  "lng_entiny_merge_messages" = "Merge my messages";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_clean_media_metadata" = "Remove metadata before sending";
  "lng_entiny_anonymous_file_names" = "Anonymous file names";
  "lng_entiny_send_separately" = "Send separately";
-@@ -10462,6 +10463,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10908,6 +10909,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_show_sensitive" = "Display sensitive media without the blur cover.";
  "lng_entiny_desc_skip_deleted_bots" = "Deleted bot messages remain in the archive.";
  "lng_entiny_desc_small_gifs" = "Displays GIF previews at a more compact size in chats.";
@@ -49,26 +49,28 @@ diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/deleted/entiny_deleted.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/premium/entiny_local_premium.h"
 +#include "entiny/chats/entiny_long_captions.h"
- 
  #include "api/api_text_entities.h"
+ #include "apiwrap.h"
  #include "base/random.h"
-@@ -265,6 +266,7 @@ void SendExistingMedia(
- 		TextUtilities::ConvertTextTagsToEntities(message.textWithTags.tags)
- 	};
- 	TextUtilities::Trim(caption);
+@@ -243,7 +244,8 @@ void SendExistingMedia(
+ 		? uint64(0)
+ 		: base::RandomValue<uint64>();
+ 	auto &action = message.action;
+-	const auto caption = PrepareExistingMediaCaption(message.textWithTags);
++	auto caption = PrepareExistingMediaCaption(message.textWithTags);
 +	::Entiny::LongCaptions::Split(history, action, newId, caption);
- 	auto sentEntities = EntitiesToMTP(
- 		session,
- 		caption.entities,
-@@ -1224,6 +1226,9 @@ struct ConfirmedLocalFile {
+ 	const auto group = peer->isChat() || peer->isMegagroup();
+ 
+ 	auto flags = NewMessageFlags(peer);
+@@ -1273,6 +1275,9 @@ struct ConfirmedLocalFile {
  	action.replaceMediaOf = file->to.replaceMediaOf;
  
- 	auto caption = PrepareConfirmedFileCaption(history, session, file);
+ 	auto caption = PrepareConfirmedFileCaption(history, file->caption);
 +	if (!isEditing) {
 +		::Entiny::LongCaptions::Split(history, action, newId, caption);
 +	}
@@ -85,9 +87,9 @@ index 0000000..0000000 100644
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/chats/entiny_long_captions.h"
  
- #include "lang/lang_keys.h"
- #include "storage/localimageloader.h"
-@@ -2416,8 +2417,11 @@ void SendFilesBox::setupCaption() {
+ #include "base/call_delayed.h"
+ #include "base/event_filter.h"
+@@ -2504,8 +2505,11 @@ void SendFilesBox::setupCaption() {
  	}
  	_caption->setSubmitSettings(
  		Core::App().settings().sendSubmitWay());
@@ -101,7 +103,7 @@ index 0000000..0000000 100644
  
  	_caption->heightChanges(
  	) | rpl::on_next([=] {
-@@ -2527,7 +2531,11 @@ TextWithTags SendFilesBox::fieldText() const {
+@@ -2626,7 +2630,11 @@ TextWithTags SendFilesBox::fieldText() const {
  void SendFilesBox::checkCharsLimitation() {
  	const auto limits = Data::PremiumLimits(&_show->session());
  	const auto caption = fieldText();
@@ -114,7 +116,7 @@ index 0000000..0000000 100644
  	if ((remove > 0) && _emojiToggle) {
  		if (!_charsLimitation) {
  			_charsLimitation = base::make_unique_q<CharactersLimitLabel>(
-@@ -2929,7 +2937,14 @@ void SendFilesBox::saveSendWaySettings(bool rememberAll) {
+@@ -3039,7 +3047,14 @@ void SendFilesBox::saveSendWaySettings(bool rememberAll) {
  
  bool SendFilesBox::validateLength(const QString &text) const {
  	const auto session = &_show->session();
@@ -130,7 +132,7 @@ index 0000000..0000000 100644
  	const auto remove = int(text.size()) - limit;
  	if (remove <= 0) {
  		return true;
-@@ -2971,7 +2986,11 @@ void SendFilesBox::send(
+@@ -3126,7 +3141,11 @@ void SendFilesBox::send(
  		auto caption = fieldText();
  		if (_entinyCalculator && ::Entiny::Chats::ApplyCalculator(
  				caption,
@@ -143,7 +145,7 @@ index 0000000..0000000 100644
  			calculated = std::move(caption);
  		} else if (const auto controller = _show->resolveWindow()) {
  			if (::Entiny::DraftTranslation::InterceptSend(
-@@ -3011,6 +3030,22 @@ void SendFilesBox::send(
+@@ -3179,6 +3198,22 @@ void SendFilesBox::send(
  		if (!validateLength(caption.text)) {
  			return;
  		}
@@ -166,7 +168,7 @@ index 0000000..0000000 100644
  		for (const auto &file : _list.files) {
  			if (!SkipCaption(file, way)
  				&& !validateLength(file.caption.text)) {
-@@ -3034,7 +3069,11 @@ void SendFilesBox::send(
+@@ -3219,7 +3254,11 @@ void SendFilesBox::send(
  			} else if (_entinyCalculator) {
  				::Entiny::Chats::ApplyCalculator(
  					file.caption,
@@ -191,7 +193,7 @@ index 0000000..0000000 100644
  
  #include "api/api_editing.h"
  #include "base/event_filter.h"
-@@ -126,7 +127,11 @@ void SetupCaptionFieldInBox(
+@@ -129,7 +130,11 @@ void SetupCaptionFieldInBox(
  	const auto session = &controller->session();
  	const auto checkCharsLimitation = [=](auto repeat) -> void {
  		const auto remove = Ui::ComputeFieldCharacterCount(field)
@@ -204,7 +206,7 @@ index 0000000..0000000 100644
  		if (remove > 0) {
  			if (!state->charsLimitation) {
  				state->charsLimitation = base::make_unique_q<Limit>(
-@@ -603,7 +608,11 @@ void CaptionBox(
+@@ -607,7 +612,11 @@ void CaptionBox(
  			Api::SendOptions options) {
  		const auto textWithTags = input->getTextWithTags();
  		const auto remove = Ui::ComputeFieldCharacterCount(input)
@@ -217,7 +219,7 @@ index 0000000..0000000 100644
  		if (remove > 0) {
  			show->showToast(
  				tr::lng_edit_limit_reached(tr::now, lt_count, remove));
-@@ -663,7 +672,11 @@ void SendGifWithCaptionBox(
+@@ -668,7 +677,11 @@ void SendGifWithCaptionBox(
  	const auto d = [=](Api::SendOptions o, TextWithTags t) {
  		::Entiny::Chats::ApplyCalculator(
  			t,
@@ -239,10 +241,10 @@ index 0000000..0000000 100644
  #include "entiny/deleted/entiny_archive.h"
  #include "entiny/deleted/entiny_burn.h"
 +#include "entiny/chats/entiny_long_captions.h"
- #include "main/main_session.h"
- #include "main/main_session_settings.h"
- #include "main/main_app_config.h"
-@@ -2344,6 +2345,9 @@ void Session::notifyItemIdChange(IdChange event) {
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+ #include "api/api_premium.h"
+@@ -2436,6 +2437,9 @@ void Session::notifyItemIdChange(IdChange event) {
  	_itemIdChanges.fire_copy(event);
  
  	if (item) {

@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1049,6 +1049,11 @@ PRIVATE
+@@ -1231,6 +1231,11 @@ PRIVATE
      entiny/calendar/entiny_jump_to_beginning.h
      entiny/chats/entiny_chats.cpp
      entiny/chats/entiny_chats.h
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
      entiny/chats/entiny_sticker_pack_zip.cpp
      entiny/chats/entiny_sticker_pack_zip.h
      entiny/chats/entiny_forward_all.cpp
-@@ -1056,6 +1061,7 @@ PRIVATE
+@@ -1238,6 +1243,7 @@ PRIVATE
      entiny/chats/entiny_local_hide.cpp
      entiny/chats/entiny_local_hide.h
      entiny/chats/entiny_message_text_style.h
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
      entiny/chats/entiny_mention_separator.cpp
      entiny/chats/entiny_mention_separator.h
      entiny/chats/entiny_side_button.cpp
-@@ -1070,6 +1076,7 @@ PRIVATE
+@@ -1252,6 +1258,7 @@ PRIVATE
      entiny/stickers/entiny_saved_gifs.h
      entiny/profile/entiny_local_names.cpp
      entiny/profile/entiny_local_names.h
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
      entiny/profile/entiny_contact_changes.cpp
      entiny/profile/entiny_contact_changes.h
      entiny/profile/entiny_contact_presence.cpp
-@@ -1084,8 +1091,16 @@ PRIVATE
+@@ -1266,8 +1273,16 @@ PRIVATE
      entiny/translate/entiny_ai_profiles.h
      entiny/translate/entiny_draft_translation.cpp
      entiny/translate/entiny_draft_translation.h
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
      entiny/chats/entiny_input_actions.cpp
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
-@@ -1122,6 +1137,8 @@ PRIVATE
+@@ -1304,6 +1319,8 @@ PRIVATE
      entiny/ghost/entiny_story_alert.h
      entiny/gifts/entiny_gifts.cpp
      entiny/gifts/entiny_gifts.h
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
      entiny/groups/entiny_supergroup.cpp
      entiny/groups/entiny_supergroup.h
      entiny/hide/entiny_hide.cpp
-@@ -1129,14 +1146,24 @@ PRIVATE
+@@ -1311,14 +1328,24 @@ PRIVATE
      entiny/lang/entiny_lang.cpp
      entiny/lang/entiny_lang.h
      entiny/lang/entiny_lang.qrc
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
      entiny/privacy/entiny_sign_up.cpp
      entiny/privacy/entiny_sign_up.h
      entiny/profile/entiny_linked_channel.cpp
-@@ -1157,6 +1184,13 @@ PRIVATE
+@@ -1339,6 +1366,13 @@ PRIVATE
      entiny/seen/entiny_last_seen.h
      entiny/settings/entiny_chats_settings.cpp
      entiny/settings/entiny_chats_settings.h
@@ -105,7 +105,7 @@ index 0000000..0000000 100644
      entiny/settings/entiny_ghost_mode.cpp
      entiny/settings/entiny_ghost_mode.h
      entiny/settings/entiny_hide_clutter.cpp
-@@ -1165,6 +1199,8 @@ PRIVATE
+@@ -1347,6 +1381,8 @@ PRIVATE
      entiny/settings/entiny_protected_content.h
      entiny/settings/entiny_settings.cpp
      entiny/settings/entiny_settings.h
@@ -118,7 +118,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -426,6 +426,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -436,6 +436,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_chats" = "In chats";
  "lng_entiny_hide_chat_list" = "In the chat list";
  "lng_entiny_hide_premium" = "Telegram Premium";
@@ -129,7 +129,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_ads" = "Sponsored messages (ads)";
  "lng_entiny_hide_similar" = "Similar channels card";
  "lng_entiny_hide_gift_button" = "Gift button in message field";
-@@ -439,7 +443,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -449,7 +453,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_badge" = "Premium badge and emoji status";
  "lng_entiny_hide_about" = "Some changes apply after reopening a chat or restarting the app.";
  "lng_entiny_ghost" = "Ghost mode";
@@ -137,7 +137,7 @@ index 0000000..0000000 100644
  "lng_entiny_ghost_reads" = "Do not send read receipts";
  "lng_entiny_ghost_played" = "Do not mark voice and video messages as played";
  "lng_entiny_ghost_story_views" = "Do not send story views";
-@@ -9927,6 +9930,290 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10373,6 +10376,290 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_export_json" = "Export archive as JSON";
  "lng_entiny_archive_export_done" = "Archive exported";
  "lng_entiny_archive_export_failed" = "Could not export the archive";

@@ -12,7 +12,7 @@ diff --git a/Telegram/SourceFiles/storage/details/storage_file_utilities.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/details/storage_file_utilities.cpp
 +++ b/Telegram/SourceFiles/storage/details/storage_file_utilities.cpp
-@@ -753,7 +753,8 @@ bool FileWriteDescriptor::finish() {
+@@ -764,7 +764,8 @@ bool FileWriteDescriptor::finish() {
  bool ReadFile(
  		FileReadDescriptor &result,
  		const QString &name,
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
  	const auto base = basePath + name;
  
  	// detect order of read attempts
-@@ -852,7 +853,7 @@ bool ReadFile(
+@@ -863,7 +864,7 @@ bool ReadFile(
  		result.stream.setDevice(&result.buffer);
  		result.stream.setVersion(QDataStream::Qt_5_1);
  
@@ -31,7 +31,7 @@ index 0000000..0000000 100644
  			QFile::remove(toTry[1 - i]);
  		}
  
-@@ -904,8 +905,9 @@ bool ReadEncryptedFile(
+@@ -915,8 +916,9 @@ bool ReadEncryptedFile(
  		FileReadDescriptor &result,
  		const QString &name,
  		const QString &basePath,
@@ -47,7 +47,7 @@ diff --git a/Telegram/SourceFiles/storage/details/storage_file_utilities.h b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/details/storage_file_utilities.h
 +++ b/Telegram/SourceFiles/storage/details/storage_file_utilities.h
-@@ -113,7 +113,8 @@ private:
+@@ -115,7 +115,8 @@ private:
  bool ReadFile(
  	FileReadDescriptor &result,
  	const QString &name,
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
  
  bool DecryptLocal(
  	EncryptedDescriptor &result,
-@@ -124,7 +125,8 @@ bool ReadEncryptedFile(
+@@ -126,7 +127,8 @@ bool ReadEncryptedFile(
  	FileReadDescriptor &result,
  	const QString &name,
  	const QString &basePath,

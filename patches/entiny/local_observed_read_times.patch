@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9881,3 +9881,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10327,3 +10327,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
  "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
@@ -28,9 +28,9 @@ index 0000000..0000000 100644
  #include "history/history.h"
 +#include "entiny/chats/entiny_message_details.h"
  
- #include "history/view/history_view_element.h"
- #include "history/view/history_view_item_preview.h"
-@@ -2317,6 +2318,7 @@ void History::inboxRead(not_null<const HistoryItem*> wasRead) {
+ #include "api/api_ai_compose_styles.h"
+ #include "api/api_chat_participants.h"
+@@ -2358,6 +2359,7 @@ void History::inboxRead(not_null<const HistoryItem*> wasRead) {
  }
  
  void History::outboxRead(MsgId upTo) {

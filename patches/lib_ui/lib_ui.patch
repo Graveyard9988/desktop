@@ -2,7 +2,7 @@ diff --git a/ui/style/style_core_font.cpp b/ui/style/style_core_font.cpp
 index 0000000..0000000 100644
 --- a/ui/style/style_core_font.cpp
 +++ b/ui/style/style_core_font.cpp
-@@ -46,6 +46,8 @@ namespace {
+@@ -50,6 +50,8 @@ namespace {
  constexpr auto kSubSuperMultiplier = 0.75;
  
  QString Custom;
@@ -11,7 +11,7 @@ index 0000000..0000000 100644
  
  } // namespace
  
-@@ -58,6 +60,14 @@ void SetCustomFont(const QString &font) {
+@@ -62,6 +64,14 @@ void SetCustomFont(const QString &font) {
  	Custom = font;
  }
  
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
  namespace internal {
  
  struct ResolvedFont {
-@@ -141,6 +151,9 @@ bool LoadCustomFont(const QString &filePath) {
+@@ -145,6 +155,9 @@ bool LoadCustomFont(const QString &filePath) {
  }
  
  [[nodiscard]] QString MonospaceFont() {
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  	static const auto family = [&]() -> QString {
  		const auto manual = ManualMonospaceFont();
  		const auto system = SystemMonospaceFont();
-@@ -348,6 +361,9 @@ struct Metrics {
+@@ -368,6 +381,9 @@ struct Metrics {
  		font.setUnderline(flags & FontFlag::Underline);
  		font.setStrikeOut(flags & FontFlag::StrikeOut);
  	}

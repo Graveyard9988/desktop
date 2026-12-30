@@ -19,7 +19,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1098,6 +1098,8 @@ PRIVATE
+@@ -1280,6 +1280,8 @@ PRIVATE
      entiny/restrictions/entiny_gif_as_video.h
      entiny/stickers/entiny_saved_gifs.cpp
      entiny/stickers/entiny_saved_gifs.h
@@ -32,7 +32,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9941,9 +9941,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10387,9 +10387,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_link_preview" = "Hide link preview";
  "lng_entiny_profile_numeric_id" = "Account ID";
  "lng_entiny_profile_estimated_registration" = "Estimated registration date";
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
  "lng_entiny_menu_restart_shortcut" = "Restart shortcut in the main menu";
  "lng_entiny_proxy_save_only" = "Save without connecting";
  "lng_entiny_deleted_archive_empty" = "No deleted messages have been saved in this chat";
-@@ -10167,7 +10170,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10613,7 +10616,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_crash_restart" = "Automatically restart the app if it closes unexpectedly.";
  "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
  "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
@@ -61,7 +61,7 @@ diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/config/entiny_config.h"
  #include "entiny/premium/entiny_local_premium.h"
  #include "entiny/profile/entiny_contact_changes.h"
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/profile/entiny_local_names.h"
  #include "lang/lang_keys.h"
-@@ -1741,15 +1742,18 @@ void PeerData::setStoriesHidden(bool hidden) {
+@@ -1803,15 +1804,18 @@ void PeerData::setStoriesHidden(bool hidden) {
  }
  
  Ui::BotVerifyDetails *PeerData::botVerifyDetails() const {
@@ -98,7 +98,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_about_view.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_about_view.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_about_view.cpp
-@@ -504,7 +504,7 @@ auto GenerateNewPeerInfo(
+@@ -505,7 +505,7 @@ auto GenerateNewPeerInfo(
  			normalFg,
  			copy));
  
@@ -111,7 +111,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -2407,7 +2407,7 @@ void DetailsFiller::addMainApp(not_null<UserData*> user) {
+@@ -2409,7 +2409,7 @@ void DetailsFiller::addMainApp(not_null<UserData*> user) {
  			user,
  			Data::PeerUpdate::Flag::VerifyInfo)
  	) | rpl::map([=](TextWithEntities text, auto) {
@@ -124,15 +124,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_badge.cpp
-@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
- #include "data/stickers/data_custom_emoji.h"
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_peer.h"
+ #include "data/data_session.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/profile/entiny_badges.h"
- #include "info/profile/info_profile_values.h"
  #include "info/profile/info_profile_emoji_status_panel.h"
+ #include "info/profile/info_profile_values.h"
  #include "lang/lang_keys.h"
-@@ -218,7 +219,14 @@ void Badge::setContent(Content content) {
+@@ -219,7 +220,14 @@ void Badge::setContent(Content content) {
  
  	if (_content.badge == BadgeType::EntinyDeveloper) {
  		_view->setClickedCallback([=] {
@@ -148,7 +148,7 @@ index 0000000..0000000 100644
  		});
  	} else if (!HasPremiumClick(_content) || !_premiumClickCallback) {
  		_view->setAttribute(Qt::WA_TransparentForMouseEvents);
-@@ -229,6 +237,10 @@ void Badge::setContent(Content content) {
+@@ -230,6 +238,10 @@ void Badge::setContent(Content content) {
  	_updated.fire({});
  }
  
@@ -159,7 +159,7 @@ index 0000000..0000000 100644
  void Badge::setPremiumClickCallback(Fn<void()> callback) {
  	_premiumClickCallback = std::move(callback);
  	if (_view && HasPremiumClick(_content)) {
-@@ -326,20 +338,16 @@ rpl::producer<Badge::Content> VerifiedContentForPeer(
+@@ -327,20 +339,16 @@ rpl::producer<Badge::Content> VerifiedContentForPeer(
  
  rpl::producer<Badge::Content> BotVerifyBadgeForPeer(
  		not_null<PeerData*> peer) {
@@ -217,7 +217,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -546,6 +546,7 @@ TopBar::TopBar(
+@@ -550,6 +550,7 @@ TopBar::TopBar(
  			_verified->updated());
  	}
  	if (_botVerify) {

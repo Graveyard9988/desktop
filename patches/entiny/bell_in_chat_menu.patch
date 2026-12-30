@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1026,6 +1026,8 @@ PRIVATE
+@@ -1208,6 +1208,8 @@ PRIVATE
      editor/video_item_timeline.h
      entiny/chats/entiny_chats.cpp
      entiny/chats/entiny_chats.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -476,6 +476,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -486,6 +486,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_profile_icons" = "Pattern icons on profile backgrounds";
  "lng_entiny_hide_online_dots" = "Online dots in the chat list";
  "lng_entiny_show_datacenter" = "Datacenter next to the profile ID";
@@ -42,7 +42,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -4098,15 +4098,20 @@ void HistoryWidget::updateNotifyControls() {
+@@ -4341,15 +4341,20 @@ void HistoryWidget::updateNotifyControls() {
  			refreshSilentToggle();
  			updateControlsVisibility();
  			updateControlsGeometry();
@@ -69,7 +69,7 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -1554,7 +1554,8 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
+@@ -1648,7 +1648,8 @@ void ComposeControls::setHistory(SetHistoryArgs &&args) {
  		if (channel->mgInfo->botStatus == Data::BotStatus::Unknown) {
  			session().api().chatParticipants().requestBots(channel);
  		}
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
  		_silent = std::make_unique<Ui::SilentToggle>(
  			_wrap.get(),
  			peer->asChannel());
-@@ -3489,6 +3490,10 @@ void ComposeControls::updateFieldPlaceholder() {
+@@ -3740,6 +3741,10 @@ void ComposeControls::updateFieldPlaceholder() {
  }
  
  void ComposeControls::updateSilentBroadcast() {
@@ -94,15 +94,15 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "window/window_peer_menu.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
- #include "base/call_delayed.h"
+ #include "api/api_blocked_peers.h"
+ #include "api/api_chat_filters.h"
 +#include "entiny/chats/entiny_silent_broadcast.h"
  #include "entiny/config/entiny_config.h"
- #include "menu/menu_check_item.h"
- #include "menu/menu_mark_as_read.h"
-@@ -1969,6 +1970,7 @@ void Filler::fillContextMenuActions() {
+ #include "api/api_chat_participants.h"
+ #include "api/api_communities.h"
+@@ -2014,6 +2015,7 @@ void Filler::fillSearchResultMenuActions() {
  
  void Filler::fillHistoryActions() {
  	addToggleMuteSubmenu(true);

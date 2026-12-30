@@ -226,7 +226,7 @@ diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/q
 index 0000000..0000000 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -27,6 +27,8 @@
+@@ -28,6 +28,8 @@
      <file alias="night-green.tdesktop-theme">../../night-green.tdesktop-theme</file>
      <file alias="day-custom-base.tdesktop-theme">../../day-custom-base.tdesktop-theme</file>
      <file alias="night-custom-base.tdesktop-theme">../../night-custom-base.tdesktop-theme</file>
@@ -252,7 +252,7 @@ diff --git a/Telegram/SourceFiles/intro/intro_qr.cpp b/Telegram/SourceFiles/intr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/intro/intro_qr.cpp
 +++ b/Telegram/SourceFiles/intro/intro_qr.cpp
-@@ -58,7 +58,7 @@ namespace {
+@@ -56,7 +56,7 @@ namespace {
  }
  
  [[nodiscard]] QColor QrActiveColor() {
@@ -265,7 +265,7 @@ diff --git a/Telegram/SourceFiles/window/themes/window_theme.cpp b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_theme.cpp
-@@ -54,7 +54,7 @@ namespace Theme {
+@@ -53,7 +53,7 @@ namespace Theme {
  namespace {
  
  constexpr auto kBackgroundSizeLimit = 25 * 1024 * 1024;

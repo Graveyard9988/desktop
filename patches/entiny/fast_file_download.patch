@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9934,6 +9934,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10380,6 +10380,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
  "lng_entiny_voice_enhance" = "Boost quiet voice recordings";
  "lng_entiny_fast_file_upload" = "Faster file uploads";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_disable_animated_avatars" = "Don't play animated avatars";
  "lng_entiny_custom_chat_menu_order" = "Use a custom order in the entinyGram chat submenu";
  "lng_entiny_chat_menu_order" = "Reorder chat actions";
-@@ -10217,6 +10218,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10663,6 +10664,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_disable_deleted_replies" = "Prevents replying to or quoting locally kept deleted messages, clears the reply bar if a message is deleted while composing, and strips the reply before sending.";
  "lng_entiny_desc_disable_round_mirror" = "Turns off horizontal mirroring in round video previews and recordings.";
  "lng_entiny_desc_disable_set_reactions" = "Removes the reaction bar from the message menu and disables double-click and hover reactions.";
@@ -32,10 +32,10 @@ diff --git a/Telegram/SourceFiles/storage/download_manager_mtproto.cpp b/Telegra
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/download_manager_mtproto.cpp
 +++ b/Telegram/SourceFiles/storage/download_manager_mtproto.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "storage/download_manager_mtproto.h"
- 
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_document.h"
+ #include "data/data_session.h"
+ #include "main/main_session.h"
 +#include "entiny/config/entiny_config.h"
  #include "mtproto/facade.h"
  #include "mtproto/mtproto_auth_key.h"
@@ -56,8 +56,8 @@ index 0000000..0000000 100644
 +}
  constexpr auto kStartSessionsCount = 1;
  constexpr auto kMaxSessionsCount = 8;
- constexpr auto kMaxTrackedSessionRemoves = 64;
-@@ -110,7 +121,7 @@ void DownloadManagerMtproto::Queue::removeSession(int index) {
+ constexpr auto kMaxTaskDataParts = 2 * kMaxSessionsCount
+@@ -112,7 +123,7 @@ void DownloadManagerMtproto::Queue::removeSession(int index) {
  }
  
  DownloadManagerMtproto::DcSessionBalanceData::DcSessionBalanceData()
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
  }
  
  DownloadManagerMtproto::DcBalanceData::DcBalanceData()
-@@ -184,7 +195,7 @@ bool DownloadManagerMtproto::trySendNextPart(MTP::DcId dcId, Queue &queue) {
+@@ -186,7 +197,7 @@ bool DownloadManagerMtproto::trySendNextPart(MTP::DcId dcId, Queue &queue) {
  		const auto proj = [](const DcSessionBalanceData &data) {
  			return (data.requested < data.maxWaitedAmount)
  				? data.requested
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
  		};
  		const auto j = ranges::min_element(sessions, ranges::less(), proj);
  		return (j->requested + kDownloadPartSize <= j->maxWaitedAmount)
-@@ -260,10 +271,10 @@ void DownloadManagerMtproto::requestSucceeded(
+@@ -264,10 +275,10 @@ void DownloadManagerMtproto::requestSucceeded(
  		return;
  	}
  	if (amountAtRequestStart == data.maxWaitedAmount
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
  		DEBUG_LOG(("Download (%1,%2) increased max waited amount %3."
  			).arg(dcId
  			).arg(index
-@@ -350,9 +361,9 @@ void DownloadManagerMtproto::removeSession(MTP::DcId dcId) {
+@@ -354,9 +365,9 @@ void DownloadManagerMtproto::removeSession(MTP::DcId dcId) {
  	auto &session = dc.sessions.back();
  
  	// Make sure we don't send anything to that session while redirecting.
@@ -99,4 +99,4 @@ index 0000000..0000000 100644
 +	Assert(session.requested == MaxWaitedInSession() * kMaxSessionsCount);
  
  	dc.sessions.pop_back();
- 	api().instance().killSession(MTP::downloadDcId(dcId, index));
+ 	// A part migrated here from another datacenter keeps the session alive.

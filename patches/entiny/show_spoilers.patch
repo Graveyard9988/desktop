@@ -25,7 +25,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1049,6 +1049,8 @@ PRIVATE
+@@ -1231,6 +1231,8 @@ PRIVATE
      entiny/settings/entiny_settings.h
      entiny/settings/entiny_toggle_row.cpp
      entiny/settings/entiny_toggle_row.h
@@ -38,7 +38,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -455,6 +455,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -465,6 +465,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chats_peer_id" = "Show IDs in profiles";
  "lng_entiny_hide_reactions" = "Reactions on messages";
  "lng_entiny_hide_reaction_badges" = "Reaction badges";
@@ -50,15 +50,15 @@ diff --git a/Telegram/SourceFiles/data/data_media_types.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_media_types.cpp
 +++ b/Telegram/SourceFiles/data/data_media_types.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "base/random.h"
- #include "boxes/send_credits_box.h" // CreditsEmoji.
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/media/history_view_web_page.h"
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_item_preview.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
  #include "history/history.h"
  #include "history/history_item.h" // CreateMedia.
  #include "history/history_item_components.h"
-@@ -778,7 +779,9 @@ bool Media::hasSpoiler() const {
+@@ -796,7 +797,9 @@ bool Media::hasSpoiler() const {
  }
  
  bool Media::hasSpoilerForPreview() const {
@@ -73,7 +73,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -437,6 +437,17 @@ Session::Session(not_null<Main::Session*> session)
+@@ -488,6 +488,17 @@ Session::Session(not_null<Main::Session*> session)
  
  	subscribeForTopicRepliesLists();
  
@@ -95,15 +95,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "apiwrap.h"
- #include "api/api_transcribes.h"
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_todo_list.h"
+ #include "data/data_user.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "history/view/history_view_service_message.h"
- #include "history/view/history_view_message.h"
  #include "history/view/media/history_view_community_added.h"
-@@ -1371,7 +1372,9 @@ void Element::checkSpecialOnlyEmoji() {
+ #include "history/view/media/history_view_custom_emoji.h"
+ #include "history/view/media/history_view_gram_transfer.h"
+@@ -1433,7 +1434,9 @@ void Element::checkSpecialOnlyEmoji() {
  
  void Element::hideSpoilers() {
  	if (_text.hasSpoilers()) {
@@ -126,7 +126,7 @@ index 0000000..0000000 100644
  #include "history/view/history_view_item_preview.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -469,7 +470,8 @@ void Reply::update(
+@@ -569,7 +570,8 @@ void Reply::update(
  		text,
  		_multiline ? Ui::ItemTextDefaultOptions() : Ui::DialogTextOptions(),
  		helper.context());
@@ -140,10 +140,10 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_text_helper.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_text_helper.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_text_helper.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/stickers/data_custom_emoji.h"
  #include "data/data_document.h"
  #include "data/data_session.h"
- #include "data/stickers/data_custom_emoji.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
  #include "history/view/history_view_element.h"
  #include "history/view/history_view_reaction_preview.h"
@@ -162,15 +162,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/media/history_view_document.h"
- 
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_transcribes.h"
+ #include "apiwrap.h"
  #include "base/random.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "lang/lang_keys.h"
- #include "lottie/lottie_icon.h"
- #include "storage/localstorage.h"
-@@ -2004,7 +2005,9 @@ void Document::parentTextUpdated() {
+ #include "core/click_handler_types.h" // kDocumentFilenameTooltipProperty.
+ #include "data/data_document.h"
+ #include "data/data_document_media.h"
+@@ -2706,7 +2707,9 @@ void Document::parentTextUpdated() {
  
  void Document::hideSpoilers() {
  	if (const auto captioned = Get<HistoryDocumentCaptioned>()) {
@@ -185,15 +185,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "apiwrap.h"
- #include "api/api_transcribes.h"
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
  #include "lang/lang_keys.h"
- #include "mainwindow.h"
  #include "main/main_session.h"
-@@ -193,7 +194,8 @@ Gif::Gif(
+ #include "main/main_session_settings.h"
+@@ -215,7 +216,8 @@ Gif::Gif(
  , _storyId(realParent->media()
  	? realParent->media()->storyId()
  	: FullStoryId())
@@ -207,15 +207,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/media/history_view_photo.h"
- 
- #include "boxes/send_credits_box.h"
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_file_origin.h"
+ #include "data/data_photo.h"
+ #include "data/data_photo_media.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "history/history_item_components.h"
- #include "history/history_item.h"
- #include "history/history.h"
-@@ -212,7 +213,9 @@ Photo::Photo(
+ #include "data/data_session.h"
+ #include "data/data_stories.h"
+ #include "data/data_streaming.h"
+@@ -208,7 +209,9 @@ Photo::Photo(
  , _storyId(realParent->media()
  	? realParent->media()->storyId()
  	: FullStoryId())
@@ -230,15 +230,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_poll.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/ui_integration.h" // TextContext
- #include "data/data_cloud_file.h"
- #include "data/data_location.h"
-+#include "entiny/spoilers/entiny_spoilers.h"
- #include "lang/lang_keys.h"
- #include "lang/lang_tag.h"
+@@ -41,6 +41,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_reaction_preview.h"
+ #include "history/view/history_view_text_helper.h"
  #include "history/history.h"
-@@ -4469,12 +4470,12 @@ void Poll::clickHandlerPressedChanged(
++#include "entiny/spoilers/entiny_spoilers.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
+@@ -4501,12 +4502,12 @@ void Poll::clickHandlerPressedChanged(
  void Poll::hideSpoilers() {
  	if (_headerPart->_description.hasSpoilers()) {
  		_headerPart->_description.setSpoilerRevealed(
@@ -265,7 +265,7 @@ index 0000000..0000000 100644
  #include "history/view/media/history_view_sticker_player_abstract.h"
  #include "history/view/history_view_cursor_state.h"
  #include "history/view/history_view_element.h"
-@@ -424,7 +425,9 @@ bool ServiceBox::customInfoLayout() const {
+@@ -429,7 +430,9 @@ bool ServiceBox::customInfoLayout() const {
  }
  
  void ServiceBox::hideSpoilers() {
@@ -280,15 +280,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp 
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_todo_list.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/application.h"
- #include "core/click_handler_types.h"
- #include "core/ui_integration.h" // TextContext
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_cursor_state.h"
+ #include "history/view/history_view_message.h"
+ #include "history/view/history_view_text_helper.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "lang/lang_keys.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -845,11 +846,15 @@ bool TodoList::hasHeavyPart() const {
+ #include "history/history_item_components.h"
+@@ -855,11 +856,15 @@ bool TodoList::hasHeavyPart() const {
  
  void TodoList::hideSpoilers() {
  	if (_title.hasSpoilers()) {
@@ -310,15 +310,15 @@ diff --git a/Telegram/SourceFiles/info/media/info_media_provider.cpp b/Telegram/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/media/info_media_provider.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_provider.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "apiwrap.h"
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_user.h"
  #include "entiny/restrictions/entiny_restrictions.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "info/media/info_media_widget.h"
- #include "info/media/info_media_list_section.h"
- #include "info/info_controller.h"
-@@ -521,7 +522,11 @@ std::unique_ptr<BaseLayout> CreateLayout(
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_helpers.h"
+@@ -608,7 +609,11 @@ std::unique_ptr<BaseLayout> CreateLayout(
  	using namespace Overview::Layout;
  	const auto options = [&] {
  		const auto media = item->media();
@@ -335,15 +335,15 @@ diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/qt/qt_common_adapters.h"
- #include "base/timer_rpl.h"
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/delete_messages_box.h"
+ #include "boxes/moderate_messages_box.h"
  #include "entiny/restrictions/entiny_restrictions.h"
 +#include "entiny/spoilers/entiny_spoilers.h"
- #include "lang/lang_keys.h"
- #include "menu/menu_sponsored.h"
  #include "boxes/premium_preview_box.h"
-@@ -4445,6 +4446,9 @@ void OverlayWidget::refreshCaption() {
+ #include "boxes/report_messages_box.h"
+ #include "boxes/sticker_creator_box.h"
+@@ -4574,6 +4575,9 @@ void OverlayWidget::refreshCaption() {
  			return (weak != nullptr);
  		});
  	}

@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1054,6 +1054,8 @@ PRIVATE
+@@ -1236,6 +1236,8 @@ PRIVATE
      entiny/ghost/entiny_story_alert.h
      entiny/gifts/entiny_gifts.cpp
      entiny/gifts/entiny_gifts.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -550,6 +550,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -560,6 +560,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
@@ -39,10 +39,10 @@ diff --git a/Telegram/SourceFiles/boxes/add_contact_box.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/add_contact_box.cpp
 +++ b/Telegram/SourceFiles/boxes/add_contact_box.cpp
-@@ -38,6 +38,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
- #include "data/data_changes.h"
- #include "apiwrap.h"
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "boxes/add_contact_box.h"
+ 
 +#include "entiny/config/entiny_config.h"
 +#include "entiny/groups/entiny_supergroup.h"
  #include "api/api_invite_links.h"

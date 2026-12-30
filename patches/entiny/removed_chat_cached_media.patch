@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9894,3 +9894,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10340,3 +10340,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_telegram_translate_requires_premium" = "Telegram requires Premium to translate this chat";
  "lng_entiny_regex_limits" = "Use up to 8 rules of at most 256 characters each.";
  "lng_entiny_translation_in_progress" = "A translation is already in progress";

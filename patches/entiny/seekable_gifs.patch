@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10032,6 +10032,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10478,6 +10478,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  // Keys finished
  "lng_entiny_short_media_position" = "Remember playback position for audio and video from 10 seconds";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_music_sleep_timer" = "Sleep timer in the player's right-click menu";
  "lng_entiny_sleep_timer_minutes" = "Pause in {minutes} minutes";
  "lng_entiny_sleep_timer_track" = "Stop at the end of this track";
-@@ -10542,6 +10543,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10988,6 +10989,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_section_system" = "Crash reports, device info and restart.";
  "lng_entiny_desc_section_system_hub" = "Network, proxy and app management.";
  "lng_entiny_desc_section_whats_new" = "Release notes for entinyGram Desktop.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -1542,7 +1542,9 @@ QSize OverlayWidget::videoSize() const {
+@@ -1534,7 +1534,9 @@ QSize OverlayWidget::videoSize() const {
  bool OverlayWidget::streamingRequiresControls() const {
  	return !_stories
  		&& _document

@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1030,6 +1030,8 @@ PRIVATE
+@@ -1212,6 +1212,8 @@ PRIVATE
      entiny/config/entiny_config.h
      entiny/confirm/entiny_confirm.cpp
      entiny/confirm/entiny_confirm.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -475,6 +475,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -485,6 +485,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_profile_colors" = "Colorful and collectible profile backgrounds";
  "lng_entiny_hide_profile_icons" = "Pattern icons on profile backgrounds";
  "lng_entiny_hide_online_dots" = "Online dots in the chat list";
@@ -38,15 +38,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/dialogs_layout.h"
- #include "dialogs/ui/dialogs_message_view.h"
+@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/reactions/history_view_reactions_list.h"
+ #include "history/view/history_view_item_preview.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/datacenter/entiny_datacenter.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_item_components.h"
-@@ -247,6 +248,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
+@@ -250,6 +251,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
  			value.append(Link(
  				Italic(Lang::FormatCountDecimal(raw)),
  				kPeerIdLinkIndex));

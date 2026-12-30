@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -489,6 +489,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -499,6 +499,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_avatar_skips_stories" = "Avatar clicks skip stories";
  "lng_entiny_registration_date" = "Estimated registration date in profiles";
  "lng_entiny_registered" = "registered: {date}";
@@ -25,15 +25,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar_my_profile.c
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar_my_profile.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar_my_profile.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "info/profile/info_profile_top_bar.h"
- 
 +#include "entiny/config/entiny_config.h"
  #include "info/profile/info_profile_top_bar_action_button.h"
  #include "lang/lang_keys.h"
  #include "media/stories/media_stories_post.h"
-@@ -47,7 +48,8 @@ void TopBar::setupMyProfileActions(
+@@ -46,7 +47,8 @@ void TopBar::setupMyProfileActions(
  	)->setClickedCallback(std::move(choosePhoto));
  
  	const auto peer = _peer;
@@ -47,7 +47,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -664,7 +664,8 @@ void Filler::addInfo() {
+@@ -675,7 +675,8 @@ void Filler::addInfo() {
  }
  
  void Filler::addPostStory() {

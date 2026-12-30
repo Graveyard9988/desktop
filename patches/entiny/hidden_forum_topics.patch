@@ -16,15 +16,15 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -78,6 +78,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -94,6 +94,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/ghost/entiny_ghost.h"
 +#include "entiny/groups/entiny_hidden_topics.h"
- #include "core/core_cloud_password.h"
- #include "core/application.h"
- #include "base/unixtime.h"
-@@ -492,6 +493,7 @@ void ApiWrap::savePinnedOrder(not_null<Data::Forum*> forum) {
+ #include "entiny/restrictions/entiny_restrictions.h"
+ #include "history/history.h"
+ #include "history/history_item_components.h"
+@@ -549,6 +550,7 @@ void ApiWrap::savePinnedOrder(not_null<Data::Forum*> forum) {
  		order,
  		ranges::back_inserter(topics),
  		input);
@@ -36,15 +36,15 @@ diff --git a/Telegram/SourceFiles/data/data_forum.cpp b/Telegram/SourceFiles/dat
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_forum.cpp
 +++ b/Telegram/SourceFiles/data/data_forum.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_replies_list.h"
+ #include "data/data_session.h"
  #include "data/data_user.h"
- #include "data/notify/data_notify_settings.h"
 +#include "entiny/groups/entiny_hidden_topics.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_unread_things.h"
-@@ -617,7 +618,7 @@ ForumTopic *Forum::applyTopicAdded(
+@@ -620,7 +621,7 @@ ForumTopic *Forum::applyTopicAdded(
  	raw->applyCreator(creatorId);
  	raw->applyCreationDate(date);
  	raw->applyIsMy(my);
@@ -57,7 +57,7 @@ diff --git a/Telegram/SourceFiles/data/data_forum.h b/Telegram/SourceFiles/data/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_forum.h
 +++ b/Telegram/SourceFiles/data/data_forum.h
-@@ -100,6 +100,9 @@ public:
+@@ -101,6 +101,9 @@ public:
  	void recentTopicsInvalidate(not_null<ForumTopic*> topic);
  	[[nodiscard]] auto recentTopics() const
  		-> const std::vector<not_null<ForumTopic*>> &;
@@ -71,14 +71,14 @@ diff --git a/Telegram/SourceFiles/data/data_forum_topic.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_forum_topic.cpp
 +++ b/Telegram/SourceFiles/data/data_forum_topic.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "dialogs/dialogs_main_list.h"
- #include "dialogs/ui/dialogs_layout.h"
+ #include "history/view/history_view_item_preview.h"
+ #include "history/view/history_view_list_widget.h"
 +#include "entiny/groups/entiny_hidden_topics.h"
- #include "apiwrap.h"
- #include "api/api_unread_things.h"
  #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_unread_things.h"
 @@ -406,7 +407,11 @@ void ForumTopic::applyTopic(const MTPDforumTopic &data) {
  	setHidden(data.is_hidden());
  
@@ -114,7 +114,7 @@ index 0000000..0000000 100644
  #include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/deleted/entiny_deleted.h"
  #include "entiny/deleted/entiny_archive.h"
-@@ -494,6 +495,9 @@ Session::Session(not_null<Main::Session*> session)
+@@ -545,6 +546,9 @@ Session::Session(not_null<Main::Session*> session)
  			refreshBlocked(update.peer);
  		}
  	}, _lifetime);
@@ -124,7 +124,7 @@ index 0000000..0000000 100644
  
  	::Entiny::Config::HideReactions.changes(
  	) | rpl::on_next([=] {
-@@ -5809,7 +5813,9 @@ void Session::refreshChatListEntry(Dialogs::Key key) {
+@@ -5954,7 +5958,9 @@ void Session::refreshChatListEntry(Dialogs::Key key) {
  	const auto mainList = chatsListFor(entry);
  	auto event = ChatListEntryRefresh{ .key = key };
  	const auto creating = event.existenceChanged = !entry->inChatList();
@@ -139,7 +139,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/deleted/entiny_archive.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/ghost/entiny_typing_spoof.h"
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
  #include "entiny/menu/entiny_menu_order.h"
  #include "entiny/privacy/entiny_shadow_ban.h"
  #include <algorithm>
-@@ -1911,6 +1912,7 @@ void Filler::fillChatsListActions() {
+@@ -1934,6 +1935,7 @@ void Filler::fillChatsListActions() {
  	addCreateTopic();
  	addInfo();
  	addViewAsMessages();
@@ -155,7 +155,7 @@ index 0000000..0000000 100644
  	const auto &all = _peer->forum()->topicsList()->indexed()->all();
  	if (all.size() > kTopicsSearchMinCount) {
  		addSearchTopics();
-@@ -1969,6 +1971,12 @@ void Filler::fillContextMenuActions() {
+@@ -1993,6 +1995,12 @@ void Filler::fillContextMenuActions(Fn<void()> selectChat) {
  	addToggleMuteSubmenu(false);
  	addToggleUnreadMark();
  	addToggleTopicClosed();
@@ -168,7 +168,7 @@ index 0000000..0000000 100644
  	addToggleFolder();
  	if (const auto user = _peer->asUser()) {
  		if (!user->isContact()) {
-@@ -2052,6 +2060,7 @@ void Filler::fillHistoryActions() {
+@@ -2097,6 +2105,7 @@ void Filler::fillHistoryActions() {
  	addCreateTopic();
  	addInfo();
  	addViewAsTopics();
@@ -176,9 +176,9 @@ index 0000000..0000000 100644
  	addManageChat();
  	addPostStory();
  	addStoryDrafts();
-@@ -2170,6 +2179,12 @@ void Filler::fillRepliesActions() {
- 	addCreatePoll();
- 	addCreateTodoList();
+@@ -2218,6 +2227,12 @@ void Filler::fillRepliesActions() {
+ 		addExportChat();
+ 	}
  	addToggleTopicClosed();
 +	::Entiny::HiddenTopics::AddContextActions(
 +		_controller,

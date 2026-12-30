@@ -16,7 +16,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9934,6 +9934,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10380,6 +10380,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
  "lng_entiny_voice_enhance" = "Boost quiet voice recordings";
  "lng_entiny_fast_file_upload" = "Faster file uploads";
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
  "lng_entiny_custom_chat_menu_order" = "Use a custom order in the entinyGram chat submenu";
  "lng_entiny_chat_menu_order" = "Reorder chat actions";
  "lng_entiny_small_gifs" = "Smaller GIFs in chats (restart required)";
-@@ -10210,6 +10211,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10656,6 +10657,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
  "lng_entiny_desc_developer_badges" = "Shows entinyGram badges on people and chats from the live registry. A server verification badge stays in front.";
  "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
@@ -36,7 +36,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -1990,7 +1990,8 @@ Ui::VideoUserpic *InnerWidget::validateVideoUserpic(
+@@ -2143,7 +2143,8 @@ Ui::VideoUserpic *InnerWidget::validateVideoUserpic(
  		|| peer->userpicPhotoUnknown()
  		|| !peer->userpicHasVideo()
  		|| peer->isSelf()
@@ -50,7 +50,7 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -1929,7 +1929,8 @@ HistoryInner::VideoUserpic *HistoryInner::validateVideoUserpic(
+@@ -1944,7 +1944,8 @@ HistoryInner::VideoUserpic *HistoryInner::validateVideoUserpic(
  		not_null<PeerData*> peer) {
  	if (!peer->isPremium()
  		|| peer->userpicPhotoUnknown()
@@ -64,7 +64,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -3770,7 +3770,8 @@ ListWidget::VideoUserpic *ListWidget::validateVideoUserpic(
+@@ -3935,7 +3935,8 @@ ListWidget::VideoUserpic *ListWidget::validateVideoUserpic(
  		not_null<PeerData*> peer) {
  	if (!peer->isPremium()
  		|| peer->userpicPhotoUnknown()
@@ -78,7 +78,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -3374,7 +3374,9 @@ void TopBar::updateVideoUserpic() {
+@@ -3409,7 +3409,9 @@ void TopBar::updateVideoUserpic() {
  		return;
  	}
  	const auto photo = _peer->owner().photo(id);
@@ -98,10 +98,10 @@ index 0000000..0000000 100644
  #include "ui/controls/userpic_button.h"
  
 +#include "entiny/config/entiny_config.h"
- #include "apiwrap.h"
  #include "api/api_peer_photo.h"
- #include "ui/effects/upload_progress_overlay.h"
-@@ -935,7 +936,9 @@ void UserpicButton::updateVideo() {
+ #include "api/api_peer_photo.h"
+ #include "api/api_user_privacy.h"
+@@ -941,7 +942,9 @@ void UserpicButton::updateVideo() {
  		return;
  	}
  	const auto photo = _peer->owner().photo(id);

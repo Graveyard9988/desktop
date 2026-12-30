@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -812,6 +812,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -822,6 +822,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mention_sep_custom" = "Custom…";
  "lng_entiny_mention_sep_hint" = "Separator text";
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
-@@ -10281,6 +10282,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10727,6 +10728,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_call_rating" = "Skips the \"rate this call\" prompt after a voice or video call ends.";
  "lng_entiny_desc_hide_caption_limit_upsell" = "Hides the Premium upgrade prompt in the media caption length limit dialog.";
  "lng_entiny_desc_hide_channel_bottom_bar" = "Hides the Join and Mute bar at the bottom of channels; use the three-dot menu instead.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-@@ -149,6 +149,10 @@ TopBarWidget::TopBarWidget(
+@@ -150,6 +150,10 @@ TopBarWidget::TopBarWidget(
  	::Entiny::Config::SelectionNoQuoteButton.changes() | rpl::on_next([=] {
  		updateControlsGeometry();
  	}, lifetime());
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
  	_sendNow->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  	_delete->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  
-@@ -1177,7 +1181,9 @@ void TopBarWidget::updateInfoButtonVisibility() {
+@@ -1216,7 +1220,9 @@ void TopBarWidget::updateInfoButtonVisibility() {
  	const auto shown = (communityChatsListBar() && !rootChatsListBar())
  		? communityUserpicShown()
  		: (_controller->adaptive().isOneColumn() || !_primaryWindow);

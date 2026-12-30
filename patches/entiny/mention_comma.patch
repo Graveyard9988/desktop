@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1028,6 +1028,8 @@ PRIVATE
+@@ -1210,6 +1210,8 @@ PRIVATE
      entiny/chats/entiny_chats.h
      entiny/chats/entiny_local_hide.cpp
      entiny/chats/entiny_local_hide.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -546,6 +546,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -556,6 +556,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_show_edit_time" = "Show edit time instead of send time";
  "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
  "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
  #include "data/business/data_shortcut_messages.h"
  #include "data/components/recent_inline_bots.h"
  #include "data/components/top_peers.h"
-@@ -2044,6 +2045,7 @@ void InitFieldAutocomplete(
+@@ -2033,6 +2034,7 @@ void InitFieldAutocomplete(
  		} else {
  			field->insertTag('@' + data.mention);
  		}

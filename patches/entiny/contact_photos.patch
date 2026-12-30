@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -536,6 +536,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -546,6 +546,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_local_names" = "Local names";
  "lng_entiny_save_user_info" = "Save user info";
  "lng_entiny_save_user_info_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_contact_changes" = "Contact changes";
  "lng_entiny_contact_changes_empty" = "No changes saved for this contact yet";
  "lng_entiny_contact_change_line" = "{field}: {old} → {new}";
-@@ -10343,6 +10344,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10789,6 +10790,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
  "lng_entiny_desc_rounded_stickers" = "Rounds the corners of regular image stickers in chats.";
  "lng_entiny_desc_save_any_story" = "Allows saving any story without Premium requirements or author restrictions.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_user.cpp
 +++ b/Telegram/SourceFiles/data/data_user.cpp
-@@ -217,6 +217,11 @@ bool UserData::updateLastseen(Data::LastseenStatus value) {
+@@ -232,6 +232,11 @@ bool UserData::updateLastseen(Data::LastseenStatus value) {
  void UserData::setPhoto(const MTPUserProfilePhoto &photo) {
  	const auto known = !userpicPhotoUnknown();
  	const auto previous = userpicPhotoId();
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
  	photo.match([&](const MTPDuserProfilePhoto &data) {
  		if (data.is_personal()) {
  			addFlags(UserDataFlag::PersonalPhoto);
-@@ -234,7 +239,8 @@ void UserData::setPhoto(const MTPUserProfilePhoto &photo) {
+@@ -249,7 +254,8 @@ void UserData::setPhoto(const MTPUserProfilePhoto &photo) {
  	if (known && previous != userpicPhotoId() && ::Entiny::Config::SaveUserInfo.current()) {
  		::Entiny::ContactChanges::Record(
  			this, ::Entiny::ContactChanges::Field::Photo,

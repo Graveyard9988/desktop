@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1148,6 +1148,10 @@ PRIVATE
+@@ -1330,6 +1330,10 @@ PRIVATE
      entiny/translate/entiny_draft_translation.h
      entiny/plugins/entiny_plugins.cpp
      entiny/plugins/entiny_plugins.h
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
      entiny/translate/entiny_glossary.cpp
      entiny/translate/entiny_glossary.h
      entiny/translate/entiny_glossary_plugin.cpp
-@@ -3326,6 +3330,12 @@ else()
+@@ -3692,6 +3696,12 @@ else()
  endif()
  
  set_target_properties(Telegram PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${output_folder})
@@ -44,7 +44,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10190,7 +10190,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10636,7 +10636,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_glossary_error" = "Could not safely apply the glossary. Your draft is unchanged.";
  "lng_entiny_plugins" = "Desktop plugins";
  "lng_entiny_plugins_list" = "Local packages";
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
  "lng_entiny_plugins_scan" = "Limited offline scan. It can miss risks.";
  "lng_entiny_plugins_high" = "High";
  "lng_entiny_plugins_medium" = "Medium";
-@@ -10204,10 +10204,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10650,10 +10650,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_plugins_none" = "No matching patterns found.";
  "lng_entiny_plugins_consent" = "I accept the risk of saving this package";
  "lng_entiny_plugins_required" = "Confirm the risk before saving.";
@@ -88,8 +88,8 @@ index 0000000..0000000 100644
 +#include "entiny/plugins/entiny_runtime.h"
  #include "entiny/translate/entiny_ai_compose.h"
  #include "entiny/chats/entiny_input_actions.h"
- 
-@@ -6149,6 +6150,22 @@ void HistoryWidget::send(Api::SendOptions options) {
+ #include "entiny/premium/entiny_local_premium.h"
+@@ -6496,6 +6497,22 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
  	}
  	const auto history = _history;
  	const auto reply = replyTo();
@@ -116,15 +116,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -62,6 +62,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/config/entiny_config.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/plugins/entiny_runtime.h"
- 
  #include "entiny/chats/entiny_pinned_return.h"
  #include "entiny/confirm/entiny_confirm.h"
-@@ -2533,6 +2534,21 @@ void ChatWidget::send(Api::SendOptions options) {
+ #include "entiny/deleted/entiny_deleted.h"
+@@ -2676,6 +2677,21 @@ void ChatWidget::send(Api::SendOptions options) {
  	}
  	const auto history = _history;
  	const auto reply = replyTo();
@@ -150,7 +150,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/chats/entiny_bookmarks.h"
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_currency_lens.h"
  #include "entiny/chats/entiny_media_share.h"
  #include "entiny/chats/entiny_message_shot.h"
-@@ -1985,6 +1986,8 @@ void FillContextMenuItems(
+@@ -2082,6 +2083,8 @@ void FillContextMenuItems(
  			result, list->controller(), request.item);
  		::Entiny::MediaResend::AddViewOnceAction(
  			result, list->controller(), request.item);
@@ -171,7 +171,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_forward_all.h"
  #include "entiny/profile/entiny_contact_changes.h"
  #include "entiny/profile/entiny_local_names.h"
@@ -179,7 +179,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_pinned_return.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_archive.h"
-@@ -2078,6 +2079,7 @@ void Filler::fillHistoryActions() {
+@@ -2123,6 +2124,7 @@ void Filler::fillHistoryActions() {
  		_peer, collect(u"ghost_overrides"_q, group));
  	::Entiny::TypingSpoof::AddAction(_controller, _request.key, _addAction);
  	::Entiny::TextCleaner::AddRulesAction(_controller, _peer, _addAction);
@@ -187,7 +187,7 @@ index 0000000..0000000 100644
  	::Entiny::ArchiveRules::AddActions(_peer, collect(u"deleted_archive"_q, group));
  	if (::Entiny::Config::HidePinnedForever.current()
  		&& _thread
-@@ -2161,6 +2163,7 @@ void Filler::fillProfileActions() {
+@@ -2206,6 +2208,7 @@ void Filler::fillProfileActions() {
  	::Entiny::Ghost::AddOverridesAction(_peer, _addAction);
  	::Entiny::ArchiveRules::AddActions(_peer, _addAction);
  	::Entiny::ShadowBan::AddProfileAction(_controller, _peer, _addAction);

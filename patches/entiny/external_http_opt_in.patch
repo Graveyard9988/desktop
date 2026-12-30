@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9883,3 +9883,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10329,3 +10329,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
  "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
  "lng_entiny_observed_read_at" = "Read observed on this device";

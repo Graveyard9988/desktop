@@ -11,19 +11,19 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/platform/base_platform_info.h"
- #include "base/platform/base_platform_process.h"
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "export/export_manager.h"
  #include "entiny/crash/entiny_crash.h"
 +#include "entiny/fonts/entiny_fonts.h"
- #include "platform/platform_specific.h"
- #include "platform/platform_integration.h"
  #include "history/history.h"
-@@ -342,6 +343,7 @@ void Application::run() {
+ #include "inline_bots/bot_attach_web_view.h"
+ #include "iv/editor/iv_editor_session.h"
+@@ -352,6 +353,7 @@ void Application::run() {
  		font.setFamily(families.front());
  		QGuiApplication::setFont(font);
  	}
 +	::Entiny::Fonts::ApplyStartupFonts();
  	style::internal::StartFonts();
  
- 	Test::ApplyStartupOverrides();
+ 	if (!Test::ApplyStartupOverrides()) {

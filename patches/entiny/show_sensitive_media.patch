@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -525,6 +525,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -535,6 +535,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
  "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
  "lng_entiny_free_translation" = "Translate whole chats without Premium";

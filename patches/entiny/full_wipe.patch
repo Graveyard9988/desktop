@@ -4,17 +4,17 @@ Date: Tue, 29 Dec 2026 11:29:09 +0200
 Subject: clear local account data on restart.
 
 ---
- Telegram/CMakeLists.txt                                  | 2 ++
- Telegram/Resources/langs/lang.strings                    | 3 +++
- Telegram/SourceFiles/core/sandbox.cpp                    | 3 +++
- .../settings/sections/settings_local_storage.cpp         | 9 +++++++++
- 4 files changed, 17 insertions(+)
+ Telegram/CMakeLists.txt                                   | 2 ++
+ Telegram/Resources/langs/lang.strings                     | 3 +++
+ Telegram/SourceFiles/core/sandbox.cpp                     | 3 +++
+ .../settings/sections/settings_local_storage.cpp          | 8 ++++++++
+ 4 files changed, 16 insertions(+)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1228,6 +1228,8 @@ PRIVATE
+@@ -1410,6 +1410,8 @@ PRIVATE
      entiny/menu/entiny_menu_order.h
      entiny/previews/entiny_previews.cpp
      entiny/previews/entiny_previews.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10076,6 +10076,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10522,6 +10522,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_import_done" = "Archive imported";
  "lng_entiny_archive_import_failed" = "Could not import the archive";
  "lng_entiny_archive_ayu_media" = "Choose the folder with AyuGram attachments";
@@ -49,29 +49,28 @@ index 0000000..0000000 100644
 +
  #include "base/platform/base_platform_info.h"
  #include "base/platform/base_platform_process.h"
- #include "platform/platform_specific.h"
-@@ -300,6 +302,7 @@ void Sandbox::launchApplication() {
+ #include "base/call_delayed.h"
+@@ -273,6 +275,7 @@ void Sandbox::launchApplication() {
  				: nullptr;
  		}, _lifetime);
  
 +		::Entiny::FullWipe::RunIfRequested();
- 		_application = std::make_unique<Application>();
+ 		_application = std::make_unique<Application>(_activation);
  
  		// Ideally this should go to constructor.
 diff --git a/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp b/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_local_storage.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "settings/sections/settings_local_storage.h"
  
 +#include "entiny/privacy/entiny_full_wipe.h"
-+
- #include "settings.h"
- #include "settings/settings_common.h"
+ #include "base/call_delayed.h"
  #include "data/data_session.h"
-@@ -46,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+@@ -46,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "styles/style_boxes.h"
  #include "styles/style_edit_peer_members.h"
  #include "styles/style_layers.h"
@@ -79,7 +78,7 @@ index 0000000..0000000 100644
  #include "styles/style_settings_local_storage.h"
  
  #include <QtCore/QStorageInfo>
-@@ -1825,6 +1828,12 @@ void LocalStorage::setupContent() {
+@@ -1825,6 +1827,12 @@ void LocalStorage::setupContent() {
  	}, content->lifetime());
  
  	setupControls(content);

@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1101,6 +1101,10 @@ PRIVATE
+@@ -1283,6 +1283,10 @@ PRIVATE
      entiny/settings/entiny_toggle_row.h
      entiny/spoilers/entiny_spoilers.cpp
      entiny/spoilers/entiny_spoilers.h
@@ -32,12 +32,12 @@ index 0000000..0000000 100644
  #include "storage/storage_account.h"
  
 +#include "entiny/vault/entiny_vault.h"
- #include "storage/localstorage.h"
- #include "storage/storage_domain.h"
- #include "storage/storage_encryption.h"
-@@ -818,6 +819,7 @@ void Account::writeMap() {
- 
- void Account::reset() {
+ #include "core/application.h"
+ #include "core/core_settings.h"
+ #include "core/file_location.h"
+@@ -821,6 +822,7 @@ void Account::reset() {
+ 	_readingFeatured = 0;
+ 	_preloadedStickerSets.clear();
  	_writeSearchSuggestionsTimer.cancel();
 +	::Entiny::Vault::Erase(_basePath);
  

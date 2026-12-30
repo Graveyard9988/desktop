@@ -8,15 +8,15 @@ Subject: collapse long messages with an expand action.
  Telegram/Resources/langs/lang.strings             |  3 +++
  Telegram/SourceFiles/core/click_handler_types.cpp | 15 +++++++++++++++
  .../history/view/history_view_element.cpp         |  5 +++++
- .../history/view/history_view_element.h           | 10 ++++++++++
+ .../history/view/history_view_element.h           | 11 ++++++++++-
  Telegram/SourceFiles/main/main_session.cpp        |  2 ++
- 6 files changed, 37 insertions(+)
+ 6 files changed, 37 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1156,6 +1156,8 @@ PRIVATE
+@@ -1338,6 +1338,8 @@ PRIVATE
      entiny/chats/entiny_message_details.h
      entiny/chats/entiny_long_captions.cpp
      entiny/chats/entiny_long_captions.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -827,6 +827,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -837,6 +837,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
  "lng_entiny_forward_comment_after" = "Send comment after forwarded messages";
  "lng_entiny_hide_bubble_tails" = "Bubble tails";
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
  "lng_entiny_mention_separator" = "Append a separator after mentions";
  "lng_entiny_mention_separator_picker" = "Separator after mention";
-@@ -10250,6 +10252,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10696,6 +10698,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_chats_stop_autoplay" = "Stops playback at the end of a track or voice message instead of starting the next one.";
  "lng_entiny_desc_chats_unread_top" = "Moves unread chats with notifications enabled above read chats in the chat list.";
  "lng_entiny_desc_clean_media_metadata" = "Remove location, camera and date tags from JPEG, PNG, WebP, MP4 and MOV copies, including documents. HEIC, HEIF and AVIF still images up to 64 MiB are supported. Unsupported layouts cannot be sent with cleaning on.";
@@ -50,15 +50,15 @@ diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/Source
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/chats/entiny_currency_lens.h"
 +#include "entiny/chats/entiny_long_messages.h"
  #include "entiny/confirm/entiny_confirm.h"
  #include "entiny/links/entiny_link_mismatch.h"
- #include "lang/lang_keys.h"
-@@ -536,6 +537,20 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+ #include "chat_helpers/bot_command.h"
+@@ -541,6 +542,20 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		return;
  	}
  
@@ -83,15 +83,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_element.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_read_metrics.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_long_messages.h"
  #include "entiny/premium/entiny_local_premium.h"
- 
- #include "apiwrap.h"
-@@ -1659,6 +1660,7 @@ bool Element::isHidden() const {
+ #include "entiny/chats/entiny_message_text_style.h"
+ #include "api/api_transcribes.h"
+@@ -1731,6 +1732,7 @@ bool Element::isHidden() const {
  void Element::overrideMedia(std::unique_ptr<Media> media) {
  	Expects(!history()->owner().groups().find(data()));
  
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
  	_text = Ui::Text::String(st::msgMinWidth);
  	invalidateTextSizeCache();
  
-@@ -1902,6 +1904,7 @@ int Element::textHeightFor(int textWidth) const {
+@@ -1985,6 +1987,7 @@ int Element::textHeightFor(int textWidth) const {
  		return 0;
  	}
  	const_cast<Element*>(this)->validateText();
@@ -107,15 +107,15 @@ index 0000000..0000000 100644
  	if (_textWidth != textWidth) {
  		_textWidth = textWidth;
  		if (const auto rich = const_cast<Element*>(this)->richpage()) {
-@@ -2313,6 +2316,7 @@ void Element::validateText() {
- void Element::setTextWithLinks(
+@@ -2402,6 +2405,7 @@ void Element::setTextWithLinks(
  		const TextWithEntities &text,
  		const std::vector<ClickHandlerPtr> &links) {
+ 	_flags &= ~Flag::UnavailableReasonShown;
 +	_flags &= ~Flag::EntinyCollapsed;
  	const auto context = Core::TextContext({
  		.session = &history()->session(),
  		.repaint = [=] { customEmojiRepaint(); },
-@@ -3148,6 +3152,7 @@ void Element::itemTextUpdated() {
+@@ -3224,6 +3228,7 @@ void Element::itemTextUpdated() {
  	}
  	_flags &= ~Flag::SummaryShown;
  	clearSpecialOnlyEmoji();
@@ -127,10 +127,10 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.h b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.h
 +++ b/Telegram/SourceFiles/history/view/history_view_element.h
-@@ -22,6 +22,14 @@ struct PreparedServiceText;
- struct HistoryMessageReplyMarkup;
- class ReplyKeyboard;
- 
+@@ -27,6 +27,13 @@ class ReplyKeyboard;
+ namespace Api {
+ struct ReadMetricTag;
+ } // namespace Api
 +namespace HistoryView {
 +class Element;
 +}
@@ -138,19 +138,27 @@ index 0000000..0000000 100644
 +namespace Entiny::LongMessages {
 +void Apply(not_null<HistoryView::Element*> view, int width);
 +}
-+
+ 
  namespace Data {
  class Thread;
- struct Reaction;
-@@ -453,6 +461,7 @@ public:
- 		MediaOverriden           = 0x0800,
- 		HeavyCustomEmoji         = 0x1000,
+@@ -463,7 +470,7 @@ class Element
+ 	, public ClickHandlerHost
+ 	, public base::has_weak_ptr {
+ public:
+-	enum class Flag : uint16 {
++	enum class Flag : uint32 {
+ 		ServiceMessage           = 0x0001,
+ 		NeedsResize              = 0x0002,
+ 		AttachedToPrevious       = 0x0004,
+@@ -480,6 +487,7 @@ public:
  		SummaryShown             = 0x2000,
-+		EntinyCollapsed          = 0x4000,
+ 		UnavailableReasonShown   = 0x4000,
+ 		Bubbleless               = 0x8000,
++		EntinyCollapsed          = 0x10000,
  	};
  	using Flags = base::flags<Flag>;
  	friend inline constexpr auto is_flag_type(Flag) { return true; }
-@@ -851,6 +860,7 @@ private:
+@@ -896,6 +904,7 @@ private:
  	}
  
  	void refreshMedia(Element *replacing);
@@ -168,8 +176,8 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_channel_preview.h"
 +#include "entiny/chats/entiny_long_messages.h"
  
- #include "apiwrap.h"
  #include "api/api_peer_colors.h"
+ #include "api/api_updates.h"
 @@ -215,6 +216,7 @@ Session::Session(
  	::Entiny::CurrencyLens::Start(this);
  	::Entiny::LocalPremium::Start(this);

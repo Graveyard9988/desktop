@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -467,6 +467,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -477,6 +477,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
  "lng_entiny_hide_business_bot" = "Business bot panel";
  "lng_entiny_hide_call_rating" = "Call rating prompt";
@@ -24,7 +24,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-@@ -261,6 +261,11 @@ TopBarWidget::TopBarWidget(
+@@ -266,6 +266,11 @@ TopBarWidget::TopBarWidget(
  		updateConnectingState();
  	}, lifetime());
  
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  	setCursor(style::cur_pointer);
  	_call->setAccessibleName(tr::lng_profile_action_short_call(tr::now));
  	_groupCall->setAccessibleName(tr::lng_group_call_title(tr::now));
-@@ -1439,6 +1444,7 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1478,6 +1483,7 @@ void TopBarWidget::updateControlsVisibility() {
  	}();
  	_call->setVisible(historyMode
  		&& callsEnabled

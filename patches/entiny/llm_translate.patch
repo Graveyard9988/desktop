@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1136,6 +1136,8 @@ PRIVATE
+@@ -1318,6 +1318,8 @@ PRIVATE
      entiny/translate/entiny_ai_summary.h
      entiny/translate/entiny_http_translate.cpp
      entiny/translate/entiny_http_translate.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -721,6 +721,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -731,6 +731,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_translation_microsoft" = "Microsoft Azure (API key)";
  "lng_entiny_translate_test" = "Test connection";
  "lng_entiny_translate_test_failed" = "Translation test failed";
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  "lng_entiny_translate_fallback" = "Switch provider when blocked";
  "lng_entiny_libre_translate_url" = "LibreTranslate server URL";
  "lng_entiny_libre_translate_key" = "LibreTranslate API key (optional)";
-@@ -10041,6 +10049,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10487,6 +10495,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_call_info_recording" = "Recording since";
  "lng_entiny_call_info_scheduled" = "Scheduled for";
  "lng_entiny_call_info_live_stream" = "Live stream";
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
  "lng_entiny_ai_compose" = "Rewrite composer text with the assigned AI profile";
  "lng_entiny_ai_compose_failed" = "AI rewrite failed";
  "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
-@@ -10346,6 +10356,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10792,6 +10802,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_keep_screen_on_recording" = "Prevents the screen from turning off while recording a voice or round video message.";
  "lng_entiny_desc_keep_search_peer_select" = "Keeps the search text after picking someone in a contact or member picker.";
  "lng_entiny_desc_linked_channel" = "Shows the linked broadcast channel and its last post in a discussion group's profile.";
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
  
  #include "base/options.h"
  #include "core/application.h"
-@@ -93,9 +94,36 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
+@@ -95,9 +96,36 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  				|| (item && !::Entiny::Restrictions::IsCopyRestricted(item));
  		};
  		if (HasUrlTemplate(external)) {
@@ -107,10 +107,10 @@ index 0000000..0000000 100644
 +		}
 +		return ::Entiny::LlmTranslate::Wrap(session, std::move(google));
  	}
- 	return CreateNonExternalTranslateProvider(session);
+ 	return CreateNonExternalTranslateProvider(session, std::move(ref));
  }
-@@ -104,9 +132,13 @@ std::unique_ptr<TranslateProvider> CreateNonExternalTranslateProvider(
- 		not_null<Main::Session*> session) {
+@@ -107,9 +135,13 @@ std::unique_ptr<TranslateProvider> CreateNonExternalTranslateProvider(
+ 		Fn<QString()> ref) {
  	if (Core::App().settings().usePlatformTranslation()
  		&& Platform::IsTranslateProviderAvailable()) {
 -		return Platform::CreateTranslateProvider();
@@ -118,10 +118,10 @@ index 0000000..0000000 100644
 +			session,
 +			Platform::CreateTranslateProvider());
  	}
--	return CreateMTProtoTranslateProvider(session);
+-	return CreateMTProtoTranslateProvider(session, std::move(ref));
 +	return ::Entiny::LlmTranslate::Wrap(
 +		session,
-+		CreateMTProtoTranslateProvider(session));
++		CreateMTProtoTranslateProvider(session, std::move(ref)));
  }
  
  TranslateProviderRequest PrepareTranslateProviderRequest(

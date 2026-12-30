@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -494,6 +494,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -504,6 +504,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_similar_tab" = "Similar channels and bots tab";
  "lng_entiny_hide_psa" = "Public service announcement chat";
  "lng_entiny_hide_premium_stickers" = "Locked Premium stickers";
@@ -52,15 +52,15 @@ diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_cloud_themes.h"
- #include "base/unixtime.h"
- #include "base/crc32hash.h"
+@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_element.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
 +#include "entiny/config/entiny_config.h"
  #include "lang/lang_keys.h"
- #include "apiwrap.h"
- #include "api/api_chat_participants.h"
-@@ -1677,6 +1678,9 @@ void PeerData::setStoriesHidden(bool hidden) {
+ #include "main/main_app_config.h"
+ #include "main/main_domain.h"
+@@ -1739,6 +1740,9 @@ void PeerData::setStoriesHidden(bool hidden) {
  }
  
  Ui::BotVerifyDetails *PeerData::botVerifyDetails() const {

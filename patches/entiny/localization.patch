@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1030,6 +1030,9 @@ PRIVATE
+@@ -1212,6 +1212,9 @@ PRIVATE
      entiny/ghost/entiny_ghost.h
      entiny/hide/entiny_hide.cpp
      entiny/hide/entiny_hide.h
@@ -34,8 +34,8 @@ index 0000000..0000000 100644
 +#include "entiny/lang/entiny_lang.h"
  #include "storage/serialize_common.h"
  #include "storage/localstorage.h"
- #include "ui/boxes/confirm_box.h"
-@@ -301,6 +302,7 @@ void Instance::reset(const Language &data) {
+ #include "ui/text/text_utilities.h"
+@@ -300,6 +301,7 @@ void Instance::reset(const Language &data) {
  		_values[i] = GetOriginalValue(ushort(i));
  	}
  	ranges::fill(_nonDefaultSet, 0);
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
  	updateChoosingStickerReplacement();
  
  	_idChanges.fire_copy(_id);
-@@ -546,12 +548,35 @@ void Instance::fillFromSerialized(
+@@ -545,12 +547,35 @@ void Instance::fillFromSerialized(
  	for (auto i = 0, count = nonDefaultValuesCount * 2; i != count; i += 2) {
  		applyValue(nonDefaultStrings[i], nonDefaultStrings[i + 1]);
  	}

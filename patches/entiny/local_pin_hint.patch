@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -512,6 +512,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -522,6 +522,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mention_separator_bots" = "Apply separator to bots";
  "lng_entiny_unlimited_pinned_chats" = "Unlimited pinned chats";
  "lng_entiny_unlimited_folder_chats" = "Unlimited chats in folders";
@@ -26,7 +26,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -439,6 +439,12 @@ bool PinnedLimitReached(
+@@ -448,6 +448,12 @@ bool PinnedLimitReached(
  		if (onToggled) {
  			onToggled();
  		}
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
  	} else if (folder) {
  		controller->show(Box(FolderPinsLimitBox, &history->session()));
  	} else {
-@@ -463,6 +469,13 @@ bool PinnedLimitReached(
+@@ -472,6 +478,13 @@ bool PinnedLimitReached(
  		}
  		return true;
  	}

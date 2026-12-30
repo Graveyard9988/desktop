@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -673,6 +673,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -683,6 +683,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
  "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
  "lng_entiny_free_translation" = "Translate whole chats without Premium";
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  "lng_entiny_translation_provider" = "Translation provider";
  "lng_entiny_translation_stock" = "Telegram / Cocoon (default)";
  "lng_entiny_translation_google" = "Google Translate (sends text to Google)";
-@@ -10135,6 +10136,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10581,6 +10582,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
  "lng_entiny_desc_attach_saved_messages" = "Send files, photos and videos from Saved Messages without leaving the chat.";
  "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
@@ -33,15 +33,15 @@ diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/his
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
-@@ -85,6 +85,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "payments/payments_checkout_process.h"
- #include "core/crash_reports.h"
- #include "core/application.h"
+@@ -86,6 +86,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "window/notifications_manager.h"
+ #include "window/window_session_controller.h"
+ 
 +#include "core/core_settings.h"
- #include "base/options.h"
- #include "base/unixtime.h"
- #include "base/qt/qt_common_adapters.h"
-@@ -4657,6 +4658,20 @@ void History::translateOfferFrom(LanguageId id) {
+ #include "styles/style_dialogs.h"
+ 
+ #include <QtGui/QPainter>
+@@ -4745,6 +4746,20 @@ void History::translateOfferFrom(LanguageId id) {
  	} else {
  		_translation->offerFrom(id);
  	}
@@ -66,7 +66,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_translate_tracker.cp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
-@@ -86,6 +86,12 @@ void TranslateTracker::setup() {
+@@ -145,6 +145,12 @@ void TranslateTracker::setup() {
  			stopAndRevert();
  		}
  	}, _lifetime);

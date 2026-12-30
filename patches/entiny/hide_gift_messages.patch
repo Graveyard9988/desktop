@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1032,6 +1032,8 @@ PRIVATE
+@@ -1214,6 +1214,8 @@ PRIVATE
      entiny/confirm/entiny_confirm.h
      entiny/ghost/entiny_ghost.cpp
      entiny/ghost/entiny_ghost.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -470,6 +470,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -480,6 +480,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_gift_entries" = "Gift buttons in profiles and menus";
  "lng_entiny_hide_avatar_gifts" = "Gifts around the avatar";
  "lng_entiny_hide_gifts_tab" = "Gifts tab in profiles";
@@ -39,15 +39,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "apiwrap.h"
- #include "api/api_transcribes.h"
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_todo_list.h"
+ #include "data/data_user.h"
 +#include "entiny/gifts/entiny_gifts.h"
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "history/view/history_view_service_message.h"
- #include "history/view/history_view_message.h"
-@@ -2370,6 +2371,11 @@ void Element::validateInlineKeyboard(HistoryMessageReplyMarkup *markup) {
+ #include "history/view/media/history_view_community_added.h"
+ #include "history/view/media/history_view_custom_emoji.h"
+@@ -2459,6 +2460,11 @@ void Element::validateInlineKeyboard(HistoryMessageReplyMarkup *markup) {
  void Element::previousInBlocksChanged() {
  	recountThreadBarInBlocks();
  	recountDisplayDateInBlocks();
@@ -63,15 +63,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_service_message.cpp 
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_service_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_service_message.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_service_message.h"
- 
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_chat.h"
+ #include "data/data_forum_topic.h"
+ #include "data/data_todo_list.h"
 +#include "entiny/gifts/entiny_gifts.h"
  #include "history/view/media/history_view_media.h"
  #include "history/view/reactions/history_view_reactions.h"
  #include "history/view/history_view_cursor_state.h"
-@@ -580,7 +581,8 @@ QSize Service::performCountOptimalSize() {
+@@ -579,7 +580,8 @@ QSize Service::performCountOptimalSize() {
  }
  
  bool Service::isHidden() const {

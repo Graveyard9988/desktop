@@ -9,14 +9,14 @@ Subject: let main menu items and settings rows be reordered and hidden
  .../settings/sections/settings_main.cpp       | 26 ++++++-
  .../SourceFiles/settings/settings_builder.cpp | 14 +++-
  .../SourceFiles/settings/settings_builder.h   |  3 +
- .../SourceFiles/window/window_main_menu.cpp   | 73 ++++++++++++-------
- 6 files changed, 94 insertions(+), 29 deletions(-)
+ .../SourceFiles/window/window_main_menu.cpp   | 78 ++++++++++++-------
+ 6 files changed, 97 insertions(+), 31 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1067,6 +1067,8 @@ PRIVATE
+@@ -1249,6 +1249,8 @@ PRIVATE
      entiny/lang/entiny_lang.qrc
      entiny/links/entiny_tracking.cpp
      entiny/links/entiny_tracking.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -559,6 +559,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -569,6 +569,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_avatar_profile" = "Avatars in the chat list open profiles";
  "lng_entiny_proxy_cleanup" = "Menu item to delete unavailable proxies";
  "lng_entiny_proxy_delete_unavailable" = "Delete unavailable";
@@ -45,16 +45,16 @@ diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
  #include "settings/sections/settings_main.h"
  
- #include "settings/settings_common_session.h"
 +#include "entiny/hide/entiny_hide.h"
 +#include "entiny/menu/entiny_menu_order.h"
  #include "entiny/settings/entiny_settings.h"
- 
  #include "api/api_cloud_password.h"
-@@ -376,6 +378,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+ #include "api/api_credits.h"
+@@ -377,6 +379,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  					Info::Stories::MakeMyProfile(session->user()));
  			},
  			.keywords = { u"profile"_q, u"edit"_q, u"information"_q },
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
  		});
  	}
  
-@@ -384,6 +387,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -385,6 +388,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		.targetSection = NotificationsId(),
  		.icon = { &st::menuIconNotifications },
  		.keywords = { u"alerts"_q, u"sounds"_q, u"badge"_q },
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
  	});
  
  	builder.addSectionButton({
-@@ -391,6 +395,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -392,6 +396,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		.targetSection = PrivacySecurityId(),
  		.icon = { &st::menuIconLock },
  		.keywords = { u"security"_q, u"passcode"_q, u"password"_q, u"2fa"_q },
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
  	});
  
  	builder.addSectionButton({
-@@ -398,6 +403,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -399,6 +404,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		.targetSection = ChatId(),
  		.icon = { &st::menuIconChatBubble },
  		.keywords = { u"themes"_q, u"appearance"_q, u"stickers"_q },
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
  	});
  
  	{ // Folders
-@@ -431,6 +437,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -432,6 +438,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  			.onClick = [=] { showOther(FoldersId()); },
  			.keywords = { u"filters"_q, u"tabs"_q },
  			.shown = std::move(shownProducer),
@@ -94,7 +94,7 @@ index 0000000..0000000 100644
  		});
  	}
  
-@@ -439,6 +446,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -440,6 +447,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		.targetSection = AdvancedId(),
  		.icon = { &st::menuIconManage },
  		.keywords = { u"performance"_q, u"proxy"_q, u"experimental"_q },
@@ -102,7 +102,7 @@ index 0000000..0000000 100644
  	});
  
  	builder.addSectionButton({
-@@ -446,6 +454,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+@@ -447,6 +455,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
  		.targetSection = CallsId(),
  		.icon = { &st::menuIconUnmute },
  		.keywords = { u"sessions"_q, u"calls"_q },
@@ -110,23 +110,23 @@ index 0000000..0000000 100644
  	});
  
  	builder.addButton({
-@@ -456,6 +465,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
- 			controller->show(Box(PowerSavingBox, PowerSaving::Flags()));
- 		},
+@@ -455,6 +464,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+ 		.targetSection = PowerSavingId(),
+ 		.icon = { &st::menuIconPowerUsage },
  		.keywords = { u"battery"_q, u"animations"_q, u"power"_q, u"saving"_q },
 +		.entinyKey = u"power"_q,
  	});
  
  	builder.addButton({
-@@ -472,6 +482,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
- 			Guard = LanguageBox::Show(controller);
- 		},
+@@ -468,6 +478,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
+ 			Lang::GetInstance().idChanges()
+ 		) | rpl::map([] { return Lang::GetInstance().nativeName(); }),
  		.keywords = { u"translate"_q, u"localization"_q, u"language"_q },
 +		.entinyKey = u"language"_q,
  	});
  }
  
-@@ -504,7 +515,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+@@ -500,7 +511,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
  	const auto controller = builder.controller();
  	const auto showOther = builder.showOther();
  
@@ -135,7 +135,7 @@ index 0000000..0000000 100644
  		return;
  	}
  
-@@ -519,6 +530,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+@@ -515,6 +526,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
  			showOther(PremiumId());
  		},
  		.keywords = { u"subscription"_q },
@@ -143,7 +143,7 @@ index 0000000..0000000 100644
  	});
  
  	session->credits().load();
-@@ -537,6 +549,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+@@ -533,6 +545,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
  			showOther(CreditsId());
  		},
  		.keywords = { u"stars"_q, u"balance"_q },
@@ -151,7 +151,7 @@ index 0000000..0000000 100644
  	});
  
  	session->credits().tonLoad();
-@@ -555,6 +568,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+@@ -551,6 +564,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
  		.keywords = { u"ton"_q, u"crypto"_q, u"wallet"_q },
  		.shown = session->credits().tonBalanceValue(
  		) | rpl::map([](CreditsAmount c) { return !c.empty(); }),
@@ -159,23 +159,23 @@ index 0000000..0000000 100644
  	});
  
  	builder.addButton({
-@@ -563,6 +577,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
- 		.icon = { .icon = &st::menuIconShop },
+@@ -559,6 +573,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+ 		.icon = { .icon = &st::menuIconEarn },
  		.onClick = [=] { showOther(BusinessId()); },
  		.keywords = { u"work"_q, u"company"_q },
 +		.entinyKey = u"business"_q,
  	});
  
- 	if (session->premiumCanBuy()) {
-@@ -572,6 +587,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
- 			.icon = { .icon = &st::menuIconGiftPremium, .newBadge = true },
+ 	const auto marketEnabled = session->appConfig().get<bool>(
+@@ -588,6 +603,7 @@ void BuildPremiumSection(SectionBuilder &builder) {
+ 			.icon = { .icon = &st::menuIconGiftPremium },
  			.onClick = [=] { Ui::ChooseStarGiftRecipient(controller); },
  			.keywords = { u"present"_q, u"send"_q },
 +			.entinyKey = u"gift"_q,
  		});
  	}
  
-@@ -589,6 +605,10 @@ protected:
+@@ -605,6 +621,10 @@ protected:
  };
  
  void BuildHelpSection(SectionBuilder &builder) {
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
  	builder.addDivider();
  	builder.addSkip();
  
-@@ -608,6 +628,7 @@ void BuildHelpSection(SectionBuilder &builder) {
+@@ -624,6 +644,7 @@ void BuildHelpSection(SectionBuilder &builder) {
  			u"legend"_q,
  			u"gestures"_q,
  		},
@@ -194,7 +194,7 @@ index 0000000..0000000 100644
  	});
  	if (faq) {
  		const auto legend = Ui::CreateChild<CircleRippleIconButton>(
-@@ -633,6 +654,7 @@ void BuildHelpSection(SectionBuilder &builder) {
+@@ -649,6 +670,7 @@ void BuildHelpSection(SectionBuilder &builder) {
  		.icon = { &st::menuIconEmojiObjects },
  		.onClick = [=] { OpenFeatures(controller); },
  		.keywords = { u"tips"_q, u"tutorial"_q },
@@ -202,7 +202,7 @@ index 0000000..0000000 100644
  	});
  
  	builder.addButton({
-@@ -641,6 +663,7 @@ void BuildHelpSection(SectionBuilder &builder) {
+@@ -657,6 +679,7 @@ void BuildHelpSection(SectionBuilder &builder) {
  		.icon = { &st::menuIconDiscussion },
  		.onClick = [=] { OpenAskQuestionConfirm(controller); },
  		.keywords = { u"contact"_q, u"feedback"_q },
@@ -210,7 +210,7 @@ index 0000000..0000000 100644
  	});
  
  	builder.addSkip();
-@@ -775,6 +798,7 @@ void Main::setupContent() {
+@@ -791,6 +814,7 @@ void Main::setupContent() {
  		}, lifetime);
  	};
  	build(content, buildMethod);
@@ -222,15 +222,15 @@ diff --git a/Telegram/SourceFiles/settings/settings_builder.cpp b/Telegram/Sourc
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.cpp
 +++ b/Telegram/SourceFiles/settings/settings_builder.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
  #include "settings/settings_builder.h"
  
- #include "apiwrap.h"
 +#include "entiny/menu/entiny_menu_order.h"
- #include "lang/lang_keys.h"
  #include "api/api_user_privacy.h"
+ #include "apiwrap.h"
  #include "boxes/edit_privacy_box.h"
-@@ -275,7 +276,14 @@ Ui::SettingsButton *SectionBuilder::addButton(ButtonArgs &&args) {
+@@ -446,7 +447,14 @@ Ui::SettingsButton *SectionBuilder::addButton(ButtonArgs &&args) {
  		}
  		return button;
  	};
@@ -246,16 +246,16 @@ index 0000000..0000000 100644
  		.factory = factory,
  		.id = std::move(args.id),
  		.title = rpl::duplicate(args.title),
-@@ -284,7 +292,7 @@ Ui::SettingsButton *SectionBuilder::addButton(ButtonArgs &&args) {
- 
+@@ -456,7 +464,7 @@ Ui::SettingsButton *SectionBuilder::addButton(ButtonArgs &&args) {
  		.keywords = std::move(args.keywords),
+ 		.directSection = direct,
  		.searchIcon = std::move(iconForSearch),
 -	}));
 +	})), entinyKey);
  }
  
  Ui::SettingsButton *SectionBuilder::addSectionButton(SectionArgs &&args) {
-@@ -296,6 +304,7 @@ Ui::SettingsButton *SectionBuilder::addSectionButton(SectionArgs &&args) {
+@@ -468,6 +476,7 @@ Ui::SettingsButton *SectionBuilder::addSectionButton(SectionArgs &&args) {
  		.icon = std::move(args.icon),
  		.onClick = [=] { showOther(target); },
  		.keywords = std::move(args.keywords),
@@ -263,7 +263,7 @@ index 0000000..0000000 100644
  	});
  }
  
-@@ -334,6 +343,7 @@ Ui::SettingsButton *SectionBuilder::addPremiumButton(PremiumButtonArgs &&args) {
+@@ -509,6 +518,7 @@ Ui::SettingsButton *SectionBuilder::addPremiumButton(PremiumButtonArgs &&args) {
  		.label = std::move(args.label),
  		.onClick = std::move(args.onClick),
  		.keywords = std::move(args.keywords),
@@ -275,7 +275,7 @@ diff --git a/Telegram/SourceFiles/settings/settings_builder.h b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/settings_builder.h
 +++ b/Telegram/SourceFiles/settings/settings_builder.h
-@@ -195,6 +195,7 @@ public:
+@@ -220,6 +220,7 @@ public:
  		QStringList keywords;
  		HighlightArgs highlight;
  		rpl::producer<bool> shown;
@@ -283,7 +283,7 @@ index 0000000..0000000 100644
  	};
  	Ui::SettingsButton *addButton(ButtonArgs &&args);
  
-@@ -204,6 +205,7 @@ public:
+@@ -229,6 +230,7 @@ public:
  		Type targetSection;
  		IconDescriptor icon;
  		QStringList keywords;
@@ -291,7 +291,7 @@ index 0000000..0000000 100644
  	};
  	Ui::SettingsButton *addSectionButton(SectionArgs &&args);
  
-@@ -214,6 +216,7 @@ public:
+@@ -239,6 +241,7 @@ public:
  		bool credits = false;
  		Fn<void()> onClick;
  		QStringList keywords;
@@ -310,8 +310,8 @@ index 0000000..0000000 100644
 +#include "entiny/menu/entiny_menu_order.h"
  #include "data/data_stories.h"
  #include "data/data_user.h"
- #include "info/info_memento.h"
-@@ -658,23 +659,33 @@ void MainMenu::setupMenu() {
+ #include "info/profile/info_profile_badge.h"
+@@ -654,11 +655,20 @@ void MainMenu::setupMenu() {
  	using namespace Settings;
  
  	const auto controller = _controller;
@@ -334,6 +334,8 @@ index 0000000..0000000 100644
  			std::move(text),
  			st::mainMenuButton,
  			std::move(descriptor));
+@@ -696,13 +706,14 @@ void MainMenu::setupMenu() {
+ 		return result;
  	};
  	if (!_controller->session().supportMode()) {
 -		_menu->add(
@@ -350,7 +352,7 @@ index 0000000..0000000 100644
  			controller->showSection(
  				Info::Stories::MakeMyProfile(controller->session().user()));
  		});
-@@ -685,40 +696,45 @@ void MainMenu::setupMenu() {
+@@ -713,51 +724,59 @@ void MainMenu::setupMenu() {
  			object_ptr<Ui::PlainShadow>(_menu),
  			{ 0, st::mainMenuSkip, 0, st::mainMenuSkip });
  
@@ -411,24 +413,24 @@ index 0000000..0000000 100644
  			controller->showPeerHistory(controller->session().user());
  		});
  		const auto session = &controller->session();
-@@ -730,13 +746,15 @@ void MainMenu::setupMenu() {
- 					tr::lng_wallet_menu(),
- 					st::mainMenuButton,
- 					{ &st::walletMenuIcon })));
-+		MenuOrder::Mark(wallet, u"wallet"_q);
- 		Ui::NewBadge::AddAfterButtonText(
- 			wallet->entity(),
+-		addToggledAction(
++		const auto wallet = addToggledAction(
  			tr::lng_wallet_menu(),
- 			st::mainMenuButton);
- 		wallet->toggleOn(session->appConfig().value(
- 		) | rpl::map([=] {
--			return session->appConfig().walletAvailable();
-+			return session->appConfig().walletAvailable()
-+				&& MenuOrder::Shown(MenuOrder::Menu::Main, u"wallet"_q);
- 		}) | rpl::distinct_until_changed());
- 		wallet->finishAnimating();
- 		wallet->entity()->setClickedCallback([=] {
-@@ -767,17 +785,18 @@ void MainMenu::setupMenu() {
+ 			{ &st::walletMenuIcon },
+ 			session->appConfig().value(
+ 			) | rpl::map([=] {
+-				return session->appConfig().walletAvailable();
++				return session->appConfig().walletAvailable()
++					&& MenuOrder::Shown(MenuOrder::Menu::Main, u"wallet"_q);
+ 			}) | rpl::distinct_until_changed()
+-		)->setClickedCallback([=] {
++		);
++		MenuOrder::Mark(wallet->parentWidget(), u"wallet"_q);
++		wallet->setClickedCallback([=] {
+ 			controller->window().hideSettingsAndLayer();
+ 			Wallet::ShowWallet(session);
+ 		});
+@@ -814,17 +833,18 @@ void MainMenu::setupMenu() {
  			_controller->session().supportTemplates().reload();
  		});
  	}
@@ -452,7 +454,7 @@ index 0000000..0000000 100644
  		Window::Theme::IsNightMode()
  	));
  	_nightThemeToggle->toggledChanges(
-@@ -804,6 +823,8 @@ void MainMenu::setupMenu() {
+@@ -851,6 +871,8 @@ void MainMenu::setupMenu() {
  			toggle);
  	}, _nightThemeToggle->lifetime());
  

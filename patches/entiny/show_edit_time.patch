@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -543,6 +543,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -553,6 +553,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_details_resolution" = "Resolution";
  "lng_entiny_details_media_id" = "Media ID";
  "lng_entiny_hide_reaction_animation" = "Reaction animations";
@@ -26,7 +26,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -460,6 +460,17 @@ Session::Session(not_null<Main::Session*> session)
+@@ -511,6 +511,17 @@ Session::Session(not_null<Main::Session*> session)
  		}
  	}, _lifetime);
  
@@ -48,29 +48,29 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_bottom_info.h"
- 
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_deleted.h"
- #include "ui/chat/message_bubble.h"
  #include "ui/chat/chat_style.h"
-@@ -703,7 +704,8 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
- 	}
- 	if (const auto editedDate = message->displayedEditDate()) {
- 		result.flags |= Flag::Edited;
+ #include "ui/chat/message_bubble.h"
+@@ -99,7 +100,8 @@ void FillDates(BottomInfo::Data &data, not_null<const Element*> view) {
+ 	data.date = view->dateTime();
+ 	if (const auto editedDate = view->displayedEditDate()) {
+ 		data.flags |= Flag::Edited;
 -		if (item->history()->session().messagePrimaryEditedDate()) {
 +		if (item->history()->session().messagePrimaryEditedDate()
 +			|| ::Entiny::Config::ShowEditTime.current()) {
- 			result.flags |= Flag::EditedPrimary;
- 			result.editedDate = base::unixtime::parse(editedDate);
+ 			data.flags |= Flag::EditedPrimary;
+ 			data.editedDate = base::unixtime::parse(editedDate);
  		}
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -2525,7 +2525,8 @@ void AddWhenEditedForwardedAuthorActionHelper(
+@@ -2657,7 +2657,8 @@ void AddWhenEditedForwardedAuthorActionHelper(
  			if (insertSeparator && !menu->empty()) {
  				menu->addSeparator(&st::expandedMenuSeparator);
  			}

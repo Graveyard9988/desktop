@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9924,3 +9924,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10370,3 +10370,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_retention" = "Archive retention (days)";
  "lng_entiny_archive_no_limit" = "Unlimited";
  "lng_entiny_archive_media_limit" = "Archive attachment limit (GiB)";

@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1039,6 +1039,8 @@ PRIVATE
+@@ -1221,6 +1221,8 @@ PRIVATE
      entiny/lang/entiny_lang.qrc
      entiny/previews/entiny_previews.cpp
      entiny/previews/entiny_previews.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -463,6 +463,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -473,6 +473,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_sticker_text" = "Send this sticker?";
  "lng_entiny_confirm_gif_text" = "Send this GIF?";
  "lng_entiny_ghost_silent" = "Send messages without sound";
@@ -45,9 +45,9 @@ index 0000000..0000000 100644
  #include "boxes/abstract_box.h"
 +#include "entiny/config/entiny_config.h"
  #include "intro/intro_widget.h"
- #include "core/file_utilities.h"
+ #include "lang/lang_keys.h"
  #include "ui/boxes/confirm_box.h"
-@@ -185,8 +186,11 @@ void SignupWidget::submit() {
+@@ -183,8 +184,11 @@ void SignupWidget::submit() {
  
  		_firstName = _first->getLastText().trimmed();
  		_lastName = _last->getLastText().trimmed();
@@ -64,15 +64,15 @@ diff --git a/Telegram/SourceFiles/settings/settings_intro.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/settings_intro.cpp
 +++ b/Telegram/SourceFiles/settings/settings_intro.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "settings/settings_intro.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "boxes/abstract_box.h"
+ #include "lang/lang_keys.h"
 +#include "entiny/privacy/entiny_sign_up.h"
  #include "settings/sections/settings_advanced.h"
- #include "settings/sections/settings_main.h"
  #include "settings/sections/settings_chat.h"
-@@ -102,6 +103,10 @@ object_ptr<Ui::RpWidget> CreateIntroSettings(
+ #include "settings/sections/settings_main.h"
+@@ -101,6 +102,10 @@ object_ptr<Ui::RpWidget> CreateIntroSettings(
  		Ui::AddSkip(result);
  	}
  

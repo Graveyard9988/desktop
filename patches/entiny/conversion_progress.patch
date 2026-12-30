@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1150,6 +1150,7 @@ PRIVATE
+@@ -1332,6 +1332,7 @@ PRIVATE
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
      entiny/chats/entiny_message_details.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -677,6 +677,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -687,6 +687,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_local_folders" = "Local folders";
  "lng_entiny_local_folders_info" = "Create folders beyond Telegram's limit. Extra folders stay on this device.";
  "lng_entiny_local_folders_manage" = "Manage local folders";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
  "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
  "lng_entiny_free_translation" = "Translate whole chats without Premium";
-@@ -10195,6 +10197,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10641,6 +10643,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_confirm_stickers" = "Asks for confirmation before sending a sticker.";
  "lng_entiny_desc_confirm_voice" = "Releasing the record button opens the preview instead of sending voice or video messages at once.";
  "lng_entiny_desc_contact_presence_enabled" = "Records observed online and offline changes for chosen contacts in an encrypted local log.";
@@ -49,15 +49,15 @@ diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "data/data_document_resolver.h"
- #include "data/data_session.h"
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/base_file_utilities.h"
+ #include "boxes/abstract_box.h" // Ui::hideLayer().
+ #include "core/application.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/saving/entiny_saving.h"
- #include "data/data_streaming.h"
- #include "data/data_document_media.h"
-@@ -1128,7 +1129,9 @@ bool DocumentData::displayLoading() const {
+ #include "core/file_utilities.h"
+ #include "core/mime_type.h"
+@@ -1286,7 +1287,9 @@ bool DocumentData::displayLoading() const {
  float64 DocumentData::progress() const {
  	if (uploading()) {
  		if (uploadingData->preparing) {
@@ -72,15 +72,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_document.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_document.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_document.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/media/history_view_document.h"
- 
+@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_transcribes.h"
+ #include "apiwrap.h"
  #include "base/random.h"
 +#include "entiny/chats/entiny_conversion_progress.h"
  #include "entiny/chats/entiny_media_status.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/spoilers/entiny_spoilers.h"
-@@ -812,6 +813,8 @@ void Document::draw(
+@@ -1005,6 +1006,8 @@ void Document::draw(
  			if (radial) {
  				QRect rinner(inner.marginsRemoved(QMargins(st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine, st::msgFileRadialLine)));
  				_animation->radial.draw(p, rinner, st::msgFileRadialLine, sti->historyFileThumbRadialFg);
@@ -93,15 +93,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_components.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_conversion_progress.h"
  #include "entiny/chats/entiny_transfer_progress.h"
  #include "entiny/chats/entiny_local_hide.h"
  #include "entiny/spoilers/entiny_spoilers.h"
-@@ -911,6 +912,10 @@ void Gif::draw(Painter &p, const PaintContext &context) const {
+@@ -1036,6 +1037,10 @@ void Gif::draw(QPainter &p, const PaintContext &context) const {
  					::Entiny::Chats::PaintMediaTransferProgress(
  						p, context, _parent->context(), _realParent, _data, rthumb, inner);
  				}
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
  			}
  		}
  		p.setOpacity(1.);
-@@ -2035,6 +2040,10 @@ void Gif::drawGrouped(
+@@ -2281,6 +2286,10 @@ void Gif::drawGrouped(
  					::Entiny::Chats::PaintMediaTransferProgress(
  						p, context, _parent->context(), _realParent, _data, geometry, inner);
  				}
@@ -127,15 +127,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "boxes/send_credits_box.h"
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_photo.h"
+ #include "data/data_photo_media.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/chats/entiny_conversion_progress.h"
  #include "entiny/chats/entiny_transfer_progress.h"
  #include "entiny/chats/entiny_local_hide.h"
  #include "entiny/spoilers/entiny_spoilers.h"
-@@ -560,6 +561,8 @@ void Photo::draw(Painter &p, const PaintContext &context) const {
+@@ -558,6 +559,8 @@ void Photo::draw(QPainter &p, const PaintContext &context) const {
  			_animation->radial.draw(p, rinner, st::msgFileRadialLine, sti->historyFileThumbRadialFg);
  			::Entiny::Chats::PaintMediaTransferProgress(
  				p, context, _parent->context(), _realParent, _data, rthumb, inner);
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
  		} else if (ttlCovered && !_data->loading()) {
  			paintTtlCountdown(
  				p,
-@@ -1058,6 +1061,8 @@ void Photo::drawGrouped(
+@@ -1073,6 +1076,8 @@ void Photo::drawGrouped(
  			_animation->radial.draw(p, rinner, line, sti->historyFileThumbRadialFg);
  			::Entiny::Chats::PaintMediaTransferProgress(
  				p, context, _parent->context(), _realParent, _data, geometry, inner);

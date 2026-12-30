@@ -18,7 +18,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -560,6 +560,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -570,6 +570,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_online_dots" = "Online dots in the chat list";
  "lng_entiny_show_datacenter" = "Datacenter next to the profile ID";
  "lng_entiny_bell_in_chat_menu" = "Move the silent broadcast bell to the chat menu";
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
  "lng_entiny_post_silently" = "Post without notifications";
  "lng_entiny_post_notify" = "Notify subscribers about posts";
  "lng_entiny_disable_set_reactions" = "Disable setting reactions";
-@@ -637,6 +642,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -647,6 +652,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_details_media_id" = "Media ID";
  "lng_entiny_hide_reaction_animation" = "Reaction animations";
  "lng_entiny_compact_edited" = "Compact edit indicator";
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  "lng_entiny_show_media_size" = "Show media size";
  "lng_entiny_many_accounts_warning" = "Warn when adding more than 8 accounts";
  "lng_entiny_multi_account" = "Allow up to 16 accounts";
-@@ -678,6 +684,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -688,6 +694,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
  "lng_entiny_create_supergroup" = "Create new groups as supergroups";
  "lng_entiny_jump_to_beginning" = "Calendar button to jump to the start";
  "lng_entiny_calendar_beginning" = "To the start";
-@@ -691,6 +698,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -701,6 +708,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_download_sticker_pack_zip" = "Download pack as ZIP";
  "lng_entiny_sticker_pack_zip_failed" = "Failed to download the pack";
  "lng_entiny_save_stickers" = "Save stickers from the sticker panel";
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
  "lng_entiny_avatar_profile" = "Avatars in the chat list open profiles";
  "lng_entiny_proxy_aggressive_rotation" = "Aggressive rotation";
  "lng_entiny_proxy_connect_choice" = "Connect or just save";
-@@ -733,6 +741,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -743,6 +751,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_keep_archived_media" = "Save attachments";
  "lng_entiny_keep_removed_chats_opened" = "You were removed from this chat. Showing what is saved on this device.";
  "lng_entiny_deleted_archive" = "Deleted messages";
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
  #include "core/deep_links/deep_links_router.h"
  #include "api/api_confirm_phone.h"
  #include "api/api_chat_filters.h"
-@@ -1907,6 +1909,27 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
+@@ -1925,6 +1927,27 @@ const std::vector<LocalUrlHandler> &LocalUrlHandlers() {
  			u"^resolve/?\\?(.+)(#|$)"_q,
  			ResolveUsernameOrPhone
  		},
@@ -108,7 +108,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_key.h b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_key.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_key.h
-@@ -124,6 +124,7 @@ struct EntryState {
+@@ -125,6 +125,7 @@ struct EntryState {
  	FilterId filterId = 0;
  	FullReplyTo currentReplyTo;
  	SuggestOptions currentSuggest;
@@ -120,7 +120,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -3817,6 +3817,7 @@ void ChatWidget::refreshTopBarActiveChat() {
+@@ -4057,6 +4057,7 @@ void ChatWidget::refreshTopBarActiveChat() {
  	case Mode::Replies:
  		state.key = _topic ? Key{ _topic } : Key{ _history };
  		state.section = EntryState::Section::Replies;
@@ -132,15 +132,15 @@ diff --git a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "core/file_utilities.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/restrictions/entiny_restrictions.h"
 +#include "menu/menu_item_download_files.h"
- 
  #include <limits>
- #include "info/global_media/info_global_media_provider.h"
-@@ -1666,6 +1667,16 @@ void ListWidget::showContextMenu(
+ #include "data/data_chat_participant_status.h"
+ #include "data/data_document.h"
+@@ -1700,6 +1701,16 @@ void ListWidget::showContextMenu(
  				}),
  				&st::menuIconForward);
  		}
@@ -161,7 +161,7 @@ diff --git a/Telegram/SourceFiles/menu/menu_item_download_files.cpp b/Telegram/S
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/menu/menu_item_download_files.cpp
 +++ b/Telegram/SourceFiles/menu/menu_item_download_files.cpp
-@@ -294,15 +294,11 @@ void AddAction(
+@@ -313,15 +313,11 @@ void AddAction(
  void AddDownloadFilesAction(
  		not_null<Ui::PopupMenu*> menu,
  		not_null<Window::SessionController*> window,
@@ -180,7 +180,7 @@ index 0000000..0000000 100644
  		const auto item = window->session().data().message(id);
  
  		if (!Collected(item, docs, photos)) {
-@@ -312,12 +308,25 @@ void AddDownloadFilesAction(
+@@ -331,12 +327,25 @@ void AddDownloadFilesAction(
  	if (docs.empty() && photos.empty()) {
  		return;
  	}
@@ -236,7 +236,7 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -716,7 +716,7 @@ void Filler::addToggleFolder() {
+@@ -727,7 +727,7 @@ void Filler::addToggleFolder() {
  	if (_topic
  		|| !history
  		|| !history->owner().chatsFilters().has()
@@ -245,7 +245,7 @@ index 0000000..0000000 100644
  		return;
  	} else if (_request.section == Section::SubsectionTabsMenu
  		&& !_sublist
-@@ -1977,6 +1977,14 @@ void Filler::fillContextMenuActions() {
+@@ -2022,6 +2022,14 @@ void Filler::fillSearchResultMenuActions() {
  }
  
  void Filler::fillHistoryActions() {
@@ -260,7 +260,7 @@ index 0000000..0000000 100644
  	if (::Entiny::Config::NoForwardLimit.current()
  		&& _thread
  		&& _peer
-@@ -2016,7 +2024,7 @@ void Filler::fillHistoryActions() {
+@@ -2061,7 +2069,7 @@ void Filler::fillHistoryActions() {
  		}
  	}
  	::Entiny::Chats::AddSilentBroadcastAction(_peer, _addAction);
@@ -269,7 +269,7 @@ index 0000000..0000000 100644
  	if (::Entiny::Config::HidePinnedForever.current()
  		&& _thread
  		&& _peer
-@@ -2044,9 +2052,31 @@ void Filler::fillHistoryActions() {
+@@ -2089,9 +2097,31 @@ void Filler::fillHistoryActions() {
  	addViewDiscussion();
  	addDirectMessages();
  	addExportChat();
@@ -302,7 +302,7 @@ index 0000000..0000000 100644
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
-@@ -2091,6 +2121,18 @@ void Filler::fillRepliesActions() {
+@@ -2136,6 +2166,18 @@ void Filler::fillRepliesActions() {
  	if (_topic) {
  		addInfo();
  		addManageTopic();

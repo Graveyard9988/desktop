@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9829,3 +9829,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10275,3 +10275,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_reply_background" = "Hide reply background inside message bubbles";
  "lng_entiny_rounded_stickers" = "Rounded sticker corners";
  "lng_entiny_sticker_size" = "Sticker size (restart required)";

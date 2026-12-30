@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1166,6 +1166,8 @@ PRIVATE
+@@ -1348,6 +1348,8 @@ PRIVATE
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
      entiny/chats/entiny_message_details.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10119,6 +10119,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10565,6 +10565,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
  "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
  "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  "lng_entiny_observed_read_at" = "Read observed on this device";
  "lng_entiny_external_http" = "External HTTP providers";
  "lng_entiny_external_http_off" = "Do not allow";
-@@ -10354,6 +10360,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10800,6 +10806,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ghost_story_alert" = "When ghost mode is on but not hiding story views, ask before opening an unread story.";
  "lng_entiny_desc_google_translate_fallback" = "If Google Translate fails, retry with Bing, then MyMemory. Your text is sent there instead.";
  "lng_entiny_desc_group_chat_actions" = "Groups entinyGram chat actions such as Ghost Mode overrides and deleted messages into one submenu.";
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_hidden_forum_topics" = "Lets you hide selected forum topics locally in the topic list, tabs and side panel and restore them at any time.";
  "lng_entiny_desc_hide_ads" = "Hides sponsored ads in channels and prevents loading promotional messages.";
  "lng_entiny_desc_hide_ai_button" = "Hides the AI tools button in message and media caption input fields.";
-@@ -10459,6 +10466,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10905,6 +10912,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_no_cloud_drafts" = "Keeps unsent text and article drafts on this computer instead of syncing them to Telegram's cloud.";
  "lng_entiny_desc_no_forward_limit" = "Adds an action to forward all forwardable messages from a chat and select all loaded media.";
  "lng_entiny_desc_no_forward_selection_cap" = "Removes the 100-item selection cap in chats, shared media and global media search.";
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_observe_read_times" = "Saves when this device sees your outgoing messages read and shows that time in message details.";
  "lng_entiny_desc_only_selected_deleted" = "Only save deleted messages in chats set to Always save.";
  "lng_entiny_desc_only_selected_edits" = "Only save edit history in chats set to Always save.";
-@@ -10478,6 +10486,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10924,6 +10932,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_proxy_connect_choice" = "Ask whether to connect or just save when adding a proxy from a link.";
  "lng_entiny_desc_proxy_list_menu" = "Adds sort, check all and copy all links to the proxy list menu.";
  "lng_entiny_desc_quote_protected" = "Insert a protected message as a blockquote with the chat name in another chat's input field.";
@@ -75,9 +75,9 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_message_details.h"
 +#include "entiny/chats/entiny_read_notifications.h"
  
- #include "api/api_authorizations.h"
- #include "api/api_user_names.h"
-@@ -1483,6 +1484,7 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
+ #include "api/api_agent_providers.h"
+ #include "api/api_ai_compose_styles.h"
+@@ -1606,6 +1607,7 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
  		if (const auto history = _session->data().historyLoaded(peer)) {
  			if (!requestingDifference()) {
  				::Entiny::MessageDetails::RecordObservedRead(history, d.vmax_id().v);
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
  			}
  			history->outboxRead(d.vmax_id().v);
  			if (!requestingDifference()) {
-@@ -1987,6 +1989,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+@@ -2124,6 +2126,7 @@ void Updates::feedUpdate(const MTPUpdate &update) {
  		if (const auto history = session().data().historyLoaded(peer)) {
  			if (!requestingDifference() && !_handlingChannelDifference) {
  				::Entiny::MessageDetails::RecordObservedRead(history, d.vmax_id().v);
@@ -103,9 +103,9 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
 +#include "entiny/chats/entiny_read_notifications.h"
  
- #include "base/call_delayed.h"
- #include "entiny/chats/entiny_silent_broadcast.h"
-@@ -2078,6 +2079,8 @@ void Filler::fillHistoryActions() {
+ #include "api/api_blocked_peers.h"
+ #include "api/api_chat_filters.h"
+@@ -2123,6 +2124,8 @@ void Filler::fillHistoryActions() {
  		_peer, collect(u"silent_bell"_q, reorder));
  	::Entiny::Ghost::AddOverridesAction(
  		_peer, collect(u"ghost_overrides"_q, group));

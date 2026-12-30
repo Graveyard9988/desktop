@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10026,6 +10026,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10472,6 +10472,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_show_all_hidden_forum_topics" = "Show all hidden topics";
  "lng_entiny_forum_topic_number" = "Topic {number}";
  "lng_entiny_disable_deleted_replies" = "Disable local reply to deleted messages";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
  "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
  "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
-@@ -10059,6 +10060,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10505,6 +10506,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
  "lng_entiny_desc_developer_badges" = "Shows optional developer badges on profiles listed in the bundled entinyGram registry.";
  "lng_entiny_desc_device_info_enabled" = "Send custom device model, system version and app version to Telegram on startup.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/calls/calls_call.cpp b/Telegram/SourceFiles/ca
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/calls_call.cpp
 +++ b/Telegram/SourceFiles/calls/calls_call.cpp
-@@ -883,7 +883,8 @@ bool Call::handleUpdate(const MTPPhoneCall &call) {
+@@ -941,7 +941,8 @@ bool Call::handleUpdate(const MTPPhoneCall &call) {
  		if (data.vid().v != _id) {
  			return false;
  		}

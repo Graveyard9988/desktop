@@ -12,8 +12,8 @@ diff --git a/Telegram/SourceFiles/mainwidget.cpp b/Telegram/SourceFiles/mainwidg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mainwidget.cpp
 +++ b/Telegram/SourceFiles/mainwidget.cpp
-@@ -1823,6 +1823,14 @@ void MainWidget::showForum(
- 	}
+@@ -1980,6 +1980,14 @@ Window::SectionWidget *MainWidget::firstSection() const {
+ 	return _firstSection.data();
  }
  
 +bool MainWidget::entinyEditCurrentMessage(not_null<HistoryItem*> item) {
@@ -31,7 +31,7 @@ diff --git a/Telegram/SourceFiles/mainwidget.h b/Telegram/SourceFiles/mainwidget
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mainwidget.h
 +++ b/Telegram/SourceFiles/mainwidget.h
-@@ -136,6 +136,7 @@ public:
+@@ -144,6 +144,7 @@ public:
  	void checkActivation();
  
  	[[nodiscard]] PeerData *peer() const;

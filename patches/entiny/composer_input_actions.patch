@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1070,6 +1070,8 @@ PRIVATE
+@@ -1252,6 +1252,8 @@ PRIVATE
      entiny/chats/entiny_text_cleaner.h
      entiny/translate/entiny_draft_translation.cpp
      entiny/translate/entiny_draft_translation.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9835,3 +9835,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10281,3 +10281,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_select_loaded" = "Select all loaded messages";
  "lng_entiny_hide_send_as" = "Send as button in the message field";
  "lng_entiny_selection_no_quote_button" = "No-quote forward button in message selection";
@@ -49,10 +49,10 @@ index 0000000..0000000 100644
  #include "entiny/restrictions/entiny_gif_as_video.h"
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/chats/entiny_input_actions.h"
- 
  #include "entiny/premium/entiny_local_premium.h"
- 
-@@ -598,6 +599,10 @@ HistoryWidget::HistoryWidget(
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+@@ -630,6 +631,10 @@ HistoryWidget::HistoryWidget(
  	});
  	::Entiny::DraftTranslation::AddInputAction(
  		controller, _field, [=] { return _peer; });
@@ -67,15 +67,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/controls/history_view_compose_controls.h"
- 
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/base_platform_info.h"
+ #include "base/qt/qt_key_modifiers.h"
  #include "entiny/translate/entiny_draft_translation.h"
 +#include "entiny/chats/entiny_input_actions.h"
- 
  #include "entiny/confirm/entiny_confirm.h"
- #include "history/view/controls/history_view_bot_menu_button.h"
-@@ -3262,6 +3263,10 @@ void ComposeControls::initField() {
+ #include "base/call_delayed.h"
+ #include "base/event_filter.h"
+@@ -3497,6 +3498,10 @@ void ComposeControls::initField() {
  	if (_regularWindow) {
  		::Entiny::DraftTranslation::AddInputAction(
  			_regularWindow, _field, [=] { return _history ? _history->peer.get() : nullptr; });
@@ -90,7 +90,7 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_webpage_pro
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_webpage_processor.cpp
-@@ -218,6 +218,10 @@ WebpageProcessor::WebpageProcessor(
+@@ -245,6 +245,10 @@ WebpageProcessor::WebpageProcessor(
  
  	_parser.list().changes(
  	) | rpl::on_next([=](QStringList &&parsed) {
@@ -99,9 +99,9 @@ index 0000000..0000000 100644
 +			_entinyHiddenManual = {};
 +		}
  		_parsedLinks = std::move(parsed);
- 		checkPreview();
- 	}, _lifetime);
-@@ -342,6 +346,25 @@ void WebpageProcessor::setDisabled(bool disabled) {
+ 		if (_draft.cloudLink != CloudLink::None) {
+ 			_draft = {};
+@@ -429,6 +433,25 @@ void WebpageProcessor::setDisabled(bool disabled) {
  	}
  }
  
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
  void WebpageProcessor::checkNow(bool force) {
  	_parser.parseNow();
  	if (force) {
-@@ -372,6 +395,7 @@ void WebpageProcessor::checkPreview() {
+@@ -459,6 +482,7 @@ void WebpageProcessor::checkPreview() {
  		return;
  	} else if (!_draft.id
  		&& !_parsedLinks.empty()
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
  	void checkNow(bool force);
  
  	// If editing a message without a preview we don't want to show
-@@ -117,6 +118,8 @@ private:
+@@ -120,6 +121,8 @@ private:
  	QString _link;
  	WebPageData *_data = nullptr;
  	Data::WebPageDraft _draft;

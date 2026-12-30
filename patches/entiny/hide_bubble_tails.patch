@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -800,6 +800,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -810,6 +810,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_show_edit_time" = "Show edit time instead of send time";
  "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
  "lng_entiny_forward_comment_after" = "Send comment after forwarded messages";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
  "lng_entiny_mention_separator" = "Append a separator after mentions";
  "lng_entiny_mention_separator_picker" = "Separator after mention";
-@@ -10273,6 +10274,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10719,6 +10720,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_blocked_messages" = "Hides messages sent by users you have blocked in group chats.";
  "lng_entiny_desc_hide_blocked_spoiler" = "Covers blocked users' messages in groups with a spoiler instead of hiding them completely.";
  "lng_entiny_desc_hide_bot_menu" = "Hides the bot command menu button inside the message input field.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_message.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_message.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
-@@ -6670,7 +6670,7 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+@@ -6820,7 +6820,7 @@ Ui::BubbleRounding Message::countMessageRounding() const {
  		|| isCommentsRootView();
  	const auto right = hasRightLayout();
  	using Corner = Ui::BubbleCornerRounding;
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  		.topLeft = (smallTop && !right) ? Corner::Small : Corner::Large,
  		.topRight = (smallTop && right) ? Corner::Small : Corner::Large,
  		.bottomLeft = ((smallBottom && !right)
-@@ -6684,6 +6684,15 @@ Ui::BubbleRounding Message::countMessageRounding() const {
+@@ -6834,6 +6834,15 @@ Ui::BubbleRounding Message::countMessageRounding() const {
  			? Corner::Tail
  			: Corner::Large),
  	};

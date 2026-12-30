@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -707,6 +707,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -717,6 +717,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_side_button_action_info" = "What the round button next to channel posts and forwarded messages does.";
  "lng_entiny_forward_no_quote" = "No-Quote forward";
  "lng_entiny_select_all" = "Select all";
@@ -26,7 +26,7 @@ diff --git a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_list_widget.cpp
-@@ -498,6 +498,36 @@ void ListWidget::selectItem(not_null<HistoryItem*> item) {
+@@ -521,6 +521,36 @@ void ListWidget::selectItem(not_null<HistoryItem*> item) {
  	}
  }
  
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
  void ListWidget::selectAll(bool unlimited) {
  	if (_provider->hasSelectRestriction()) {
  		return;
-@@ -1687,6 +1717,22 @@ void ListWidget::showContextMenu(
+@@ -1721,6 +1751,22 @@ void ListWidget::showContextMenu(
  				}),
  				&st::menuIconDelete);
  		}
@@ -90,7 +90,7 @@ diff --git a/Telegram/SourceFiles/info/media/info_media_list_widget.h b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/media/info_media_list_widget.h
 +++ b/Telegram/SourceFiles/info/media/info_media_list_widget.h
-@@ -438,6 +438,7 @@ private:
+@@ -444,6 +444,7 @@ private:
  	int _externalViewportHeight = 0;
  
  	[[nodiscard]] int entinySelectedLimit() const;

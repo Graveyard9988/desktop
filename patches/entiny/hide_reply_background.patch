@@ -5,14 +5,14 @@ Subject: allow hiding the background fill and pattern on replies.
 
 ---
  Telegram/Resources/langs/lang.strings         |  1 +
- .../history/view/history_view_reply.cpp       | 40 +++++++++++++++++--
- 2 files changed, 37 insertions(+), 4 deletions(-)
+ .../history/view/history_view_reply.cpp       | 39 +++++++++++++++++--
+ 2 files changed, 36 insertions(+), 4 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9826,3 +9826,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10272,3 +10272,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_custom_chat_menu_order" = "Use a custom order in the entinyGram chat submenu";
  "lng_entiny_chat_menu_order" = "Reorder chat actions";
  "lng_entiny_small_gifs" = "Smaller GIFs in chats (restart required)";
@@ -29,17 +29,16 @@ index 0000000..0000000 100644
  
  #include "core/click_handler_types.h"
  #include "core/ui_integration.h"
-@@ -41,6 +42,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "styles/style_dialogs.h"
+@@ -43,6 +44,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "styles/style_polls.h"
  
+ #include <QtCore/QTextBoundaryFinder>
 +#include <algorithm>
 +#include <array>
-+
+ 
  namespace HistoryView {
  namespace {
- 
-@@ -872,7 +876,9 @@ void Reply::paint(
+@@ -990,7 +993,9 @@ void Reply::paint(
  	const auto &quoteSt = _hasQuoteIcon
  		? st::messageTextStyle.blockquote
  		: st::messageQuoteStyle;
@@ -50,7 +49,7 @@ index 0000000..0000000 100644
  		? st->backgroundEmojiData(backgroundEmojiId, colorCollectible).get()
  		: nullptr;
  	const auto backgroundEmojiCache = !backgroundEmojiData
-@@ -885,11 +891,37 @@ void Reply::paint(
+@@ -1003,11 +1008,37 @@ void Reply::paint(
  			inBubble,
  			useColorIndex ? colorIndexPlusOne : 0)];
  	const auto rippleColor = cache->bg;

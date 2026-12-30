@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.style b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.style
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.style
-@@ -97,13 +97,12 @@ infoProfileTopBarShowLastSeen: RoundButton(defaultActiveButton) {
+@@ -102,13 +102,12 @@ infoProfileTopBarShowLastSeen: RoundButton(defaultActiveButton) {
  }
  // The status line's 18px (infoProfileStatus.maxHeight) and a 4px gap.
  infoProfileTopBarBalanceSkip: 22px;

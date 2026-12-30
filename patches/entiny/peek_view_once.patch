@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -495,6 +495,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -505,6 +505,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_psa" = "Public service announcement chat";
  "lng_entiny_hide_premium_stickers" = "Locked Premium stickers";
  "lng_entiny_hide_verification_badge" = "Organization verification badge";
@@ -24,22 +24,17 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -72,12 +72,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_histories.h"
- #include "data/data_history_messages.h"
+@@ -90,7 +90,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_web_page.h"
+ #include "history/view/controls/history_view_forward_panel.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/ghost/entiny_ghost.h"
- #include "core/core_cloud_password.h"
- #include "core/application.h"
- #include "base/unixtime.h"
- #include "base/random.h"
- #include "base/call_delayed.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
- #include "lang/lang_keys.h"
- #include "mainwidget.h"
- #include "boxes/add_contact_box.h"
-@@ -1493,6 +1495,10 @@ void ApiWrap::markContentsRead(
+ #include "history/history.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
+@@ -1622,6 +1624,10 @@ void ApiWrap::markContentsRead(
  		QVector<MTPint>>();
  	markedIds.reserve(items.size());
  	for (const auto &item : items) {
@@ -50,7 +45,7 @@ index 0000000..0000000 100644
  		if (!item->markContentsRead(true)
  			|| !item->isRegular()
  			|| Entiny::Ghost::HidesContentsRead(item)) {
-@@ -1520,6 +1526,10 @@ void ApiWrap::markContentsRead(
+@@ -1649,6 +1655,10 @@ void ApiWrap::markContentsRead(
  }
  
  void ApiWrap::markContentsRead(not_null<HistoryItem*> item) {

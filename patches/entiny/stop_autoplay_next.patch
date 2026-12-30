@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/media/player/media_player_instance.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/player/media_player_instance.cpp
 +++ b/Telegram/SourceFiles/media/player/media_player_instance.cpp
-@@ -1506,7 +1506,12 @@ void Instance::emitUpdate(AudioMsgId::Type type, CheckCallback check) {
+@@ -1545,7 +1545,12 @@ void Instance::emitUpdate(AudioMsgId::Type type, CheckCallback check) {
  				finished = true;
  			} else if (repeat(data) == RepeatMode::One) {
  				play(data->current);

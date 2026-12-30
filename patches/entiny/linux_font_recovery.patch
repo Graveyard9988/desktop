@@ -11,17 +11,17 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -41,6 +41,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/platform/base_platform_process.h"
+@@ -58,6 +58,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "export/export_manager.h"
  #include "entiny/crash/entiny_crash.h"
  #include "entiny/fonts/entiny_fonts.h"
 +#ifdef Q_OS_LINUX
 +#include "entiny/fonts/entiny_linux_fonts.h"
 +#endif
- #include "platform/platform_specific.h"
- #include "platform/platform_integration.h"
  #include "history/history.h"
-@@ -325,6 +328,9 @@ void Application::run() {
+ #include "inline_bots/bot_attach_web_view.h"
+ #include "iv/editor/iv_editor_session.h"
+@@ -335,6 +338,9 @@ void Application::run() {
  
  	startLocalStorage();
  
@@ -31,7 +31,7 @@ index 0000000..0000000 100644
  	const auto addFont = [](const QString &file) {
  		const auto path = Ui::Text::FontPath(
  			u":/entiny/fonts/OverusedGrotesk-"_q + file);
-@@ -338,9 +344,13 @@ void Application::run() {
+@@ -348,9 +354,13 @@ void Application::run() {
  		addFont(u"Medium.ttf"_q);
  		addFont(u"SemiBold.ttf"_q);
  		addFont(u"Bold.ttf"_q);

@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -820,6 +820,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -830,6 +830,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
  "lng_entiny_search_regex" = "Regex search";
  "lng_entiny_search_case_sensitive" = "Case-sensitive search";
-@@ -10343,6 +10344,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10789,6 +10790,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_keep_reply_position" = "Keep your reading position when there are unread messages below.";
  "lng_entiny_desc_keep_screen_on_recording" = "Prevents the screen from turning off while recording a voice or round video message.";
  "lng_entiny_desc_linked_channel" = "Shows the linked broadcast channel in a discussion group's profile.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/boxes/peer_list_box.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/peer_list_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peer_list_box.cpp
-@@ -377,7 +377,10 @@ void PeerListBox::peerListSetRowChecked(
+@@ -378,7 +378,10 @@ void PeerListBox::peerListSetRowChecked(
  		peerListUpdateRow(row);
  
  		// This call deletes row from _searchRows.
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
  			_select->entity()->clearQuery();
  		}
  	} else {
-@@ -399,7 +402,9 @@ void PeerListBox::peerListSetForeignRowChecked(
+@@ -400,7 +403,9 @@ void PeerListBox::peerListSetForeignRowChecked(
  		addSelectItem(row, animated);
  
  		// This call deletes row from _searchRows.
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
  	} else {
  		// The itemRemovedCallback will call changeCheckState() here.
  		_select->entity()->removeItem(row->id());
-@@ -2197,10 +2202,10 @@ void PeerListRow::setEntinyMutualContact(EntinyMutualContact context) {
+@@ -2211,10 +2216,10 @@ void PeerListRow::setEntinyMutualContact(EntinyMutualContact context) {
  
  bool PeerListRow::entinyShowsMutualContact() const {
  	namespace Config = ::Entiny::Config;

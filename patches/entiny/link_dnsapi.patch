@@ -11,7 +11,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2955,6 +2955,8 @@ if (APPLE AND NOT build_macstore)
+@@ -3320,6 +3320,8 @@ if (APPLE AND NOT build_macstore)
  endif()
  
  if (WIN32)

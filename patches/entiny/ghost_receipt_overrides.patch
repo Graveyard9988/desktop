@@ -12,7 +12,7 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -692,8 +692,7 @@ void Histories::reportPendingDeliveries() {
+@@ -738,8 +738,7 @@ void Histories::reportPendingDeliveries() {
  	auto &pending = _pendingDeliveryReport;
  	for (auto i = begin(pending); i != end(pending);) {
  		auto &[peer, ids] = *i;
@@ -26,7 +26,7 @@ diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/menu/menu_send.cpp
 +++ b/Telegram/SourceFiles/menu/menu_send.cpp
-@@ -991,8 +991,7 @@ void SetupUnreadMentionsMenu(
+@@ -1089,8 +1089,7 @@ void SetupUnreadMentionsMenu(
  		const auto peer = thread->peer();
  		const auto topic = thread->asTopic();
  		const auto rootId = topic ? topic->rootId() : 0;
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  			done();
  			return;
  		}
-@@ -1038,8 +1037,7 @@ void SetupUnreadReactionsMenu(
+@@ -1136,8 +1135,7 @@ void SetupUnreadReactionsMenu(
  		const auto sublist = thread->asSublist();
  		const auto peer = thread->peer();
  		const auto rootId = topic ? topic->rootId() : 0;
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
  			done();
  			return;
  		}
-@@ -1093,6 +1091,10 @@ void SetupUnreadPollVotesMenu(
+@@ -1191,6 +1189,10 @@ void SetupUnreadPollVotesMenu(
  		const auto topic = thread->asTopic();
  		const auto peer = thread->peer();
  		const auto rootId = topic ? topic->rootId() : 0;

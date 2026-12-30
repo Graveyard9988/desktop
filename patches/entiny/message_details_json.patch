@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9831,3 +9831,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10277,3 +10277,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sticker_size" = "Sticker size (restart required)";
  "lng_entiny_side_translate" = "Translate message";
  "lng_entiny_hide_blocked_messages" = "Hide messages from blocked users in groups";

@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -481,6 +481,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -491,6 +491,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_privacy" = "Privacy";
  "lng_entiny_system" = "System";
  "lng_entiny_anonymity" = "Anonymity";
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
  "lng_entiny_network_notifications" = "Network and notifications";
  "lng_entiny_appearance" = "Design";
  "lng_entiny_app_management" = "App management";
-@@ -10361,7 +10363,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10807,7 +10809,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_hashtags" = "Disables the hashtag suggestion popup while typing in the message field.";
  "lng_entiny_desc_hide_live_buttons" = "Hides buttons to start or schedule video chats and live streams; joining stays available.";
  "lng_entiny_desc_hide_message_summary" = "Hides the summarize button beside long posts.";
@@ -60,15 +60,15 @@ diff --git a/Telegram/SourceFiles/settings/sections/settings_main.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
 +++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
  #include "settings/sections/settings_main.h"
  
- #include "settings/settings_common_session.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/hide/entiny_hide.h"
  #include "entiny/menu/entiny_menu_order.h"
  #include "entiny/settings/entiny_settings.h"
-@@ -276,6 +277,11 @@ void Cover::initViewers() {
+@@ -277,6 +278,11 @@ void Cover::initViewers() {
  		updatePhoneText();
  	}, lifetime());
  
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
  	Info::Profile::UsernameValue(
  		_user
  	) | rpl::on_next([=](const TextWithEntities &value) {
-@@ -326,7 +332,9 @@ void Cover::refreshNameGeometry(int newWidth) {
+@@ -327,7 +333,9 @@ void Cover::refreshNameGeometry(int newWidth) {
  }
  
  void Cover::updatePhoneText() {
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
  		_phone->setMarkedText(
  			Ui::Text::Wrapped({ _phoneText }, EntityType::Spoiler));
  	} else {
-@@ -894,7 +902,8 @@ void SetupValidatePhoneNumberSuggestion(
+@@ -907,7 +915,8 @@ void SetupValidatePhoneNumberSuggestion(
  		not_null<Window::SessionController*> controller,
  		not_null<Ui::VerticalLayout*> container,
  		Fn<void(Type)> showOther) {

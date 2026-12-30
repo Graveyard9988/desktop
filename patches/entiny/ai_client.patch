@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1094,6 +1094,8 @@ PRIVATE
+@@ -1276,6 +1276,8 @@ PRIVATE
      entiny/deleted/entiny_archive_media.h
      entiny/chats/entiny_text_cleaner.cpp
      entiny/chats/entiny_text_cleaner.h
@@ -25,7 +25,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9928,6 +9928,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10374,6 +10374,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
  "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
  "lng_entiny_chat_regex_rules" = "Chat text cleanup rules";
  "lng_entiny_observe_read_times" = "Remember when this device observes outgoing messages being read";
-@@ -10065,6 +10066,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10511,6 +10512,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_link_mismatch_title" = "Check the link destination";
  "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";

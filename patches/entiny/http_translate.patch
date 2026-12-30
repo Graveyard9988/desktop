@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1100,6 +1100,8 @@ PRIVATE
+@@ -1282,6 +1282,8 @@ PRIVATE
      entiny/translate/entiny_ai_profiles.h
      entiny/translate/entiny_ai_transcribe.cpp
      entiny/translate/entiny_ai_transcribe.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -646,6 +646,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -656,6 +656,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_translation_provider" = "Translation provider";
  "lng_entiny_translation_stock" = "Telegram / Cocoon (default)";
  "lng_entiny_translation_google" = "Google Translate (sends text to Google)";
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
  "lng_entiny_show_sensitive" = "Show sensitive media";
  "lng_entiny_message_details_toggle" = "Message details in the message menu";
  "lng_entiny_message_details" = "Message details";
-@@ -10124,6 +10138,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10570,6 +10584,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ghost_scope_users" = "Apply global Ghost Mode to private chats.";
  "lng_entiny_desc_ghost_silent" = "Send messages silently in Ghost Mode, except in Saved Messages.";
  "lng_entiny_desc_ghost_story_alert" = "When ghost mode is on but not hiding story views, ask before opening an unread story.";

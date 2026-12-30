@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1051,6 +1051,8 @@ PRIVATE
+@@ -1233,6 +1233,8 @@ PRIVATE
      entiny/previews/entiny_previews.h
      entiny/privacy/entiny_sign_up.cpp
      entiny/privacy/entiny_sign_up.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -487,6 +487,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -497,6 +497,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mutual_contact" = "mutual contact";
  "lng_entiny_save_view_once" = "Keep and save view-once media";
  "lng_entiny_avatar_skips_stories" = "Avatar clicks skip stories";
@@ -39,15 +39,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -54,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/dialogs_message_view.h"
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_item_preview.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/datacenter/entiny_datacenter.h"
 +#include "entiny/registration/entiny_registration.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_item_components.h"
-@@ -252,6 +253,15 @@ base::options::toggle ShowChannelJoinedBelowAbout({
+@@ -255,6 +256,15 @@ base::options::toggle ShowChannelJoinedBelowAbout({
  				value.append(Italic(u", dc: %1"_q.arg(dc)));
  			}
  		}

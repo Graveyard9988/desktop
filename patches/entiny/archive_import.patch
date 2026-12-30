@@ -12,7 +12,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -129,6 +129,22 @@ endif()
+@@ -148,6 +148,22 @@ endif()
  
  target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${src_loc}/stdafx.h>)
  
@@ -39,7 +39,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10027,8 +10027,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10473,8 +10473,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_no_limit" = "Unlimited";
  "lng_entiny_archive_media_limit" = "Archive attachment limit (GiB)";
  "lng_entiny_archive_export_json" = "Export archive as JSON";

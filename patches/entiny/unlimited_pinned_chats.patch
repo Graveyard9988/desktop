@@ -28,7 +28,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1066,6 +1066,8 @@ PRIVATE
+@@ -1248,6 +1248,8 @@ PRIVATE
      entiny/chats/entiny_mention_separator.h
      entiny/chats/entiny_side_button.cpp
      entiny/chats/entiny_side_button.h
@@ -41,7 +41,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -498,6 +498,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -508,6 +508,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_local_custom_emoji" = "Local Custom Emoji";
  "lng_entiny_local_custom_emoji_info" = "Sends Premium emoji as hidden links so other clients can still show them. Pair with Local Telegram Premium.";
  "lng_entiny_mention_separator_bots" = "Apply separator to bots";
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  "lng_entiny_unread_chats_first" = "Unread chats first";
  "lng_entiny_unread_chats_alphabetical" = "Unread chats A–Z";
  "lng_entiny_unread_chats_alphabetical_info" = "Sort unread chats by name, read ones keep the usual order";
-@@ -10212,6 +10213,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10658,6 +10659,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_typing_status_spoof" = "Lets you pick a temporary typing, recording or upload status from the chat menu until switched off.";
  "lng_entiny_desc_unlimited_favorite_stickers" = "Removes the local cap on favorite stickers and GIFs; extra items stay on this device.";
  "lng_entiny_desc_unlimited_message_width" = "Lets plain text message bubbles expand wider on large windows.";
@@ -61,7 +61,7 @@ diff --git a/Telegram/SourceFiles/data/data_folder.cpp b/Telegram/SourceFiles/da
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_folder.cpp
 +++ b/Telegram/SourceFiles/data/data_folder.cpp
-@@ -217,7 +217,7 @@ void Folder::reorderLastHistories() {
+@@ -221,7 +221,7 @@ void Folder::reorderLastHistories() {
  		if (size(_lastHistories) > kShowChatNamesCount) {
  			_lastHistories.pop_back();
  		}
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_message_details.h"
  
  #include "entiny/config/entiny_config.h"
-@@ -1837,6 +1838,7 @@ History *Session::historyLoaded(const PeerData *peer) {
+@@ -1924,6 +1925,7 @@ History *Session::historyLoaded(const PeerData *peer) {
  }
  
  void Session::deleteConversationLocally(not_null<PeerData*> peer) {
@@ -100,9 +100,9 @@ index 0000000..0000000 100644
  #include "dialogs/dialogs_entry.h"
 +#include "entiny/chats/entiny_local_pins.h"
  
- #include "dialogs/dialogs_key.h"
- #include "dialogs/dialogs_indexed_list.h"
-@@ -191,6 +192,22 @@ void Entry::pinnedIndexChanged(FilterId filterId, int was, int now) {
+ #include "base/options.h"
+ #include "base/unixtime.h"
+@@ -195,6 +196,22 @@ void Entry::pinnedIndexChanged(FilterId filterId, int was, int now) {
  	}
  }
  
@@ -125,7 +125,7 @@ index 0000000..0000000 100644
  void Entry::cachePinnedIndex(FilterId filterId, int index) {
  	const auto i = _pinnedIndex.find(filterId);
  	const auto was = (i != end(_pinnedIndex)) ? i->second : 0;
-@@ -204,6 +221,9 @@ void Entry::cachePinnedIndex(FilterId filterId, int index) {
+@@ -208,6 +225,9 @@ void Entry::cachePinnedIndex(FilterId filterId, int index) {
  	} else {
  		i->second = index;
  	}
@@ -135,7 +135,7 @@ index 0000000..0000000 100644
  	pinnedIndexChanged(filterId, was, index);
  }
  
-@@ -257,7 +277,11 @@ int Entry::lookupPinnedIndex(FilterId filterId) const {
+@@ -261,7 +281,11 @@ int Entry::lookupPinnedIndex(FilterId filterId) const {
  
  uint64 Entry::computeSortPosition(FilterId filterId) const {
  	const auto index = lookupPinnedIndex(filterId);
@@ -152,7 +152,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_entry.h b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_entry.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_entry.h
-@@ -125,6 +125,8 @@ public:
+@@ -130,6 +130,8 @@ public:
  	[[nodiscard]] bool isPinnedDialog(FilterId filterId) const {
  		return lookupPinnedIndex(filterId) != 0;
  	}
@@ -161,7 +161,7 @@ index 0000000..0000000 100644
  	void cachePinnedIndex(FilterId filterId, int index);
  	[[nodiscard]] uint64 sortKeyInChatList(FilterId filterId) const {
  		return filterId
-@@ -134,7 +136,7 @@ public:
+@@ -139,7 +141,7 @@ public:
  	[[nodiscard]] bool entinySortUnreadByName(FilterId filterId) const {
  		return _entinySortUnreadByName
  			&& !fixedOnTopIndex()
@@ -180,9 +180,9 @@ index 0000000..0000000 100644
  #include "dialogs/dialogs_indexed_list.h"
 +#include "entiny/chats/entiny_local_pins.h"
  
- #include "main/main_session.h"
  #include "data/data_session.h"
-@@ -72,7 +73,7 @@ void IndexedList::moveToTop(Key key) {
+ #include "history/history.h"
+@@ -89,7 +90,7 @@ void IndexedList::moveToTop(Key key) {
  	}
  }
  
@@ -191,7 +191,7 @@ index 0000000..0000000 100644
  	auto swapPinnedIndexWith = find(row);
  	Assert(swapPinnedIndexWith != cend());
  	if (deltaSign > 0) {
-@@ -81,10 +82,17 @@ void IndexedList::movePinned(Row *row, int deltaSign) {
+@@ -98,10 +99,17 @@ void IndexedList::movePinned(Row *row, int deltaSign) {
  		Assert(swapPinnedIndexWith != cbegin());
  		--swapPinnedIndexWith;
  	}
@@ -214,7 +214,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_indexed_list.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_indexed_list.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_indexed_list.h
-@@ -28,7 +28,7 @@ public:
+@@ -34,7 +34,7 @@ public:
  	bool updateHeights(float64 narrowRatio);
  
  	// row must belong to this indexed list all().
@@ -227,7 +227,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -159,7 +159,7 @@ constexpr auto kPreviewPostsLimit = 3;
+@@ -164,7 +164,7 @@ constexpr auto kPreviewPostsLimit = 3;
  	for (const auto &row : *list) {
  		if (row->entry()->fixedOnTopIndex()) {
  			continue;
@@ -236,7 +236,7 @@ index 0000000..0000000 100644
  			break;
  		}
  		++result;
-@@ -837,6 +837,10 @@ int InnerWidget::dialogsOffset() const {
+@@ -945,6 +945,10 @@ int InnerWidget::dialogsOffset() const {
  			: 0);
  }
  
@@ -247,25 +247,25 @@ index 0000000..0000000 100644
  int InnerWidget::fixedOnTopCount() const {
  	auto result = 0;
  	for (const auto &row : *_shownList) {
-@@ -2253,7 +2257,7 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
- 		const auto local = e->pos();
- 		const auto outside = _dragging ? false : true;
- 		const auto delta = local - _dragStart;
+@@ -2421,7 +2425,7 @@ void InnerWidget::mouseMoveEvent(QMouseEvent *e) {
+ 		const auto dy = std::abs(delta.y());
+ 		const auto horizontal = dx
+ 			>= style::ConvertScale(kStartDragToFilterThresholdX);
 -		const auto thresholdY = _pressed->entry()->isPinnedDialog(_filterId)
 +		const auto thresholdY = _pressed->entry()->entinyIsVisuallyPinned(_filterId)
  			? kStartDragToFilterThresholdY
  			: kStartDragToFilterThresholdX;
- 		const auto distanceExceeded = std::abs(delta.x())
-@@ -2787,7 +2791,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
- 	ClickHandler::pressed();
- 	if (anim::Disabled()
+ 		const auto start = _selectionPress
+@@ -3063,7 +3067,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+ 		&& !canDragSelect()
+ 		&& !activeMiddleQuickAction()
  		&& !_chatPreviewScheduled
 -		&& (!_pressed || !_pressed->entry()->isPinnedDialog(_filterId))) {
 +		&& (!_pressed || !_pressed->entry()->entinyIsVisuallyPinned(_filterId))) {
  		mousePressReleased(e->globalPos(), e->button(), e->modifiers());
  	}
  }
-@@ -2928,6 +2932,14 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -3217,6 +3221,14 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  	Expects(_dragging != nullptr);
  
  	cancelChatPreview();
@@ -280,7 +280,7 @@ index 0000000..0000000 100644
  	if (updateReorderIndexGetCount() < 2) {
  		_dragging = nullptr;
  	} else {
-@@ -2943,14 +2955,14 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
+@@ -3232,14 +3244,14 @@ void InnerWidget::startReorderPinned(QPoint localPosition) {
  }
  
  int InnerWidget::countPinnedIndex(Row *ofRow) {
@@ -297,7 +297,7 @@ index 0000000..0000000 100644
  			break;
  		} else if (row == ofRow) {
  			return result;
-@@ -2961,6 +2973,12 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
+@@ -3250,6 +3262,12 @@ int InnerWidget::countPinnedIndex(Row *ofRow) {
  }
  
  void InnerWidget::savePinnedOrder() {
@@ -310,15 +310,15 @@ index 0000000..0000000 100644
  	if (_savedSublists && _savedSublists->parentChat()) {
  		return;
  	}
-@@ -2988,6 +3006,7 @@ void InnerWidget::finishReorderPinned() {
+@@ -3277,6 +3295,7 @@ void InnerWidget::finishReorderPinned() {
  	auto wasDragging = (_dragging != nullptr);
  	if (wasDragging) {
  		savePinnedOrder();
 +		_entinyExpectedOrder.reset();
  		_dragging = nullptr;
  		_touchDragStartGlobal = {};
- 		_qdragging = nullptr;
-@@ -3025,6 +3044,13 @@ void InnerWidget::stopReorderPinned() {
+ 		_qdragging = false;
+@@ -3314,6 +3333,13 @@ void InnerWidget::stopReorderPinned() {
  }
  
  int InnerWidget::updateReorderIndexGetCount() {
@@ -332,7 +332,7 @@ index 0000000..0000000 100644
  	auto index = countPinnedIndex(_dragging);
  	if (index < 0) {
  		finishReorderPinned();
-@@ -3073,9 +3099,11 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
+@@ -3362,9 +3388,11 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
  			if (delta < crossThreshold(height)) {
  				break;
  			}
@@ -345,7 +345,7 @@ index 0000000..0000000 100644
  			std::swap(_pinnedRows[from], _pinnedRows[from - 1]);
  			_pinnedRows[from].yadd = anim::value(
  				_pinnedRows[from].yadd.current() - draggingHeight,
-@@ -3092,9 +3120,11 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
+@@ -3381,9 +3409,11 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
  			if (delta < crossThreshold(height)) {
  				break;
  			}
@@ -358,7 +358,7 @@ index 0000000..0000000 100644
  			std::swap(_pinnedRows[from], _pinnedRows[from + 1]);
  			_pinnedRows[from].yadd = anim::value(
  				_pinnedRows[from].yadd.current() + draggingHeight,
-@@ -3104,6 +3134,10 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
+@@ -3393,6 +3423,10 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
  		}
  	}
  	if (shift) {
@@ -369,7 +369,7 @@ index 0000000..0000000 100644
  		_draggingIndex += shift;
  		_aboveIndex = _draggingIndex;
  		_dragStart.setY(_dragStart.y() + shiftHeight);
-@@ -3127,7 +3161,8 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
+@@ -3416,7 +3450,8 @@ bool InnerWidget::updateReorderPinned(QPoint localPosition) {
  			&& (_savedSublists
  				|| _openedFolder
  				|| _openedForum
@@ -383,7 +383,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
-@@ -150,6 +150,7 @@ public:
+@@ -154,6 +154,7 @@ public:
  	void peerSearchReceived(Api::PeerSearchResult result);
  
  	[[nodiscard]] FilterId filterId() const;
@@ -391,7 +391,7 @@ index 0000000..0000000 100644
  	void switchToFilter(FilterId filterId);
  
  	void clearSelection();
-@@ -706,6 +707,9 @@ private:
+@@ -716,6 +717,9 @@ private:
  	std::vector<PinnedRow> _pinnedRows;
  	Ui::Animations::Basic _pinnedShiftAnimation;
  	base::flat_set<Key> _pinnedOnDragStart;
@@ -405,7 +405,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget_accessibility.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget_accessibility.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget_accessibility.cpp
-@@ -225,7 +225,7 @@ QString RowAccessibilityName(
+@@ -238,7 +238,7 @@ QString RowAccessibilityName(
  		parts << tr::lng_notification_exceptions_muted(tr::now);
  	}
  
@@ -414,7 +414,7 @@ index 0000000..0000000 100644
  		parts << tr::lng_sr_chat_pinned(tr::now);
  	}
  
-@@ -381,7 +381,7 @@ QString SubItemValue(
+@@ -419,7 +419,7 @@ QString SubItemValue(
  		}
  		return {};
  	case SubItem::Pinned:
@@ -427,7 +427,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_list.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_list.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_list.cpp
-@@ -89,7 +89,7 @@ void List::adjustByDate(not_null<Row*> row) {
+@@ -101,7 +101,7 @@ void List::adjustByDate(not_null<Row*> row) {
  	if (_frozen) {
  		const auto canAdjustWhileFrozen = _pendingAdjust.empty()
  			&& (row->entry()->fixedOnTopIndex()
@@ -440,7 +440,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_quick_action.cpp
-@@ -114,7 +114,7 @@ void PerformQuickDialogAction(
+@@ -169,7 +169,7 @@ void PerformQuickDialogAction(
  		});
  	} else if (action == Dialogs::Ui::QuickDialogAction::Pin) {
  		const auto entry = (Dialogs::Entry*)(history);
@@ -449,7 +449,7 @@ index 0000000..0000000 100644
  		const auto onToggled = isPinned
  			? Fn<void()>(nullptr)
  			: [=] {
-@@ -206,7 +206,7 @@ Ui::QuickDialogActionLabel ResolveQuickDialogLabel(
+@@ -260,7 +260,7 @@ Ui::QuickDialogActionLabel ResolveQuickDialogLabel(
  			: Ui::QuickDialogActionLabel::Mute;
  	} else if (action == Dialogs::Ui::QuickDialogAction::Pin) {
  		const auto entry = (Dialogs::Entry*)(history);
@@ -462,7 +462,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
-@@ -318,10 +318,10 @@ Widget::Widget(
+@@ -345,10 +345,10 @@ Widget::Widget(
  			return (update.history == _openedForum->history());
  		} else if (_openedFolder) {
  			return (update.history->folder() == _openedFolder)
@@ -475,7 +475,7 @@ index 0000000..0000000 100644
  					controller->activeChatsFilterCurrent());
  		}
  	}) | rpl::on_next([=](const Data::HistoryUpdate &update) {
-@@ -2695,7 +2695,9 @@ void Widget::jumpToTop(bool belowPinned) {
+@@ -2813,7 +2813,9 @@ void Widget::jumpToTop(bool belowPinned) {
  				? session().data().chatsFilters().chatsList(
  					controller()->activeChatsFilterCurrent())
  				: session().data().chatsList(_openedFolder);
@@ -490,7 +490,7 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/Sourc
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-@@ -657,7 +657,7 @@ void PaintRow(
+@@ -655,7 +655,7 @@ void PaintRow(
  		// Unlike the Archive folder (fixed on top), a collapsed community is
  		// a movable pinned entry, so it shows the pinned icon when pinned and
  		// without an unread counter, exactly like an ordinary chat.
@@ -499,7 +499,7 @@ index 0000000..0000000 100644
  			&& (context.filter || !entry->fixedOnTopIndex());
  		const auto availableWidth = PaintWideCounter(
  			p,
-@@ -705,7 +705,7 @@ void PaintRow(
+@@ -703,7 +703,7 @@ void PaintRow(
  		auto availableWidth = namewidth;
  		if (const auto used = PaintRightButton(p, context)) {
  			availableWidth -= used;
@@ -508,7 +508,7 @@ index 0000000..0000000 100644
  			&& (context.filter || !entry->fixedOnTopIndex())) {
  			auto &icon = ThreeStateIcon(
  				st::dialogsPinnedIcon,
-@@ -807,7 +807,7 @@ void PaintRow(
+@@ -805,7 +805,7 @@ void PaintRow(
  		auto availableWidth = namewidth;
  		if (const auto used = PaintRightButton(p, context)) {
  			availableWidth -= used;
@@ -517,7 +517,7 @@ index 0000000..0000000 100644
  			&& (context.filter || !entry->fixedOnTopIndex())) {
  			auto &icon = ThreeStateIcon(
  				st::dialogsPinnedIcon,
-@@ -851,7 +851,7 @@ void PaintRow(
+@@ -850,7 +850,7 @@ void PaintRow(
  		if (hintDateShown) {
  			PaintDialogDate(p, entry, fakeRow, date, rectForName, context);
  		}
@@ -526,7 +526,7 @@ index 0000000..0000000 100644
  			&& (context.filter || !entry->fixedOnTopIndex())) {
  			auto &icon = ThreeStateIcon(
  				st::dialogsPinnedIcon,
-@@ -1208,7 +1208,7 @@ void RowPainter::Paint(
+@@ -1225,7 +1225,7 @@ void RowPainter::Paint(
  		return std::max({ itemDate, draftDate, hintDate });
  	}();
  	const auto displayPinnedIcon = badgesState.empty()
@@ -545,9 +545,9 @@ index 0000000..0000000 100644
  #include "history/history.h"
 +#include "entiny/chats/entiny_local_pins.h"
  
- #include "history/view/history_view_element.h"
- #include "history/view/history_view_item_preview.h"
-@@ -2546,6 +2547,7 @@ void History::setFolderPointer(Data::Folder *folder) {
+ #include "api/api_ai_compose_styles.h"
+ #include "api/api_chat_participants.h"
+@@ -2615,6 +2616,7 @@ void History::setFolderPointer(Data::Folder *folder) {
  	}
  	const auto was = _folder.value_or(nullptr);
  	_folder = folder;
@@ -555,7 +555,7 @@ index 0000000..0000000 100644
  	if (was) {
  		was->unregisterOne(this);
  	}
-@@ -2555,6 +2557,9 @@ void History::setFolderPointer(Data::Folder *folder) {
+@@ -2624,6 +2626,9 @@ void History::setFolderPointer(Data::Folder *folder) {
  		owner().chatsFilters().refreshHistory(this);
  		updateChatListEntry();
  
@@ -575,9 +575,9 @@ index 0000000..0000000 100644
  #include "main/main_account.h"
 +#include "entiny/chats/entiny_local_pins.h"
  
+ #include "api/api_updates.h"
  #include "base/platform/base_platform_info.h"
- #include "core/application.h"
-@@ -197,6 +198,7 @@ void Account::createSession(
+@@ -196,6 +197,7 @@ void Account::createSession(
  	if (!serialized.isEmpty()) {
  		local().readSelf(_session.get(), serialized, streamVersion);
  	}
@@ -597,7 +597,7 @@ index 0000000..0000000 100644
  #include "entiny/profile/entiny_contact_presence.h"
  #include "entiny/chats/entiny_text_cleaner.h"
  
-@@ -408,7 +409,8 @@ void AddChatMembers(
+@@ -417,7 +418,8 @@ void AddChatMembers(
  
  bool PinnedLimitReached(
  		not_null<Window::SessionController*> controller,
@@ -607,7 +607,7 @@ index 0000000..0000000 100644
  	const auto owner = &entry->owner();
  	if (owner->pinnedCanPin(entry)) {
  		return false;
-@@ -429,6 +431,11 @@ bool PinnedLimitReached(
+@@ -438,6 +440,11 @@ bool PinnedLimitReached(
  		owner->setChatPinned(wasted, FilterId(), false);
  		owner->setChatPinned(history, FilterId(), true);
  		history->session().api().savePinnedOrder(folder);
@@ -619,7 +619,7 @@ index 0000000..0000000 100644
  	} else if (folder) {
  		controller->show(Box(FolderPinsLimitBox, &history->session()));
  	} else {
-@@ -440,11 +447,19 @@ bool PinnedLimitReached(
+@@ -449,11 +456,19 @@ bool PinnedLimitReached(
  bool PinnedLimitReached(
  		not_null<Window::SessionController*> controller,
  		not_null<History*> history,
@@ -640,7 +640,7 @@ index 0000000..0000000 100644
  	controller->show(
  		Box(FilterPinsLimitBox, &history->session(), filterId));
  	return true;
-@@ -459,7 +474,7 @@ void TogglePinnedThread(
+@@ -468,7 +483,7 @@ void TogglePinnedThread(
  	}
  	const auto owner = &entry->owner();
  	const auto isPinned = !entry->isPinnedDialog(FilterId());
@@ -649,7 +649,7 @@ index 0000000..0000000 100644
  		return;
  	}
  
-@@ -586,7 +601,7 @@ void Filler::addTogglePin() {
+@@ -597,7 +612,7 @@ void Filler::addTogglePin() {
  		return;
  	}
  	const auto pinText = [=] {
@@ -658,7 +658,7 @@ index 0000000..0000000 100644
  			? tr::lng_context_unpin_from_top(tr::now)
  			: tr::lng_context_pin_to_top(tr::now);
  	};
-@@ -599,7 +614,7 @@ void Filler::addTogglePin() {
+@@ -610,7 +625,7 @@ void Filler::addTogglePin() {
  	_addAction(
  		pinText(),
  		pinToggle,
@@ -667,7 +667,7 @@ index 0000000..0000000 100644
  			? &st::menuIconUnpin
  			: &st::menuIconPin));
  }
-@@ -4838,6 +4853,15 @@ void TogglePinnedThread(
+@@ -4744,6 +4759,15 @@ void TogglePinnedThread(
  		not_null<Dialogs::Entry*> entry,
  		FilterId filterId,
  		Fn<void()> onToggled) {
@@ -683,7 +683,7 @@ index 0000000..0000000 100644
  	if (!filterId) {
  		return TogglePinnedThread(controller, entry, onToggled);
  	}
-@@ -4857,7 +4881,7 @@ void TogglePinnedThread(
+@@ -4763,7 +4787,7 @@ void TogglePinnedThread(
  	}
  
  	const auto isPinned = !history->isPinnedDialog(filterId);

@@ -16,7 +16,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -656,6 +656,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -666,6 +666,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_story_alert_text" = "Ghost mode is not hiding this view. Open the story anyway?";
  "lng_entiny_story_alert_open" = "Open";
  "lng_entiny_ghost_read_on_send" = "Mark as read when sending a message";
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
  "lng_entiny_strip_tracking" = "Remove link tracking parameters";
  "lng_entiny_confirm_reaction" = "Confirm reactions in groups you are not in";
  "lng_entiny_confirm_reaction_text" = "You have not joined this group. Send the reaction?";
-@@ -10250,6 +10251,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10696,6 +10697,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ghost_chat_overrides" = "Override read receipts, typing and anonymous live joins per chat from the chat or profile menu.";
  "lng_entiny_desc_ghost_live_anonymous" = "Join a live stream or voice chat as an available channel or group identity instead of yourself.";
  "lng_entiny_desc_ghost_live_fallback" = "Choose what to do when a live stream or voice chat cannot hide your identity: ask, join as yourself, or skip.";
@@ -36,14 +36,14 @@ diff --git a/Telegram/SourceFiles/data/data_forum_topic.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_forum_topic.cpp
 +++ b/Telegram/SourceFiles/data/data_forum_topic.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "dialogs/dialogs_main_list.h"
- #include "dialogs/ui/dialogs_layout.h"
+ #include "history/view/history_view_item_preview.h"
+ #include "history/view/history_view_list_widget.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "entiny/groups/entiny_hidden_topics.h"
- #include "apiwrap.h"
- #include "api/api_unread_things.h"
+ #include "history/history.h"
+ #include "history/history_item.h"
 @@ -433,6 +434,7 @@ void ForumTopic::applyTopic(const MTPDforumTopic &data) {
  		unreadMentions().setCount(data.vunread_mentions_count().v);
  		unreadReactions().setCount(data.vunread_reactions_count().v);
@@ -129,7 +129,7 @@ diff --git a/Telegram/SourceFiles/data/data_saved_sublist.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_saved_sublist.cpp
 +++ b/Telegram/SourceFiles/data/data_saved_sublist.cpp
-@@ -616,6 +616,11 @@ void SavedSublist::readTill(
+@@ -618,6 +618,11 @@ void SavedSublist::readTill(
  	if (!IsServerMsgId(tillId)) {
  		return;
  	}
@@ -152,16 +152,16 @@ index 0000000..0000000 100644
 +#include "entiny/ghost/entiny_ghost.h"
  #include "entiny/chats/entiny_text_cleaner.h"
  
- #include "history/view/history_view_element.h"
-@@ -2315,6 +2316,7 @@ void History::inboxRead(MsgId upTo, std::optional<int> stillUnread) {
+ #include "api/api_ai_compose_styles.h"
+@@ -2356,6 +2357,7 @@ void History::inboxRead(MsgId upTo, std::optional<int> stillUnread) {
  
  	_firstUnreadView = nullptr;
- 	Core::App().notifications().clearIncomingFromHistory(this);
+ 	Core::App().notifications().clearIncomingFromHistory(this, upTo);
 +	Entiny::Ghost::PreserveHistoryRead(this);
  }
  
  void History::inboxRead(not_null<const HistoryItem*> wasRead) {
-@@ -3573,6 +3575,7 @@ void History::applyDialog(
+@@ -3654,6 +3656,7 @@ void History::applyDialog(
  	session().changes().historyUpdated(
  		this,
  		Data::HistoryUpdate::Flag::UnreadPollVotes);
@@ -169,8 +169,8 @@ index 0000000..0000000 100644
  	if (const auto channel = peer->asChannel()) {
  		if (const auto pts = data.vpts()) {
  			channel->ptsReceived(pts->v);
-@@ -3713,6 +3716,7 @@ void History::applyDialogFields(
- 		setInboxReadTill(maxInboxRead);
+@@ -3798,6 +3801,7 @@ void History::applyDialogFields(
+ 		}
  	}
  	setOutboxReadTill(maxOutboxRead);
 +	Entiny::Ghost::PreserveHistoryRead(this);

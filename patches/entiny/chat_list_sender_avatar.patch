@@ -7,22 +7,22 @@ Subject: paint the sender avatar next to group previews in the chat list
  .../dialogs/dialogs_inner_widget.cpp          | 56 +++++++++++++++++++
  .../dialogs/dialogs_inner_widget.h            |  1 +
  .../SourceFiles/dialogs/ui/dialogs_layout.cpp |  7 +++
- .../SourceFiles/dialogs/ui/dialogs_layout.h   |  8 +++
- 4 files changed, 72 insertions(+)
+ .../SourceFiles/dialogs/ui/dialogs_layout.h   |  7 +++
+ 4 files changed, 71 insertions(+)
 
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -67,6 +67,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
- #include "data/stickers/data_stickers.h"
- #include "data/data_send_action.h"
+@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history.h"
+ #include "history/history_item.h"
+ #include "history/history_item_helpers.h"
 +#include "entiny/chats/entiny_sender_avatar.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/search/entiny_open_by_id.h"
- #include "base/call_delayed.h"
-@@ -433,6 +434,22 @@ InnerWidget::InnerWidget(
+ #include "lottie/lottie_icon.h"
+@@ -511,6 +512,22 @@ InnerWidget::InnerWidget(
  		update();
  	}, lifetime());
  
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
  	rpl::merge(
  		session().data().chatsFilters().changed(),
  		session().data().chatsFilters().tagsEnabledChanges() | rpl::to_empty,
-@@ -529,10 +546,19 @@ InnerWidget::InnerWidget(
+@@ -609,10 +626,19 @@ InnerWidget::InnerWidget(
  		UpdateFlag::Name
  		| UpdateFlag::Photo
  		| UpdateFlag::IsContact
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
  		if (update.flags
  			& (UpdateFlag::Name
  				| UpdateFlag::Photo
-@@ -576,6 +602,16 @@ InnerWidget::InnerWidget(
+@@ -670,6 +696,16 @@ InnerWidget::InnerWidget(
  		refreshDialogRow({ update.item->history(), update.item->fullId() });
  	}, lifetime());
  
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
  	session().changes().entryUpdates(
  		Data::EntryUpdate::Flag::Repaint
  		| Data::EntryUpdate::Flag::Height
-@@ -1190,6 +1226,24 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1317,6 +1353,24 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  			? &st::forumDialogRow
  			: _st.get();
  
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
  		const auto videoUserpic = validateVideoUserpic(row);
  		const auto cacheRatio = style::DevicePixelRatio();
  		const auto cacheKey = RowsCacheKey(row->entry());
-@@ -1199,7 +1253,9 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1326,7 +1380,9 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  			: _chatPreviewRow.key
  			? (row->key() == _chatPreviewRow.key)
  			: selected;
@@ -121,7 +121,7 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
-@@ -665,6 +665,7 @@ private:
+@@ -673,6 +673,7 @@ private:
  	std::vector<std::unique_ptr<CollapsedRow>> _collapsedRows;
  	not_null<const style::DialogRow*> _st;
  	mutable std::unique_ptr<Ui::TopicJumpCache> _topicJumpCache;
@@ -133,15 +133,15 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/Sourc
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -27,6 +27,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "dialogs/dialogs_three_state_icon.h"
- #include "dialogs/dialogs_quick_action.h"
- #include "dialogs/ui/dialogs_video_userpic.h"
+ #include "history/view/history_view_item_preview.h"
+ #include "history/view/history_view_send_action.h"
 +#include "entiny/chats/entiny_sender_avatar.h"
  #include "entiny/config/entiny_config.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -1291,6 +1292,12 @@ void RowPainter::Paint(
+@@ -1308,6 +1309,12 @@ void RowPainter::Paint(
  			if ((forum || monoforum) && !plain) {
  				rect.setHeight(context.st->topicsHeight + rect.height());
  			}
@@ -158,20 +158,19 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.h b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.h
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.h
-@@ -10,6 +10,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/dialogs_quick_action_context.h"
+@@ -11,6 +11,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/cached_round_corners.h"
  
+ class QPainter;
 +class HistoryItem;
 +
 +namespace Ui {
 +struct PeerUserpicView;
 +} // namespace Ui
-+
+ 
  namespace style {
  struct DialogRow;
- struct VerifiedBadge;
-@@ -77,6 +83,8 @@ struct PaintContext {
+@@ -79,6 +84,8 @@ struct PaintContext {
  	bool narrow = false;
  	bool displayUnreadInfo = false;
  	bool insideCommunity = false;

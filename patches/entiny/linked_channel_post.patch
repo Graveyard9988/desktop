@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -819,6 +819,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -829,6 +829,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
  "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
  "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
-@@ -10343,8 +10344,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10789,8 +10790,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_keep_removed_chats" = "When a group or channel removes or bans you, the chat and its loaded messages stay on this device to read.";
  "lng_entiny_desc_keep_reply_position" = "Keep your reading position when there are unread messages below.";
  "lng_entiny_desc_keep_screen_on_recording" = "Prevents the screen from turning off while recording a voice or round video message.";

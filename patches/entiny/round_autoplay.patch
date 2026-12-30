@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10190,6 +10190,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10636,6 +10636,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_full_wipe_action" = "Clear and restart";
  "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
  "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";
  "lng_entiny_message_calculator" = "Calculator in messages";
  "lng_entiny_phone_country" = "Show country under visible phone numbers";
-@@ -10341,6 +10342,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10787,6 +10788,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_disable_chat_themes" = "Ignore custom per-chat themes and wallpapers set by other users.";
  "lng_entiny_desc_disable_deleted_replies" = "Prevents replying to or quoting locally kept deleted messages, clears the reply bar if a message is deleted while composing, and strips the reply before sending.";
  "lng_entiny_desc_disable_round_mirror" = "Turns off horizontal mirroring in round video previews and recordings.";
@@ -32,7 +32,7 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -593,6 +593,9 @@ bool Gif::autoplayEnabled() const {
+@@ -635,6 +635,9 @@ bool Gif::autoplayEnabled() const {
  		return false;
  	} else if (_realParent->isSponsored()) {
  		return true;

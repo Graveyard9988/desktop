@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1040,6 +1040,8 @@ PRIVATE
+@@ -1222,6 +1222,8 @@ PRIVATE
      entiny/datacenter/entiny_datacenter.h
      entiny/deleted/entiny_deleted.cpp
      entiny/deleted/entiny_deleted.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -500,6 +500,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -510,6 +510,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_quote_protected" = "Quote protected messages in other chats";
  "lng_entiny_quote_to_chat" = "Quote in another chat";
  "lng_entiny_keep_deleted" = "Keep deleted messages";
@@ -43,15 +43,15 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/phone_click_handler.h"
- #include "data/data_chat_participant_status.h"
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "dialogs/ui/dialogs_video_userpic.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/edits/entiny_edits.h"
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/history_item_helpers.h"
-@@ -3913,6 +3914,13 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ #include "history/view/controls/history_view_draft_options.h"
+@@ -3956,6 +3957,13 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				: HistoryView::SelectedQuote()));
  	}
  
@@ -69,23 +69,23 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_sensitive_content.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/edits/entiny_edits.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "lang/lang_keys.h"
- #include "calls/calls_instance.h" // Core::App().calls().joinGroupCall.
-@@ -2088,6 +2089,7 @@ void HistoryItem::returnSavedMedia() {
+ #include "api/api_text_entities.h"
+ #include "api/api_transcribes.h"
+@@ -2106,6 +2107,7 @@ void HistoryItem::returnSavedMedia() {
  	_media = std::move(data->media);
- 	setText(data->text);
+ 	setTextOrTranscription(data->text, data->transcription);
  	clearSavedMedia();
 +	::Entiny::Edits::Restored(this);
  	if (wasGrouped) {
  		history()->owner().groups().refreshMessage(this, true);
  	} else {
-@@ -2448,6 +2450,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+@@ -2474,6 +2476,7 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
  		return;
  	}
  	history()->session().ephemeralMessages().revertAnchored(this);
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
  
  	int keyboardTop = -1;
  	//if (!pendingResize()) {// #TODO edit bot message
-@@ -2611,6 +2614,8 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
+@@ -2646,6 +2649,8 @@ void HistoryItem::applyEdition(HistoryMessageEdition &&edition) {
  		history()->owner().groups().unregisterMessage(this);
  	}
  
@@ -117,7 +117,7 @@ index 0000000..0000000 100644
  namespace Ui {
  struct ColorCollectible;
  } // namespace Ui
-@@ -686,6 +690,7 @@ public:
+@@ -692,6 +696,7 @@ public:
  	[[nodiscard]] QString fromRank() const;
  
  	MsgId id;
@@ -129,15 +129,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_local_hide.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/edits/entiny_edits.h"
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/view/history_view_list_widget.h"
-@@ -1957,6 +1958,13 @@ void FillContextMenuItems(
+ #include "boxes/delete_messages_box.h"
+@@ -2054,6 +2055,13 @@ void FillContextMenuItems(
  			request.item);
  	}
  
@@ -148,6 +148,6 @@ index 0000000..0000000 100644
 +			request.item);
 +	}
 +
- 	const auto wasAmount = result->actions().size();
+ 	const auto wasAmount = result->items().size();
  	if (const auto textItem = view ? view->textItem() : item) {
  		AddEmojiPacksAction(

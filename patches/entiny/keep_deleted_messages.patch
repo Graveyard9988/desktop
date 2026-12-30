@@ -13,16 +13,16 @@ Subject: keep loaded messages that were deleted on the server until restart or h
  Telegram/SourceFiles/history/history_item.cpp | 30 +++++++++++++++++--
  Telegram/SourceFiles/history/history_item.h   |  1 +
  .../history/view/history_view_bottom_info.cpp |  7 +++++
- .../history/view/history_view_bottom_info.h   |  1 +
+ .../history/view/history_view_bottom_info.h   |  3 +-
  .../view/history_view_context_menu.cpp        |  1 +
  .../payments/payments_reaction_process.cpp    |  3 +-
- 12 files changed, 58 insertions(+), 6 deletions(-)
+ 12 files changed, 59 insertions(+), 7 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1038,6 +1038,8 @@ PRIVATE
+@@ -1220,6 +1220,8 @@ PRIVATE
      entiny/confirm/entiny_confirm.h
      entiny/datacenter/entiny_datacenter.cpp
      entiny/datacenter/entiny_datacenter.h
@@ -35,7 +35,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -499,6 +499,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -509,6 +509,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_save_any_story" = "Save any story";
  "lng_entiny_quote_protected" = "Quote protected messages in other chats";
  "lng_entiny_quote_to_chat" = "Quote in another chat";
@@ -47,15 +47,15 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -1029,7 +1029,7 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
+@@ -1059,7 +1059,7 @@ void Histories::deleteMessages(const MessageIdsList &ids, bool revoke) {
  				continue;
  			}
  			remove.push_back(item);
 -			if (item->isRegular()) {
 +			if (item->isRegular() && !item->entinyDeleted) {
+ 				history->rememberDeletedMessage(itemId.msg);
  				idsByPeer[history].push_back(MTP_int(itemId.msg));
  			}
- 		}
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
@@ -65,10 +65,10 @@ index 0000000..0000000 100644
  
  #include "entiny/config/entiny_config.h"
 +#include "entiny/deleted/entiny_deleted.h"
- #include "main/main_session.h"
- #include "main/main_session_settings.h"
- #include "main/main_app_config.h"
-@@ -3413,6 +3414,7 @@ void Session::processMessagesDeleted(
+ #include "api/api_bot.h"
+ #include "api/api_chat_participants.h"
+ #include "api/api_premium.h"
+@@ -3530,6 +3531,7 @@ void Session::processMessagesDeleted(
  			affected->unknownMessageDeleted(messageId.v);
  		}
  	}
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
  	if (!toDestroy.empty()) {
  		notifyItemsAboutToBeDestroyed(toDestroy);
  		for (const auto &item : toDestroy) {
-@@ -3437,6 +3439,7 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
+@@ -3554,6 +3556,7 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
  			historiesToCheck.emplace(history);
  		}
  	}
@@ -88,15 +88,15 @@ diff --git a/Telegram/SourceFiles/history/history.cpp b/Telegram/SourceFiles/his
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history.cpp
 +++ b/Telegram/SourceFiles/history/history.cpp
-@@ -277,6 +277,7 @@ void History::itemVanished(not_null<HistoryItem*> item) {
+@@ -286,6 +286,7 @@ void History::itemVanished(not_null<HistoryItem*> item) {
  		clearLastKeyboard();
  	}
  	if ((!item->out() || item->isPost())
 +		&& !item->entinyDeleted
  		&& item->unread(this)
  		&& unreadCount() > 0) {
- 		setUnreadCount(unreadCount() - 1);
-@@ -2208,6 +2209,7 @@ std::optional<int> History::countStillUnreadLocal(MsgId readTillId) const {
+ 		setUnreadCount(unreadCount() - 1, item->id);
+@@ -2246,6 +2247,7 @@ std::optional<int> History::countStillUnreadLocal(MsgId readTillId) const {
  				for (const auto &message : block->messages) {
  					const auto item = message->data();
  					if (!item->isRegular()
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
  						|| (item->out() && !item->isFromScheduled())) {
  						continue;
  					} else if (item->id > readTillId) {
-@@ -2242,7 +2244,7 @@ std::optional<int> History::countStillUnreadLocal(MsgId readTillId) const {
+@@ -2280,7 +2282,7 @@ std::optional<int> History::countStillUnreadLocal(MsgId readTillId) const {
  			if (item->isRegular()) {
  				if (item->id <= readTillId) {
  					return result;
@@ -113,7 +113,7 @@ index 0000000..0000000 100644
  					++result;
  				}
  			}
-@@ -2263,6 +2265,7 @@ std::optional<int> History::countStillUnreadLocalFromMessages(
+@@ -2301,6 +2303,7 @@ std::optional<int> History::countStillUnreadLocalFromMessages(
  		const auto item = owner().message(peer->id, id);
  		return item
  			&& item->isRegular()
@@ -121,7 +121,7 @@ index 0000000..0000000 100644
  			&& !item->out();
  	});
  }
-@@ -4475,6 +4478,11 @@ void History::clear(ClearType type, bool markEmpty) {
+@@ -4563,6 +4566,11 @@ void History::clear(ClearType type, bool markEmpty) {
  				local.push_back(item);
  			}
  		}
@@ -137,7 +137,7 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -6640,6 +6640,9 @@ auto HistoryInner::DelegateMixin()
+@@ -6714,6 +6714,9 @@ auto HistoryInner::DelegateMixin()
  }
  
  bool CanSendReply(not_null<const HistoryItem*> item) {
@@ -151,7 +151,7 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -3283,7 +3283,7 @@ void HistoryItem::indexAsNewItem() {
+@@ -3340,7 +3340,7 @@ void HistoryItem::indexAsNewItem() {
  }
  
  void HistoryItem::addToSharedMediaIndex() {
@@ -160,7 +160,7 @@ index 0000000..0000000 100644
  		if (const auto types = sharedMediaTypes()) {
  			_history->session().storage().add(Storage::SharedMediaAddNew(
  				_history->peer->id,
-@@ -3305,7 +3305,7 @@ void HistoryItem::addToSharedMediaIndex() {
+@@ -3362,7 +3362,7 @@ void HistoryItem::addToSharedMediaIndex() {
  }
  
  void HistoryItem::removeFromSharedMediaIndex() {
@@ -169,7 +169,7 @@ index 0000000..0000000 100644
  		if (const auto types = sharedMediaTypes()) {
  			_history->session().storage().remove(
  				Storage::SharedMediaRemoveOne(
-@@ -3424,7 +3424,7 @@ void HistoryItem::setRealId(MsgId newId) {
+@@ -3481,7 +3481,7 @@ void HistoryItem::setRealId(MsgId newId) {
  }
  
  bool HistoryItem::canPin() const {
@@ -178,7 +178,7 @@ index 0000000..0000000 100644
  		return false;
  	} else if (const auto m = media(); m && m->call()) {
  		return false;
-@@ -3446,6 +3446,9 @@ bool HistoryItem::allowsReschedule() const {
+@@ -3503,6 +3503,9 @@ bool HistoryItem::allowsReschedule() const {
  }
  
  bool HistoryItem::allowsForward() const {
@@ -188,7 +188,7 @@ index 0000000..0000000 100644
  	return !isService()
  		&& (isRegular() || isEphemeral())
  		&& !forbidsForward()
-@@ -3482,6 +3485,9 @@ bool HistoryItem::allowsEditMedia() const {
+@@ -3539,6 +3542,9 @@ bool HistoryItem::allowsEditMedia() const {
  }
  
  bool HistoryItem::canBeEdited() const {
@@ -198,7 +198,7 @@ index 0000000..0000000 100644
  	if ((!isRegular()
  			&& !isScheduled()
  			&& !isBusinessShortcut()
-@@ -3543,6 +3549,9 @@ bool HistoryItem::allowsMediaDownloadControls() const {
+@@ -3600,6 +3606,9 @@ bool HistoryItem::allowsMediaDownloadControls() const {
  }
  
  bool HistoryItem::canDelete() const {
@@ -207,8 +207,8 @@ index 0000000..0000000 100644
 +	}
  	if (isSponsored()) {
  		return false;
- 	} else if (isEphemeral()) {
-@@ -3579,6 +3588,9 @@ bool HistoryItem::canDelete() const {
+ 	} else if (isSending()
+@@ -3639,6 +3648,9 @@ bool HistoryItem::canDelete() const {
  }
  
  bool HistoryItem::canDeleteForEveryone(TimeId now) const {
@@ -218,7 +218,7 @@ index 0000000..0000000 100644
  	const auto peer = _history->peer;
  	const auto &config = _history->session().serverConfig();
  	const auto messageToMyself = peer->isSelf();
-@@ -3626,6 +3638,9 @@ bool HistoryItem::canBeSelected() const {
+@@ -3686,6 +3698,9 @@ bool HistoryItem::canBeSelected() const {
  }
  
  bool HistoryItem::suggestReport() const {
@@ -228,7 +228,7 @@ index 0000000..0000000 100644
  	if (out() || isService() || !isRegular() || IsAnchoredEphemeral(this)) {
  		return false;
  	} else if (_history->peer->isChannel()) {
-@@ -3826,6 +3841,9 @@ void HistoryItem::translationDone(
+@@ -3886,6 +3901,9 @@ void HistoryItem::translationDone(
  }
  
  bool HistoryItem::canReact() const {
@@ -238,7 +238,7 @@ index 0000000..0000000 100644
  	if (!isRegular()) {
  		return false;
  	} else if (::Entiny::Config::DisableSetReactions.current()
-@@ -3886,6 +3904,9 @@ void HistoryItem::toggleReaction(
+@@ -3946,6 +3964,9 @@ void HistoryItem::toggleReaction(
  		HistoryReactionSource source) {
  	Expects(!reaction.paid());
  
@@ -248,7 +248,7 @@ index 0000000..0000000 100644
  	const auto addToRecent = (source == HistoryReactionSource::Selector);
  	if (_reactions
  		&& ranges::contains(_reactions->chosen(), reaction)) {
-@@ -5575,6 +5596,9 @@ void HistoryItem::setReactions(const MTPMessageReactions *reactions) {
+@@ -5684,6 +5705,9 @@ void HistoryItem::setReactions(const MTPMessageReactions *reactions) {
  }
  
  void HistoryItem::updateReactions(const MTPMessageReactions *reactions) {
@@ -262,7 +262,7 @@ diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.h
 +++ b/Telegram/SourceFiles/history/history_item.h
-@@ -686,6 +686,7 @@ public:
+@@ -692,6 +692,7 @@ public:
  	[[nodiscard]] QString fromRank() const;
  
  	MsgId id;
@@ -274,15 +274,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_bottom_info.h"
- 
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/deleted/entiny_deleted.h"
- #include "ui/chat/message_bubble.h"
  #include "ui/chat/chat_style.h"
+ #include "ui/chat/message_bubble.h"
  #include "ui/effects/reaction_fly_animation.h"
-@@ -531,6 +532,9 @@ void BottomInfo::layoutDateText() {
+@@ -671,6 +672,9 @@ void BottomInfo::layoutDateText() {
  	auto helper = Ui::Text::CustomEmojiHelper(
  		Core::TextContext({ .session = &_reactionsOwner->session() }));
  	auto marked = TextWithEntities();
@@ -292,9 +292,9 @@ index 0000000..0000000 100644
  	if (const auto count = _data.stars) {
  		marked.append(
  			Ui::Text::IconEmoji(&st::starIconEmojiSmall)
-@@ -707,6 +711,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
- 	if (IsAnchoredEphemeral(item)) {
- 		result.flags |= Flag::Updated;
+@@ -840,6 +844,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
+ 			}
+ 		}
  	}
 +	if (::Entiny::Deleted::ShowsMark(item)) {
 +		result.flags |= Flag::EntinyDeleted;
@@ -306,11 +306,20 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.h b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.h
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.h
-@@ -48,6 +48,7 @@ public:
- 			Ephemeral      = 0x1000,
+@@ -35,7 +35,7 @@ struct TextState;
+ class BottomInfo final : public Object {
+ public:
+ 	struct Data {
+-		enum class Flag : uint16 {
++		enum class Flag : uint32 {
+ 			Edited         = 0x001,
+ 			OutLayout      = 0x002,
+ 			Sending        = 0x004,
+@@ -52,6 +52,7 @@ public:
  			Updated        = 0x2000,
  			FullDate       = 0x4000,
-+			EntinyDeleted  = 0x8000,
+ 			NameLine       = 0x8000,
++			EntinyDeleted  = 0x10000,
  			//Unread, // We don't want to pass and update it in Date for now.
  		};
  		friend inline constexpr bool is_flag_type(Flag) { return true; };
@@ -318,10 +327,10 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -836,6 +836,7 @@ bool AddReplyToMessageAction(
+@@ -833,6 +833,7 @@ bool AddReplyToMessageAction(
+ 	const auto peer = item ? item->history()->peer.get() : nullptr;
  	if (!item
- 		|| (!item->isRegular() && !CanReplyToEphemeral(item))
- 		|| IsAnchoredEphemeral(item)
+ 		|| !CanReplyToItem(item)
 +		|| item->entinyDeleted
  		|| (context != Context::History
  			&& context != Context::Replies
@@ -330,7 +339,7 @@ diff --git a/Telegram/SourceFiles/payments/payments_reaction_process.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/payments/payments_reaction_process.cpp
 +++ b/Telegram/SourceFiles/payments/payments_reaction_process.cpp
-@@ -104,7 +104,8 @@ void TryAddingPaidReaction(
+@@ -102,7 +102,8 @@ void TryAddingPaidReaction(
  		std::optional<PeerId> shownPeer,
  		std::shared_ptr<Main::SessionShow> show,
  		Fn<void(bool)> finished) {

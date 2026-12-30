@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1044,6 +1044,8 @@ PRIVATE
+@@ -1226,6 +1226,8 @@ PRIVATE
      entiny/edits/entiny_edits.h
      entiny/ghost/entiny_ghost.cpp
      entiny/ghost/entiny_ghost.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -503,6 +503,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -513,6 +513,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_keep_edit_history" = "Keep edit history";
  "lng_entiny_edit_history" = "Edit history";
  "lng_entiny_edit_history_no_text" = "No text";
@@ -40,15 +40,15 @@ diff --git a/Telegram/SourceFiles/window/window_controller.cpp b/Telegram/Source
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_controller.cpp
 +++ b/Telegram/SourceFiles/window/window_controller.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_updates.h"
- #include "core/application.h"
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "core/click_handler_types.h"
+ #include "data/components/promo_suggestions.h"
+ #include "data/data_thread.h"
 +#include "entiny/ghost/entiny_story_alert.h"
  #include "export/export_manager.h"
- #include "ui/platform/ui_platform_window.h"
- #include "platform/platform_window_title.h"
-@@ -645,6 +646,9 @@ Window::Columns &Controller::columns() const {
+ #include "intro/intro_widget.h"
+ #include "lang/lang_hardcoded.h"
+@@ -675,6 +676,9 @@ Window::Columns &Controller::columns() const {
  }
  
  void Controller::openInMediaView(Media::View::OpenRequest &&request) {

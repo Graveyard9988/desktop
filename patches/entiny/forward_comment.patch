@@ -6,15 +6,15 @@ Subject: place comments after forwarded messages.
 ---
  Telegram/CMakeLists.txt                  |  2 ++
  Telegram/Resources/langs/lang.strings    |  2 ++
- Telegram/SourceFiles/apiwrap.cpp         | 13 ++++++++-
- Telegram/SourceFiles/boxes/share_box.cpp | 35 ++++++++++++++++++++++--
- 4 files changed, 49 insertions(+), 3 deletions(-)
+ Telegram/SourceFiles/apiwrap.cpp         | 13 +++++++++++-
+ Telegram/SourceFiles/boxes/share_box.cpp | 26 ++++++++++++++++++++++--
+ 4 files changed, 40 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1150,6 +1150,8 @@ PRIVATE
+@@ -1332,6 +1332,8 @@ PRIVATE
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
      entiny/chats/entiny_message_details.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -782,6 +782,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -792,6 +792,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_force_wallet" = "Force wallet availability";
  "lng_entiny_show_edit_time" = "Show edit time instead of send time";
  "lng_entiny_show_forward_time" = "Show original time in forwarded messages";
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
  "lng_entiny_mention_separator" = "Append a separator after mentions";
  "lng_entiny_mention_separator_picker" = "Separator after mention";
-@@ -10223,6 +10224,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10669,6 +10670,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_folder_groups" = "Combine folders in one tab on this device. Switch between folders or see all their chats together.";
  "lng_entiny_desc_folder_groups_manage" = "Create, edit or remove folder groups stored on this device.";
  "lng_entiny_desc_force_wallet" = "Shows the Telegram Wallet even when the app configuration marks it unavailable.";
@@ -47,16 +47,16 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "entiny/deleted/entiny_deleted.h"
  #include "entiny/premium/entiny_local_premium.h"
  #include "entiny/media/entiny_round_video.h"
 +#include "entiny/chats/entiny_forward_comment.h"
- 
- #include "api/api_authorizations.h"
  #include "api/api_attached_stickers.h"
-@@ -4927,6 +4928,14 @@ void ApiWrap::sendMessage(
- 	}
+ #include "api/api_authorizations.h"
+ #include "api/api_blocked_peers.h"
+@@ -5315,6 +5316,14 @@ void ApiWrap::sendMessage(
+ 		&& (message.webPage.cloudLink != CloudLink::Pending);
  	const auto webPageDraft = message.webPage;
  	auto isFirst = true;
 +	const auto commentAfter = ::Entiny::ForwardComment::AfterForward(
@@ -70,13 +70,13 @@ index 0000000..0000000 100644
  	while (TextUtilities::CutPart(sending, left, messageLengthLimit)
  		|| (isFirst && exactWebPage)) {
  		TextUtilities::Trim(left);
-@@ -5181,7 +5190,9 @@ void ApiWrap::sendMessage(
+@@ -5613,7 +5622,9 @@ void ApiWrap::sendMessage(
  		isFirst = false;
  	}
  
--	finishForwarding(action);
+-	finishForwarding(action, !commandOnly);
 +	if (!commentAfter) {
-+		finishForwarding(action);
++		finishForwarding(action, !commandOnly);
 +	}
  }
  
@@ -91,11 +91,11 @@ index 0000000..0000000 100644
  
 +#include "entiny/config/entiny_config.h"
  #include "api/api_premium.h"
- #include "base/call_delayed.h"
- #include "base/random.h"
-@@ -1963,6 +1964,10 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
- 		base::flat_set<mtpRequestId> requests;
- 		mtpRequestId nextRequestKey = 0;
+ #include "api/api_sending.h"
+ #include "apiwrap.h"
+@@ -2127,6 +2128,10 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
+ 	struct State final {
+ 		size_t pending = 0;
  		bool failed = false;
 +		bool commentAfter = false;
 +		TextWithTags comment;
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
  	};
  	const auto state = std::make_shared<State>();
  	return [=](
-@@ -1975,6 +1980,10 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
+@@ -2139,6 +2144,10 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
  			return; // Share clicked already.
  		}
  		state->failed = false;
@@ -115,62 +115,40 @@ index 0000000..0000000 100644
  
  		const auto items = history->owner().idsToItems(msgIds);
  		const auto existingIds = history->owner().itemsToIds(items);
-@@ -2043,12 +2052,14 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
+@@ -2193,7 +2202,18 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
+ 		state->pending = ranges.size() * result.size();
+ 		const auto finish = [=](bool success) {
+ 			state->failed |= !success;
+-			if (!--state->pending && show->valid()) {
++			if (--state->pending) {
++				return;
++			}
++			if (!state->failed && state->commentAfter) {
++				for (const auto &thread : state->commentThreads) {
++					auto message = Api::MessageToSend(
++						Api::SendAction::FromOutsideChat(thread, state->commentOptions));
++					message.textWithTags = state->comment;
++					history->session().api().sendMessage(std::move(message));
++				}
++			}
++			if (show->valid()) {
+ 				show->hideLayer();
+ 				if (!state->failed) {
+ 					ShowForwardedMessageToast(
+@@ -2220,13 +2240,15 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
  				return thread;
  			}();
  
 -			if (!comment.text.isEmpty()) {
 +			if (!comment.text.isEmpty() && !state->commentAfter) {
  				auto message = Api::MessageToSend(
- 					Api::SendAction(effectiveThread, options));
+ 					Api::SendAction::FromOutsideChat(
+ 						effectiveThread,
+ 						options));
  				message.textWithTags = comment;
- 				message.action.clearDraft = false;
  				api.sendMessage(std::move(message));
 +			} else if (!comment.text.isEmpty()) {
 +				state->commentThreads.push_back(effectiveThread);
  			}
  
  			const auto topicRootId = effectiveThread->topicRootId();
-@@ -2056,7 +2067,7 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
- 				? nullptr
- 				: thread->maybeSublistPeer();
- 			const auto fromPeer = history->peer;
--			const auto requestDone = [=](
-+			const auto requestDone = [=, &api](
- 					const MTPUpdates &updates,
- 					mtpRequestId requestKey) {
- 				if (showRecentForwardsToSelf) {
-@@ -2068,6 +2079,17 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
- 				}
- 				state->requests.remove(requestKey);
- 				if (state->requests.empty()) {
-+					if (!state->failed && state->commentAfter) {
-+						for (const auto &thread : state->commentThreads) {
-+							auto message = Api::MessageToSend(
-+								Api::SendAction(
-+									thread,
-+									state->commentOptions));
-+							message.textWithTags = state->comment;
-+							message.action.clearDraft = false;
-+							api.sendMessage(std::move(message));
-+						}
-+					}
- 					if (show->valid()) {
- 						show->hideLayer();
- 						if (!state->failed) {
-@@ -2192,6 +2214,15 @@ ShareBox::SubmitCallback ShareBox::DefaultForwardCallback(
- 			}
- 		}
- 		if (state->requests.empty()) {
-+			if (state->commentAfter && !state->comment.text.isEmpty()) {
-+				for (const auto &thread : state->commentThreads) {
-+					auto message = Api::MessageToSend(
-+						Api::SendAction(thread, state->commentOptions));
-+					message.textWithTags = state->comment;
-+					message.action.clearDraft = false;
-+					api.sendMessage(std::move(message));
-+				}
-+			}
- 			if (show->valid()) {
- 				show->hideLayer();
- 				ShowForwardedMessageToast(

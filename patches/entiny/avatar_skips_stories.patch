@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -486,6 +486,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -496,6 +496,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_show_mutual_contacts" = "Mark mutual contacts in profiles";
  "lng_entiny_mutual_contact" = "mutual contact";
  "lng_entiny_save_view_once" = "Keep and save view-once media";
@@ -26,15 +26,15 @@ diff --git a/Telegram/SourceFiles/boxes/peer_list_controllers.cpp b/Telegram/Sou
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/peer_list_controllers.cpp
 +++ b/Telegram/SourceFiles/boxes/peer_list_controllers.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_premium.h" // MessageMoneyRestriction.
- #include "base/random.h"
- #include "boxes/filters/edit_filter_chats_list.h"
+@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_forum.h"
+ #include "data/data_forum_topic.h"
+ #include "data/data_histories.h"
 +#include "entiny/config/entiny_config.h"
- #include "settings/settings_common.h"
- #include "settings/sections/settings_premium.h"
- #include "ui/boxes/confirm_box.h"
-@@ -561,6 +562,9 @@ void PeerListStories::process(not_null<PeerListRow*> row) {
+ #include "data/data_peer_values.h"
+ #include "data/data_saved_messages.h"
+ #include "data/data_saved_sublist.h"
+@@ -618,6 +619,9 @@ void PeerListStories::process(not_null<PeerListRow*> row) {
  }
  
  bool PeerListStories::handleClick(not_null<PeerData*> peer) {
@@ -49,14 +49,14 @@ index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_widget.cpp
 @@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/chat_search_in.h"
- #include "dialogs/ui/dialogs_bottom_button.h"
- #include "dialogs/ui/dialogs_stories_content.h"
+ #include "base/qt/qt_key_modifiers.h"
+ #include "base/call_delayed.h"
+ #include "base/options.h"
 +#include "entiny/config/entiny_config.h"
- #include "media/stories/media_stories_post.h"
- #include "dialogs/ui/dialogs_stories_list.h"
- #include "dialogs/ui/dialogs_suggestions.h"
-@@ -919,7 +920,8 @@ void Widget::chosenRow(const ChosenRow &row) {
+ #include "boxes/peers/community_box.h"
+ #include "boxes/peers/community_pending_requests_box.h"
+ #include "boxes/peers/edit_peer_requests_box.h"
+@@ -972,7 +973,8 @@ void Widget::chosenRow(const ChosenRow &row) {
  		&& row.userpicClick
  		&& (row.message.fullId.msg == ShowAtUnreadMsgId)
  		&& history->peer->hasActiveStories()
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
  		controller()->openPeerStories(history->peer->id);
  		return;
  	} else if (userpicCommunity) {
-@@ -1007,7 +1009,8 @@ void Widget::chosenRow(const ChosenRow &row) {
+@@ -1063,7 +1065,8 @@ void Widget::chosenRow(const ChosenRow &row) {
  			hideChildList();
  		}
  	} else if (const auto folder = row.key.folder()) {
@@ -80,7 +80,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
-@@ -1482,7 +1482,10 @@ Fn<void()> TopBar::setupUserpicButton(
+@@ -1513,7 +1513,10 @@ Fn<void()> TopBar::setupUserpicButton(
  		not_null<Window::SessionController*> controller) {
  	_userpicButton = base::make_unique_q<Userpic>(
  		this,
@@ -92,10 +92,10 @@ index 0000000..0000000 100644
  
  	if (_savedMessages) {
  		_userpicButton->setAttribute(Qt::WA_TransparentForMouseEvents, true);
-@@ -1570,7 +1573,9 @@ Fn<void()> TopBar::setupUserpicButton(
+@@ -1597,7 +1600,9 @@ Fn<void()> TopBar::setupUserpicButton(
+ 	};
  
- 	const auto invalidate = [=] {
- 		_userpicUniqueKey = InMemoryKey();
+ 	_refreshUserpicInteraction = [=] {
 -		const auto hasLeftButton = _peer->userpicPhotoId() || _hasStories;
 +		const auto hasLeftButton = _peer->userpicPhotoId()
 +			|| (_hasStories
@@ -103,7 +103,7 @@ index 0000000..0000000 100644
  		_userpicButton->setAttribute(
  			Qt::WA_TransparentForMouseEvents,
  			!hasLeftButton && !hasMenu());
-@@ -1848,7 +1853,8 @@ Fn<void()> TopBar::setupUserpicButton(
+@@ -1884,7 +1889,8 @@ Fn<void()> TopBar::setupUserpicButton(
  						});
  					}
  				}

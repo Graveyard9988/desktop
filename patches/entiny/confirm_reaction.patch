@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1036,6 +1036,8 @@ PRIVATE
+@@ -1218,6 +1218,8 @@ PRIVATE
      entiny/config/entiny_config.h
      entiny/confirm/entiny_confirm.cpp
      entiny/confirm/entiny_confirm.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -508,6 +508,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -518,6 +518,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_story_alert_open" = "Open";
  "lng_entiny_ghost_read_on_send" = "Mark as read when sending a message";
  "lng_entiny_strip_tracking" = "Remove link tracking parameters";
@@ -39,15 +39,15 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "api/api_sensitive_content.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/confirm/entiny_confirm_reaction.h"
  #include "entiny/edits/entiny_edits.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "lang/lang_keys.h"
-@@ -3922,6 +3923,8 @@ void HistoryItem::toggleReaction(
+ #include "api/api_text_entities.h"
+@@ -3982,6 +3983,8 @@ void HistoryItem::toggleReaction(
  		}
  	} else if (!reactionsAreTags() && !canReact()) {
  		return;

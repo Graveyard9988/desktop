@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1065,6 +1065,8 @@ PRIVATE
+@@ -1247,6 +1247,8 @@ PRIVATE
      entiny/previews/entiny_previews.h
      entiny/privacy/entiny_sign_up.cpp
      entiny/privacy/entiny_sign_up.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -548,6 +548,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -558,6 +558,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_rich_editor_button" = "Article editor button in message field";
  "lng_entiny_mention_separator" = "Add a comma after mentions";
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
@@ -38,15 +38,15 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -54,6 +54,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "dialogs/ui/dialogs_message_view.h"
+@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/history_view_item_preview.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/datacenter/entiny_datacenter.h"
 +#include "entiny/profile/entiny_linked_channel.h"
  #include "entiny/registration/entiny_registration.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -2834,6 +2835,17 @@ void DetailsFiller::buildBlocks() {
+@@ -2836,6 +2837,17 @@ void DetailsFiller::buildBlocks() {
  		_blocks.add(makeCommunityLink(_peer));
  		addCommunityHiddenNote();
  	}

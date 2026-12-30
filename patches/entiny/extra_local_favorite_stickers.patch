@@ -16,7 +16,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -696,7 +696,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -706,7 +706,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_pinned_return" = "Return after jumping to a pinned message";
  "lng_entiny_saved_media_date" = "Media date in saved file names";
  "lng_entiny_sticker_pack_zip" = "Download pack as ZIP";
@@ -43,7 +43,7 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -3424,6 +3424,7 @@ void ApiWrap::requestFavedStickers(std::optional<TimeId> now) {
+@@ -3633,6 +3633,7 @@ void ApiWrap::requestFavedStickers(std::optional<TimeId> now) {
  	_favedStickersUpdateRequest = request(MTPmessages_GetFavedStickers(
  		MTP_long(now ? Api::CountFavedStickersHash(_session) : 0)
  	)).done([=](const MTPmessages_FavedStickers &result) {
@@ -62,9 +62,9 @@ index 0000000..0000000 100644
 +#include "entiny/stickers/entiny_saved_gifs.h"
 +#include "entiny/config/entiny_config.h"
  
- #include "base/options.h"
- #include "base/timer_rpl.h"
-@@ -384,7 +386,8 @@ StickersListWidget::StickersListWidget(
+ #include "api/api_premium.h"
+ #include "api/api_toggling_media.h" // Api::ToggleFavedSticker
+@@ -406,7 +408,8 @@ StickersListWidget::StickersListWidget(
  	} else {
  		rpl::merge(
  			Data::AmPremiumValue(&session()) | rpl::to_empty,
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
  		) | rpl::on_next([=] {
  			refreshStickers();
  		}, lifetime());
-@@ -3433,7 +3436,9 @@ void StickersListWidget::removeFavedSticker(int section, int index) {
+@@ -3469,7 +3472,9 @@ void StickersListWidget::removeFavedSticker(int section, int index) {
  	clearSelection();
  	const auto &sticker = _mySets[section].stickers[index];
  	const auto document = sticker.document;
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
  	Api::ToggleFavedSticker(
  		_show,
  		document,
-@@ -3919,14 +3924,13 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3979,14 +3984,13 @@ void StickersListWidget::refreshFavedStickers() {
  	clearSelection();
  	const auto &sets = session().data().stickers().sets();
  	const auto it = sets.find(Data::Stickers::FavedSetId);
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
  	if (elements.empty()) {
  		return;
  	}
-@@ -3936,13 +3940,15 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3996,13 +4000,15 @@ void StickersListWidget::refreshFavedStickers() {
  		(SetFlag::Official | SetFlag::Special),
  		Lang::Hard::FavedSetTitle(),
  		shortName,
@@ -127,7 +127,7 @@ diff --git a/Telegram/SourceFiles/data/stickers/data_stickers.cpp b/Telegram/Sou
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/stickers/data_stickers.cpp
 +++ b/Telegram/SourceFiles/data/stickers/data_stickers.cpp
-@@ -606,6 +606,9 @@ void Stickers::undoInstallLocally(uint64 setId) {
+@@ -818,6 +818,9 @@ void Stickers::undoInstallLocally(uint64 setId) {
  }
  
  bool Stickers::isFaved(not_null<const DocumentData*> document) const {
@@ -141,7 +141,7 @@ diff --git a/Telegram/SourceFiles/data/stickers/data_stickers.h b/Telegram/Sourc
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/stickers/data_stickers.h
 +++ b/Telegram/SourceFiles/data/stickers/data_stickers.h
-@@ -121,6 +121,12 @@ public:
+@@ -127,6 +127,12 @@ public:
  		}
  		_lastRecentAttachedUpdate = update;
  	}
@@ -154,7 +154,7 @@ index 0000000..0000000 100644
  	[[nodiscard]] bool favedUpdateNeeded(crl::time now) const {
  		return updateNeeded(_lastFavedUpdate, now);
  	}
-@@ -314,6 +320,7 @@ private:
+@@ -336,6 +342,7 @@ private:
  	crl::time _lastUpdate = 0;
  	crl::time _lastRecentUpdate = 0;
  	crl::time _lastFavedUpdate = 0;

@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1035,6 +1035,8 @@ PRIVATE
+@@ -1217,6 +1217,8 @@ PRIVATE
      entiny/lang/entiny_lang.cpp
      entiny/lang/entiny_lang.h
      entiny/lang/entiny_lang.qrc
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -456,6 +456,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -466,6 +466,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_reactions" = "Reactions on messages";
  "lng_entiny_hide_reaction_badges" = "Reaction badges";
  "lng_entiny_chats_show_spoilers" = "Show spoilers directly";
@@ -39,28 +39,28 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "dialogs/ui/dialogs_message_view.h"
- 
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "dialogs/dialogs_three_state_icon.h"
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_item_preview.h"
 +#include "entiny/previews/entiny_previews.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_item_components.h"
-@@ -145,6 +146,7 @@ bool MessageView::prepared(
+@@ -172,6 +173,7 @@ bool MessageView::prepared(
  		Data::Forum *forum,
  		Data::SavedMessages *monoforum) const {
  	return (_textCachedFor == item.get())
 +		&& (_previewHidden == ::Entiny::Previews::Hidden())
  		&& (_unreadMedia == item->isUnreadMedia())
+ 		&& (!_quoteTargetMissing || !QuoteTargetLoaded(item))
  		&& ((!forum && !monoforum)
- 			|| (_topics
-@@ -177,14 +179,19 @@ void MessageView::prepare(
- 			_topics->prepare(item->sublistPeerId(), customEmojiRepaint);
+@@ -206,14 +208,19 @@ void MessageView::prepare(
  		}
  	}
--	if (_textCachedFor == item.get()) {
-+	if (_textCachedFor == item.get()
+ 	if (_textCachedFor == item.get()
+-		&& (!_quoteTargetMissing || !QuoteTargetLoaded(item))) {
++		&& (!_quoteTargetMissing || !QuoteTargetLoaded(item))
 +		&& _previewHidden == ::Entiny::Previews::Hidden()) {
  		_unreadMedia = item->isUnreadMedia();
  		return;
@@ -76,8 +76,8 @@ index 0000000..0000000 100644
  	_leftIcon = (preview.icon == ItemPreview::Icon::ForwardedMessage)
  		? &st::dialogsMiniForward
  		: (preview.icon == ItemPreview::Icon::ReplyToStory)
-@@ -310,6 +317,16 @@ void MessageView::prepare(
- 			}).append(Text::Mid(std::move(textToCache), minFrom));
+@@ -349,6 +356,16 @@ void MessageView::prepare(
+ 			}
  		}
  	}
 +	if (_previewHidden) {
@@ -97,10 +97,10 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.h b/Telegram/S
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.h
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_message_view.h
-@@ -107,6 +107,7 @@ private:
- 	mutable QRect _lastPaintGeometry;
+@@ -109,6 +109,7 @@ private:
  	mutable bool _hasPlainLinkAtBegin = false;
  	mutable bool _unreadMedia = false;
+ 	mutable bool _quoteTargetMissing = false;
 +	mutable bool _previewHidden = false;
  
  };

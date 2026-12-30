@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9870,3 +9870,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10316,3 +10316,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_bookmark_remove" = "Remove bookmark";
  "lng_entiny_bookmark_unavailable" = "The bookmarked message is unavailable. Open the chat and try again.";
  "lng_entiny_local_badge" = "Local badge (one emoji)";
@@ -27,7 +27,7 @@ diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.cpp
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "main/main_account.h" // Account::configUpdated.
  #include "core/application.h"
  #include "core/core_settings.h"
@@ -36,14 +36,14 @@ index 0000000..0000000 100644
  #include "lang/lang_cloud_manager.h"
  #include "base/unixtime.h"
 @@ -87,6 +88,7 @@ public:
- 	// Thread safe.
- 	[[nodiscard]] QString deviceModel() const;
  	[[nodiscard]] QString systemVersion() const;
+ 	[[nodiscard]] crl::time connectTimeoutHint(DcId dcId) const;
+ 	void setConnectTimeoutHint(DcId dcId, crl::time timeout);
 +	[[nodiscard]] QString appVersionOverride() const;
  
  	// Main thread.
  	void requestConfig();
-@@ -234,6 +236,7 @@ private:
+@@ -241,6 +243,7 @@ private:
  
  	QString _deviceModelDefault;
  	QString _systemVersion;
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  
  	mutable QMutex _deviceModelMutex;
  	QString _customDeviceModel;
-@@ -340,6 +343,9 @@ Instance::Private::Private(
+@@ -352,6 +355,9 @@ Instance::Private::Private(
  
  	_deviceModelDefault = std::move(fields.deviceModel);
  	_systemVersion = std::move(fields.systemVersion);
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
  
  	_customDeviceModel = Core::App().settings().customDeviceModel();
  	Core::App().settings().customDeviceModelChanges(
-@@ -927,6 +933,9 @@ bool Instance::Private::isTestMode() const {
+@@ -953,6 +959,9 @@ bool Instance::Private::isTestMode() const {
  }
  
  QString Instance::Private::deviceModel() const {
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
  	QMutexLocker lock(&_deviceModelMutex);
  	return _customDeviceModel.isEmpty()
  		? _deviceModelDefault
-@@ -934,7 +943,11 @@ QString Instance::Private::deviceModel() const {
+@@ -960,7 +969,11 @@ QString Instance::Private::deviceModel() const {
  }
  
  QString Instance::Private::systemVersion() const {
@@ -83,9 +83,9 @@ index 0000000..0000000 100644
 +	return _deviceInfo.version;
  }
  
- void Instance::Private::unpaused() {
-@@ -2155,6 +2168,10 @@ QString Instance::systemVersion() const {
- 	return _private->systemVersion();
+ crl::time Instance::Private::connectTimeoutHint(DcId dcId) const {
+@@ -2285,6 +2298,10 @@ void Instance::setConnectTimeoutHint(DcId dcId, crl::time timeout) {
+ 	_private->setConnectTimeoutHint(dcId, timeout);
  }
  
 +QString Instance::appVersionOverride() const {
@@ -99,10 +99,10 @@ diff --git a/Telegram/SourceFiles/mtproto/mtp_instance.h b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mtproto/mtp_instance.h
 +++ b/Telegram/SourceFiles/mtproto/mtp_instance.h
-@@ -82,6 +82,7 @@ public:
- 	[[nodiscard]] bool isTestMode() const;
- 	[[nodiscard]] QString deviceModel() const;
+@@ -84,6 +84,7 @@ public:
  	[[nodiscard]] QString systemVersion() const;
+ 	[[nodiscard]] crl::time connectTimeoutHint(DcId dcId) const;
+ 	void setConnectTimeoutHint(DcId dcId, crl::time timeout);
 +	[[nodiscard]] QString appVersionOverride() const;
  
  	// Main thread.
@@ -111,7 +111,7 @@ diff --git a/Telegram/SourceFiles/mtproto/session_private.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mtproto/session_private.cpp
 +++ b/Telegram/SourceFiles/mtproto/session_private.cpp
-@@ -684,7 +684,12 @@ void SessionPrivate::tryToSend() {
+@@ -750,7 +750,12 @@ void SessionPrivate::tryToSend() {
  		const auto systemVersion = (_currentDcType == DcType::Cdn)
  			? "n/a"
  			: _instance->systemVersion();

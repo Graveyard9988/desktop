@@ -11,7 +11,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -130,7 +130,17 @@ endif()
+@@ -149,7 +149,17 @@ endif()
  target_precompile_headers(Telegram PRIVATE $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:${src_loc}/stdafx.h>)
  
  get_filename_component(entiny_changelogs "${CMAKE_CURRENT_SOURCE_DIR}/../../changelogs" ABSOLUTE)

@@ -4,29 +4,29 @@ Date: Mon, 21 Dec 2026 15:37:01 +0200
 Subject: append typed text to the previous own message through an edit, with a send separately menu item
 
 ---
- Telegram/SourceFiles/api/api_common.h                    | 2 ++
- Telegram/SourceFiles/apiwrap.cpp                         | 5 +++++
- Telegram/SourceFiles/history/history_item.h              | 6 ++++++
- Telegram/SourceFiles/history/history_widget.cpp          | 9 ++++++++-
- .../view/controls/history_view_compose_controls.cpp      | 4 ++++
- .../history/view/history_view_chat_section.cpp           | 6 +++++-
- Telegram/SourceFiles/menu/menu_send.cpp                  | 5 +++++
- Telegram/SourceFiles/menu/menu_send_details.h            | 1 +
- 8 files changed, 36 insertions(+), 2 deletions(-)
+ Telegram/SourceFiles/api/api_common.h                      | 2 ++
+ Telegram/SourceFiles/apiwrap.cpp                           | 5 +++++
+ Telegram/SourceFiles/history/history_item.h                | 6 ++++++
+ Telegram/SourceFiles/history/history_widget.cpp            | 7 +++++++
+ .../view/controls/history_view_compose_controls.cpp        | 4 ++++
+ .../SourceFiles/history/view/history_view_chat_section.cpp | 4 ++++
+ Telegram/SourceFiles/menu/menu_send.cpp                    | 5 +++++
+ Telegram/SourceFiles/menu/menu_send_details.h              | 1 +
+ 8 files changed, 34 insertions(+)
 
 diff --git a/Telegram/SourceFiles/api/api_common.h b/Telegram/SourceFiles/api/api_common.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_common.h
 +++ b/Telegram/SourceFiles/api/api_common.h
-@@ -40,6 +40,7 @@ struct SendOptions {
- 	bool welcomeTemplate = false;
+@@ -45,6 +45,7 @@ struct SendOptions {
+ 	std::optional<bool> groupEphemeralFileCommand;
  	crl::time ttlSeconds = 0;
  	SuggestOptions suggest;
 +	bool entinySendSeparately = false;
  
- 	friend inline bool operator==(
- 		const SendOptions &,
-@@ -79,6 +80,7 @@ struct MessageToSend {
+ 	[[nodiscard]] bool sendSilent() const;
+ 
+@@ -92,6 +93,7 @@ struct MessageToSend {
  	SendAction action;
  	TextWithTags textWithTags;
  	Data::WebPageDraft webPage;
@@ -38,25 +38,25 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -77,6 +77,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_history_messages.h"
+@@ -93,6 +93,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/controls/history_view_forward_panel.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/groups/entiny_hidden_topics.h"
- #include "core/core_cloud_password.h"
-@@ -4891,6 +4892,10 @@ void ApiWrap::sendMessage(
- 	).messageLengthCurrent();
+ #include "entiny/restrictions/entiny_restrictions.h"
+@@ -5276,6 +5277,10 @@ void ApiWrap::sendMessage(
+ 		: tr::marked();
+ 	auto position = 0;
  
- 	const auto exactWebPage = !message.webPage.url.isEmpty();
 +	if (message.entinyTypedText
 +		&& Entiny::TryMergeMessages(message, left, messageLengthLimit)) {
 +		return;
 +	}
- 	const auto webPageDraft = message.webPage;
- 	auto isFirst = true;
- 	while (TextUtilities::CutPart(sending, left, messageLengthLimit)
+ 	using CloudLink = Data::WebPageDraft::CloudLink;
+ 	const auto exactWebPage = !message.webPage.url.isEmpty()
+ 		&& (message.webPage.cloudLink != CloudLink::Pending);
 diff --git a/Telegram/SourceFiles/history/history_item.h b/Telegram/SourceFiles/history/history_item.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.h
@@ -72,7 +72,7 @@ index 0000000..0000000 100644
  namespace Entiny::Edits {
  struct Versions;
  } // namespace Entiny::Edits
-@@ -693,6 +697,8 @@ public:
+@@ -699,6 +703,8 @@ public:
  	MsgId id;
  	std::shared_ptr<::Entiny::Edits::Versions> entinyEdits;
  	bool entinyDeleted = false;
@@ -85,34 +85,32 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/random.h"
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/peers/edit_peer_requests_box.h"
  #include "boxes/compose_ai_box.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/chats/entiny_pinned_return.h"
  #include "entiny/confirm/entiny_confirm.h"
- #include "ui/boxes/confirm_box.h"
-@@ -6181,6 +6182,7 @@ void HistoryWidget::sendTextWithTags(
+ #include "boxes/delete_messages_box.h"
+@@ -6545,6 +6546,7 @@ void HistoryWidget::sendTextWithTags(
  
  	auto message = Api::MessageToSend(prepareSendAction(options));
  	message.textWithTags = textWithTags;
 +	message.entinyTypedText = _forwardPanel->empty();
  	if (useWebPageDraft && _preview) {
- 		message.webPage = _preview->draft();
+ 		message.webPage = _preview->draftForSend();
  	}
-@@ -6209,7 +6211,9 @@ void HistoryWidget::sendTextWithTags(
- 	const auto hasText = !message.textWithTags.text.trimmed().isEmpty();
- 
+@@ -6588,6 +6590,8 @@ void HistoryWidget::sendTextWithTags(
  	auto wasScrollBottom = std::optional<int>();
--	if (hasText && message.webPage.url.isEmpty()) {
-+	if (hasText && message.webPage.url.isEmpty()
+ 	if (hasText
+ 		&& message.webPage.url.isEmpty()
 +		&& !(message.entinyTypedText && !options.entinySendSeparately
-+			&& ::Entiny::CanMergeMessages(_history))) {
++			&& ::Entiny::CanMergeMessages(_history))
+ 		&& _list
+ 		&& !Ui::SelectionBlocksSendingAnimation(_list->inSelectionMode())) {
  		auto from = Ui::PrepareTextSending(
- 			_field,
- 			textWithTags,
-@@ -6373,6 +6377,9 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
+@@ -6758,6 +6762,9 @@ SendMenu::Details HistoryWidget::sendButtonMenuDetails() const {
  
  SendMenu::Details HistoryWidget::sendButtonDefaultDetails() const {
  	auto result = sendMenuDetails();
@@ -126,15 +124,15 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_compose_con
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_compose_controls.cpp
-@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/stickers/data_custom_emoji.h"
- #include "data/data_web_page.h"
+@@ -79,6 +79,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/controls/history_view_bot_menu_button.h"
+ #include "history/view/controls/history_view_bot_menu_hold.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/chats/entiny_merge_messages.h"
- #include "storage/storage_account.h"
- #include "api/api_forward_reply.h"
- #include "api/api_global_privacy.h"
-@@ -5061,6 +5062,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
+ #include "history/view/controls/history_view_characters_limit.h"
+ #include "history/view/controls/history_view_compose_ai_button.h"
+ #include "history/view/controls/history_view_compose_ai_rewrite.h"
+@@ -5531,6 +5532,9 @@ SendMenu::Details ComposeControls::sendButtonMenuDetails() const {
  		return SendMenu::Details();
  	}
  	auto result = sendMenuDetails();
@@ -148,15 +146,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_chat_section.h"
- 
+@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_shared_media.h"
+ #include "data/data_user.h"
  #include "entiny/restrictions/entiny_gif_as_video.h"
 +#include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/translate/entiny_draft_translation.h"
- 
  #include "entiny/chats/entiny_pinned_return.h"
-@@ -2701,6 +2702,7 @@ void ChatWidget::sendTextWithTags(
+ #include "entiny/confirm/entiny_confirm.h"
+@@ -2880,6 +2881,7 @@ void ChatWidget::sendTextWithTags(
  
  	auto message = Api::MessageToSend(prepareSendAction(options));
  	message.textWithTags = textWithTags;
@@ -164,22 +162,20 @@ index 0000000..0000000 100644
  	if (useCurrentWebPageDraft) {
  		message.webPage = _composeControls->webPageDraft();
  	}
-@@ -2750,7 +2752,9 @@ void ChatWidget::sendTextWithTags(
- 
- 	const auto field = _composeControls->fieldForMention();
- 	auto wasScrollBottom = std::optional<int>();
--	if (field && hasText && message.webPage.url.isEmpty()) {
-+	if (field && hasText && message.webPage.url.isEmpty()
+@@ -2941,6 +2943,8 @@ void ChatWidget::sendTextWithTags(
+ 	if (field
+ 		&& hasText
+ 		&& message.webPage.url.isEmpty()
 +		&& !(message.entinyTypedText && !options.entinySendSeparately
-+			&& ::Entiny::CanMergeMessages(_history))) {
++			&& ::Entiny::CanMergeMessages(_history))
+ 		&& !Ui::SelectionBlocksSendingAnimation(
+ 			_inner->elementInSelectionMode(nullptr))) {
  		auto from = Ui::PrepareTextSending(
- 			field,
- 			textWithTags,
 diff --git a/Telegram/SourceFiles/menu/menu_send.cpp b/Telegram/SourceFiles/menu/menu_send.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/menu/menu_send.cpp
 +++ b/Telegram/SourceFiles/menu/menu_send.cpp
-@@ -746,6 +746,11 @@ FillMenuResult FillSendMenu(
+@@ -856,6 +856,11 @@ FillMenuResult FillSendMenu(
  		? *iconsOverride
  		: st::defaultComposeIcons;
  
@@ -189,16 +185,16 @@ index 0000000..0000000 100644
 +			[=] { action({ Api::SendOptions{ .entinySendSeparately = true } }, details); });
 +	}
  	if (sending && type != Type::Reminder) {
- 		menu->addAction(
- 			tr::lng_send_silent_message(tr::now),
+ 		AddAlternateSendAction(
+ 			menu,
 diff --git a/Telegram/SourceFiles/menu/menu_send_details.h b/Telegram/SourceFiles/menu/menu_send_details.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/menu/menu_send_details.h
 +++ b/Telegram/SourceFiles/menu/menu_send_details.h
-@@ -63,6 +63,7 @@ struct Details {
- 	const style::EmojiPan *effectsPan = nullptr;
+@@ -71,6 +71,7 @@ struct Details {
  	bool effectAllowed = false;
  	bool replyToForward = false;
+ 	std::optional<bool> silentByDefault;
 +	bool entinySeparate = false;
  };
  

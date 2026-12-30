@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1086,6 +1086,8 @@ PRIVATE
+@@ -1268,6 +1268,8 @@ PRIVATE
      entiny/chats/entiny_forward_all.h
      entiny/chats/entiny_local_hide.cpp
      entiny/chats/entiny_local_hide.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -656,6 +656,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -666,6 +666,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_close_article_without_save" = "Close without saving";
  "lng_entiny_hide_bot_menu" = "Bot menu button";
  "lng_entiny_disable_chat_themes" = "Chat themes and wallpapers";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_folder_counters" = "Folder unread counters";
  "lng_entiny_system_folder_administrator" = "Administrator";
  "lng_entiny_system_folder_bots" = "Bots";
-@@ -10151,6 +10153,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10597,6 +10599,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_warn_link_mismatch" = "Warn about misleading links";
  "lng_entiny_link_mismatch_title" = "Check the link destination";
  "lng_entiny_confirm_bot_commands" = "Confirm before sending bot commands";
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
  "lng_entiny_desc_advanced_chat_search" = "Understands from:, type:, ext:, after: and before: in chat search, plus quoted phrases and -exclusions.";
  "lng_entiny_desc_ai_allow_insecure" = "Allows plain HTTP for providers without TLS. Use only on trusted local networks (unencrypted).";
-@@ -10171,6 +10174,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10617,6 +10620,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_call_insights" = "Open from the group call menu or by clicking the call key emojis. Shows IDs and hidden settings; peer IPs stay masked.";
  "lng_entiny_desc_channel_bottom_discuss" = "In channels with a linked discussion group, the bottom bar opens the group instead of toggling notifications.";
  "lng_entiny_desc_chat_list_sender_avatar" = "Shows a small avatar of the last sender before the message text in group chats.";
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  
-@@ -1491,6 +1492,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1506,6 +1507,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  	const auto mtop = migratedTop();
  	const auto htop = historyTop();
  	if (historyDisplayedEmpty || (mtop < 0 && htop < 0)) {
@@ -77,7 +77,7 @@ index 0000000..0000000 100644
  		return;
  	}
  
-@@ -1885,6 +1891,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+@@ -1900,6 +1906,11 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  
  	_replyButtonManager->paint(p, context);
  	_reactionsManager->paint(p, context);
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_deleted.h"
-@@ -3687,6 +3688,11 @@ void ListWidget::paintEvent(QPaintEvent *e) {
+@@ -3857,6 +3858,11 @@ void ListWidget::paintEvent(QPaintEvent *e) {
  	if (_reactionsManager) {
  		_reactionsManager->paint(p, context);
  	}
@@ -124,8 +124,8 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_chat_snowflakes.h"
  #include "entiny/ghost/entiny_ghost.h"
  
- #include "entiny/config/entiny_config.h"
-@@ -564,7 +565,13 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
+ #include "api/api_chat_participants.h"
+@@ -580,7 +581,13 @@ void TopBarWidget::paintEvent(QPaintEvent *e) {
  	if (slidingTop < 0) {
  		p.translate(0, slidingTop + st::topBarHeight);
  		paintTopBar(p);
@@ -138,4 +138,4 @@ index 0000000..0000000 100644
 +		::Entiny::Config::ActionBarSnowflakes.current());
  }
  
- void TopBarWidget::paintTopBar(Painter &p) {
+ void TopBarWidget::paintTopBar(QPainter &p) {

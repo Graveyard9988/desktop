@@ -18,9 +18,9 @@ index 0000000..0000000 100644
  #include "boxes/send_files_box.h"
 +#include "entiny/translate/entiny_draft_translation.h"
  
- #include "lang/lang_keys.h"
- #include "storage/localimageloader.h"
-@@ -755,6 +756,10 @@ SendFilesBox::SendFilesBox(QWidget*, SendFilesBoxDescriptor &&descriptor)
+ #include "base/call_delayed.h"
+ #include "base/event_filter.h"
+@@ -762,6 +763,10 @@ SendFilesBox::SendFilesBox(QWidget*, SendFilesBoxDescriptor &&descriptor)
  , _inner(
  	_scroll->setOwnedWidget(
  		object_ptr<Ui::VerticalLayout>(_scroll.data()))) {
@@ -31,7 +31,7 @@ index 0000000..0000000 100644
  	setReplyTo(descriptor.replyTo);
  	enqueueNextPrepare();
  }
-@@ -2851,7 +2856,8 @@ bool SendFilesBox::validateLength(const QString &text) const {
+@@ -2961,7 +2966,8 @@ bool SendFilesBox::validateLength(const QString &text) const {
  
  void SendFilesBox::send(
  		Api::SendOptions options,
@@ -41,13 +41,17 @@ index 0000000..0000000 100644
  	if (options.scheduled
  		&& ranges::any_of(_list.files, &Ui::PreparedFile::ttlSeconds)) {
  		showToast(tr::lng_ttl_no_schedule(tr::now));
-@@ -2871,10 +2877,25 @@ void SendFilesBox::send(
- 	}
- 	if (_preparing) {
+@@ -3021,7 +3027,7 @@ void SendFilesBox::send(
+ 			: FullMsgId();
  		_whenReadySend = [=] {
--			send(options, ctrlShiftEnter);
-+			send(options, ctrlShiftEnter, captionTranslated);
+ 			if (!privateReplyId || privateReplyId == _replyTo.messageId) {
+-				send(options, ctrlShiftEnter);
++				send(options, ctrlShiftEnter, captionTranslated);
+ 			}
  		};
+ 		return;
+@@ -3030,6 +3036,21 @@ void SendFilesBox::send(
+ 		refreshPriceTag();
  		return;
  	}
 +	if (!captionTranslated && _confirmedCallback && !_caption->isHidden()) {
@@ -67,12 +71,12 @@ index 0000000..0000000 100644
 +	}
  
  	const auto way = _sendWay.current();
- 
+ 	if (ranges::any_of(_list.files, &Ui::PreparedFile::sendAsVoice)) {
 diff --git a/Telegram/SourceFiles/boxes/send_files_box.h b/Telegram/SourceFiles/boxes/send_files_box.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.h
 +++ b/Telegram/SourceFiles/boxes/send_files_box.h
-@@ -261,7 +261,7 @@ private:
+@@ -280,7 +280,7 @@ private:
  	void preparePreview();
  	void generatePreviewFrom(int fromBlock);
  

@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1096,6 +1096,8 @@ PRIVATE
+@@ -1278,6 +1278,8 @@ PRIVATE
      entiny/chats/entiny_message_time_style.h
      entiny/chats/entiny_mention_separator.cpp
      entiny/chats/entiny_mention_separator.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -866,6 +866,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -876,6 +876,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mention_sep_space" = "Space (default)";
  "lng_entiny_mention_sep_custom" = "Custom…";
  "lng_entiny_mention_sep_hint" = "Separator text";
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_title_phone" = "Phone numbers in the chat header";
  "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
-@@ -10415,6 +10417,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10861,6 +10863,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_match_composer_text_size" = "Apply the custom message font size to the input field in new chat views.";
  "lng_entiny_desc_media_share" = "Adds Share file to the message menu. The photo or file is copied when it is ready so you can paste it into another app.";
  "lng_entiny_desc_member_messages" = "Adds View messages to the member list menu in groups.";
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_mention_separator.h"
  #include "entiny/confirm/entiny_confirm.h"
  #include "data/business/data_shortcut_messages.h"
-@@ -1724,6 +1725,22 @@ void FieldAutocomplete::Inner::mouseReleaseEvent(QMouseEvent *e) {
+@@ -1713,6 +1714,22 @@ void FieldAutocomplete::Inner::mouseReleaseEvent(QMouseEvent *e) {
  }
  
  void FieldAutocomplete::Inner::contextMenuEvent(QContextMenuEvent *e) {
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
  	if (_sel < 0 || _srows->empty() || _down >= 0) {
  		return;
  	}
-@@ -2039,7 +2056,9 @@ void InitFieldAutocomplete(
+@@ -2028,7 +2045,9 @@ void InitFieldAutocomplete(
  		const auto user = data.user;
  		const auto ctrlClick = base::IsCtrlPressed()
  			&& data.method == FieldAutocomplete::ChooseMethod::ByClick;

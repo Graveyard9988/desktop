@@ -20,7 +20,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -615,6 +615,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -625,6 +625,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
  "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
  "lng_entiny_free_translation" = "Translate whole chats without Premium";
@@ -40,9 +40,9 @@ index 0000000..0000000 100644
  #include "boxes/translate_box.h"
 +#include "lang/translate_mtproto_provider.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
- #include "boxes/translate_box_content.h"
- #include "lang/translate_provider.h"
  
+ #include "base/weak_ptr.h"
+ #include "boxes/translate_box_content.h"
 @@ -453,14 +455,24 @@ void TranslateBox(
  		TextWithEntities text,
  		bool hasCopyRestriction) {
@@ -120,14 +120,14 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp b/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp
-@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_document.h"
  #include "history/history.h"
  #include "lang/lang_keys.h"
 +#include "lang/translate_provider.h"
  #include "main/main_session.h"
  #include "settings/settings_credits_graphics.h" // CreditsEntryBoxStyleOverrides
- #include "ui/widgets/labels.h"
+ #include "ui/boxes/about_cocoon_box.h"
 @@ -486,6 +487,24 @@ void TranslateBar::showMenu(base::unique_qptr<Ui::PopupMenu> menu) {
  		&st::menuIconCancel);
  	_menu->addSeparator();
@@ -179,15 +179,14 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_translate_tracker.cp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
-@@ -18,15 +18,19 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_peer_values.h" // Data::AmPremiumValue.
+@@ -19,14 +19,18 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_session.h"
+ #include "history/view/history_view_element.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
  #include "history/history.h"
  #include "history/history_item.h"
  #include "history/history_item_components.h"
- #include "history/view/history_view_element.h"
  #include "iv/iv_rich_page.h"
  #include "lang/translate_provider.h"
 +#include "lang/translate_url_provider.h"
@@ -199,19 +198,19 @@ index 0000000..0000000 100644
  namespace HistoryView {
  namespace {
  
-@@ -40,7 +44,7 @@ constexpr auto kRequestCountLimit = 20;
- 
- TranslateTracker::TranslateTracker(not_null<History*> history)
+@@ -79,7 +83,7 @@ TranslateTracker::TranslateTracker(not_null<History*> history)
  : _history(history)
--, _provider(Ui::CreateTranslateProvider(&_history->session()))
-+, _provider(Ui::CreateTranslateProvider(&_history->session(), false))
+ , _provider(Ui::CreateTranslateProvider(
+ 	&_history->session(),
+-	[=] { return ref(); }))
++	[=] { return ref(); }, false))
  , _api(&_history->session().mtp())
+ , _shownTo(_history->translatedTo())
  , _limit(kEnoughForRecognition) {
- 	setup();
-@@ -305,17 +309,37 @@ void TranslateTracker::requestSome() {
+@@ -400,6 +404,22 @@ void TranslateTracker::requestSome() {
+ 		requestSomeRich(to, peerId);
  		return;
  	}
- 	const auto owner = &session->data();
 +	const auto useGoogle = Ui::UsesGoogleTranslate()
 +		&& _history->peer->allowsForwarding()
 +		&& std::ranges::all_of(_requested, [&](FullMsgId id) {
@@ -231,9 +230,10 @@ index 0000000..0000000 100644
  	auto requests = std::vector<Ui::TranslateProviderRequest>();
  	requests.reserve(_requested.size());
  	auto ids = std::vector<FullMsgId>();
- 	ids.reserve(_requested.size());
+@@ -408,11 +428,15 @@ void TranslateTracker::requestSome() {
+ 	sources.reserve(_requested.size());
  	for (const auto &id : _requested) {
- 		if (const auto item = owner->message(id)) {
+ 		if (const auto item = LookupTranslatable(owner, id, to)) {
 -			requests.push_back(Ui::PrepareTranslateProviderRequest(
 -				_provider.get(),
 +			auto request = Ui::PrepareTranslateProviderRequest(
@@ -247,9 +247,9 @@ index 0000000..0000000 100644
 +			}
 +			requests.push_back(std::move(request));
  			ids.push_back(id);
+ 			sources.push_back(LookupSource(item));
  		}
- 	}
-@@ -326,7 +350,7 @@ void TranslateTracker::requestSome() {
+@@ -424,7 +448,7 @@ void TranslateTracker::requestSome() {
  	}
  	_requestInProcess = true;
  	const auto requestToken = ++_requestToken;
@@ -262,13 +262,13 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_translate_tracker.h 
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_tracker.h
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_tracker.h
-@@ -62,6 +62,7 @@ private:
+@@ -75,6 +75,7 @@ private:
  
  	const not_null<History*> _history;
  	const std::unique_ptr<Ui::TranslateProvider> _provider;
 +	std::unique_ptr<Ui::TranslateProvider> _googleProvider;
  	MTP::Sender _api;
- 	rpl::variable<bool> _trackingLanguage = false;
+ 	rpl::variable<Tracking> _tracking = Tracking::None;
  	base::flat_map<FullMsgId, ItemForRecognize> _itemsForRecognize;
 diff --git a/Telegram/SourceFiles/lang/translate_provider.cpp b/Telegram/SourceFiles/lang/translate_provider.cpp
 index 0000000..0000000 100644
@@ -282,7 +282,7 @@ index 0000000..0000000 100644
  #include "history/history_item.h"
  #include "lang/translate_mtproto_provider.h"
  #include "lang/translate_url_provider.h"
-@@ -27,17 +28,29 @@ base::options::option<QString> OptionTranslateUrlTemplate({
+@@ -27,18 +28,30 @@ base::options::option<QString> OptionTranslateUrlTemplate({
  		" Supports %q text, %f source language and %t target language.",
  });
  
@@ -300,8 +300,9 @@ index 0000000..0000000 100644
 +}
 +
  std::unique_ptr<TranslateProvider> CreateTranslateProvider(
--		not_null<Main::Session*> session) {
-+		not_null<Main::Session*> session,
+ 		not_null<Main::Session*> session,
+-		Fn<QString()> ref) {
++		Fn<QString()> ref,
 +		bool allowGoogle) {
  	const auto urlTemplate = OptionTranslateUrlTemplate.value();
 -	if (!urlTemplate.isEmpty()
@@ -319,15 +320,16 @@ diff --git a/Telegram/SourceFiles/lang/translate_provider.h b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/lang/translate_provider.h
 +++ b/Telegram/SourceFiles/lang/translate_provider.h
-@@ -18,8 +18,11 @@ class Session;
+@@ -18,9 +18,12 @@ class Session;
  
  namespace Ui {
  
 +[[nodiscard]] bool UsesGoogleTranslate();
 +
  [[nodiscard]] std::unique_ptr<TranslateProvider> CreateTranslateProvider(
--	not_null<Main::Session*> session);
-+	not_null<Main::Session*> session,
+ 	not_null<Main::Session*> session,
+-	Fn<QString()> ref = nullptr);
++	Fn<QString()> ref = nullptr,
 +	bool allowGoogle = true);
  
  [[nodiscard]] TranslateProviderRequest PrepareTranslateProviderRequest(
@@ -385,7 +387,7 @@ index 0000000..0000000 100644
  [[nodiscard]] bool SkipJsonKey(const QString &key) {
  	return (key.compare(u"code"_q, Qt::CaseInsensitive) == 0);
  }
-@@ -177,8 +205,13 @@ void CollectJsonLines(
+@@ -173,8 +201,13 @@ void CollectJsonLines(
  
  class UrlTranslateProvider final : public TranslateProvider {
  public:
@@ -401,7 +403,7 @@ index 0000000..0000000 100644
  	}
  
  	[[nodiscard]] bool supportsMessageId() const override {
-@@ -189,58 +222,187 @@ public:
+@@ -185,58 +218,187 @@ public:
  			TranslateProviderRequest request,
  			LanguageId to,
  			Fn<void(TranslateProviderResult)> done) override {

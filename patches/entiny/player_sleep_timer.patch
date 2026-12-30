@@ -15,7 +15,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9815,3 +9815,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10261,3 +10261,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  // Keys finished
  "lng_entiny_short_media_position" = "Remember playback position for audio and video from 10 seconds";
@@ -27,7 +27,7 @@ diff --git a/Telegram/SourceFiles/media/player/media_player_instance.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/player/media_player_instance.cpp
 +++ b/Telegram/SourceFiles/media/player/media_player_instance.cpp
-@@ -188,6 +188,11 @@ Instance::Instance()
+@@ -197,6 +197,11 @@ Instance::Instance()
  	) | rpl::on_next([=](const AudioMsgId &audioId) {
  		handleSongUpdate(audioId);
  	}, _lifetime);
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
  
  	repeatChanges(
  		&_songData
-@@ -258,6 +263,10 @@ void Instance::setCurrent(const AudioMsgId &audioId) {
+@@ -267,6 +272,10 @@ void Instance::setCurrent(const AudioMsgId &audioId) {
  			return (check.audio() != audioId.audio())
  				|| (check.contextId() != audioId.contextId());
  		};
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
  		if (changed(data->current)
  			&& data->streamed
  			&& changed(data->streamed->id)) {
-@@ -994,6 +1003,14 @@ Streaming::PlaybackOptions Instance::streamingOptions(
+@@ -1009,6 +1018,14 @@ Streaming::PlaybackOptions Instance::streamingOptions(
  	return result;
  }
  
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
  void Instance::pause(AudioMsgId::Type type) {
  	if (const auto data = getData(type)) {
  		if (data->streamed) {
-@@ -1482,7 +1499,12 @@ void Instance::emitUpdate(AudioMsgId::Type type, CheckCallback check) {
+@@ -1521,7 +1538,12 @@ void Instance::emitUpdate(AudioMsgId::Type type, CheckCallback check) {
  		auto finished = false;
  		_updatedNotifier.fire_copy({state});
  		if (data->isPlaying && state.state == State::StoppedAtEnd) {
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
  	void stop(AudioMsgId::Type type, bool asFinished = false);
  	void playPause(AudioMsgId::Type type);
  	bool next(AudioMsgId::Type type);
-@@ -344,6 +346,8 @@ private:
+@@ -351,6 +353,8 @@ private:
  	std::optional<PlaylistContext> _pendingContext;
  	AudioMsgId _pendingContextFor;
  
@@ -118,11 +118,11 @@ index 0000000..0000000 100644
  #include "media/player/media_player_widget.h"
 +#include "entiny/config/entiny_config.h"
  
- #include "platform/platform_specific.h"
- #include "data/data_document.h"
-@@ -37,10 +38,32 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "main/main_session.h"
+ #include "core/application.h"
+ #include "core/core_settings.h"
+@@ -33,10 +34,32 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "window/window_session_controller.h"
+ 
  #include "styles/style_media_player.h"
 +#include "QtGui/QContextMenuEvent"
  

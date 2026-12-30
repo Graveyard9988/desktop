@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/settings/detailed_settings_button.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/settings/detailed_settings_button.cpp
 +++ b/Telegram/SourceFiles/settings/detailed_settings_button.cpp
-@@ -133,21 +133,12 @@ void DetailedSettingsButton::paintEvent(QPaintEvent *e) {
+@@ -134,21 +134,12 @@ void DetailedSettingsButton::paintEvent(QPaintEvent *e) {
  	p.setPen(over
  		? _style.button.textFgOver
  		: _style.button.textFg);
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
  	p.setPen(_style.description.textFg);
  	if (_descriptionHeight > 0) {
  		_description.drawLeft(
-@@ -190,7 +181,14 @@ int DetailedSettingsButton::titleTop() const {
+@@ -191,7 +182,14 @@ int DetailedSettingsButton::titleTop() const {
  }
  
  int DetailedSettingsButton::titleHeight() const {

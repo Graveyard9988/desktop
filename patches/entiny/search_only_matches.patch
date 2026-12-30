@@ -12,14 +12,14 @@ Subject: hide messages outside chat search results.
  .../controls/history_view_compose_search.h     |  3 +++
  .../history/view/history_view_chat_section.cpp | 16 ++++++++++++++++
  .../history/view/history_view_element.cpp      |  5 ++++-
- .../view/history_view_pinned_section.cpp       |  7 +++++++
- 9 files changed, 70 insertions(+), 1 deletion(-)
+ .../view/history_view_pinned_section.cpp       |  6 ++++++
+ 9 files changed, 69 insertions(+), 1 deletion(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1290,6 +1290,8 @@ PRIVATE
+@@ -1472,6 +1472,8 @@ PRIVATE
      entiny/search/entiny_advanced_search.h
      entiny/search/entiny_search_deeplink.cpp
      entiny/search/entiny_search_deeplink.h
@@ -32,7 +32,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -891,6 +891,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -901,6 +901,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_search_open_link" = "Open {link}";
  "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  "lng_entiny_search_regex" = "Regex search";
  "lng_entiny_search_case_sensitive" = "Case-sensitive search";
  "lng_entiny_user_id_not_loaded" = "This user is unknown to this account.";
-@@ -10520,6 +10521,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10966,6 +10967,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_save_view_once" = "Keeps received view-once and self-destructing media openable and lets you save them.";
  "lng_entiny_desc_saved_media_date" = "Saved photos, videos and files include the date and time the message was sent in their file names.";
  "lng_entiny_desc_search_case_sensitive" = "Matches chat search results with the exact letter case.";
@@ -52,7 +52,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -532,6 +532,18 @@ Session::Session(not_null<Main::Session*> session)
+@@ -583,6 +583,18 @@ Session::Session(not_null<Main::Session*> session)
  		}
  	}, _lifetime);
  
@@ -75,7 +75,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_attach_saved.h"
  #include "entiny/chats/entiny_inline_without_via.h"
  #include "entiny/config/entiny_config.h"
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/chats/entiny_pinned_return.h"
-@@ -7503,6 +7504,11 @@ void HistoryWidget::switchToSearch(QString query) {
+@@ -7929,6 +7930,11 @@ void HistoryWidget::switchToSearch(QString query, PeerData *from) {
  				item->fullId().msg);
  		}, _composeSearch->lifetime());
  
@@ -108,7 +108,7 @@ index 0000000..0000000 100644
  #include "api/api_messages_search_merged.h"
  #include "boxes/peer_list_box.h"
  #include "core/click_handler_types.h"
-@@ -893,6 +895,7 @@ public:
+@@ -954,6 +956,7 @@ public:
  	void setCalendarJumpHandler(Fn<void(FullMsgId, Fn<void()>)> jump);
  
  	[[nodiscard]] rpl::producer<Activation> activations() const;
@@ -116,7 +116,7 @@ index 0000000..0000000 100644
  	[[nodiscard]] rpl::producer<> destroyRequests() const;
  	[[nodiscard]] rpl::lifetime &lifetime();
  
-@@ -923,6 +926,7 @@ private:
+@@ -984,6 +987,7 @@ private:
  	Fn<void(FullMsgId, Fn<void()>)> _calendarJump;
  
  	rpl::event_stream<Activation> _activations;
@@ -124,7 +124,7 @@ index 0000000..0000000 100644
  	rpl::event_stream<> _destroyRequests;
  
  };
-@@ -977,12 +981,14 @@ ComposeSearch::Inner::Inner(
+@@ -1038,12 +1042,14 @@ ComposeSearch::Inner::Inner(
  
  		_list.controller->addItems({}, true);
  		_list.controller->setQuery(search.query);
@@ -139,7 +139,7 @@ index 0000000..0000000 100644
  	}, _topBar->lifetime());
  
  	_topBar->closeRequests(
-@@ -1007,6 +1013,7 @@ ComposeSearch::Inner::Inner(
+@@ -1068,6 +1074,7 @@ ComposeSearch::Inner::Inner(
  		if (weak) {
  			// Activating the first search result may switch the chat.
  			_list.controller->addItems(apiData.messages, true);
@@ -147,15 +147,15 @@ index 0000000..0000000 100644
  		}
  	}, _topBar->lifetime());
  
-@@ -1016,6 +1023,7 @@ ComposeSearch::Inner::Inner(
- 			_pendingJump.jumps.fire_copy(_pendingJump.data.index);
- 		}
- 		_list.controller->addItems(_apiSearch.messages().messages, false);
+@@ -1075,6 +1082,7 @@ ComposeSearch::Inner::Inner(
+ 	) | rpl::on_next([=](int from) {
+ 		const auto ids = gsl::make_span(_apiSearch.messages().messages);
+ 		_list.controller->addItems(ids.subspan(from), false);
 +		_foundIds.fire_copy(_apiSearch.messages().messages);
- 	}, _topBar->lifetime());
- 
- 	rpl::merge(
-@@ -1163,6 +1171,11 @@ rpl::producer<Activation> ComposeSearch::Inner::activations() const {
+ 		if (_pendingJump.data.token == _apiSearch.messages().nextToken) {
+ 			// Activating a search result may switch the chat.
+ 			_pendingJump.jumps.fire_copy(_pendingJump.data.index);
+@@ -1244,6 +1252,11 @@ rpl::producer<Activation> ComposeSearch::Inner::activations() const {
  	return _activations.events();
  }
  
@@ -167,7 +167,7 @@ index 0000000..0000000 100644
  rpl::producer<> ComposeSearch::Inner::destroyRequests() const {
  	return _destroyRequests.events();
  }
-@@ -1172,6 +1185,7 @@ rpl::lifetime &ComposeSearch::Inner::lifetime() {
+@@ -1253,6 +1266,7 @@ rpl::lifetime &ComposeSearch::Inner::lifetime() {
  }
  
  ComposeSearch::Inner::~Inner() {
@@ -175,7 +175,7 @@ index 0000000..0000000 100644
  }
  
  ComposeSearch::ComposeSearch(
-@@ -1219,6 +1233,10 @@ rpl::producer<ComposeSearch::Activation> ComposeSearch::activations() const {
+@@ -1300,6 +1314,10 @@ rpl::producer<ComposeSearch::Activation> ComposeSearch::activations() const {
  	return _inner->activations();
  }
  
@@ -199,7 +199,7 @@ index 0000000..0000000 100644
  namespace Dialogs {
  class Key;
  } // namespace Dialogs
-@@ -51,6 +53,7 @@ public:
+@@ -57,6 +59,7 @@ public:
  		QString query;
  	};
  	[[nodiscard]] rpl::producer<Activation> activations() const;
@@ -211,7 +211,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_attach_saved.h"
  #include "entiny/chats/entiny_inline_without_via.h"
  #include "entiny/config/entiny_config.h"
@@ -219,7 +219,7 @@ index 0000000..0000000 100644
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/translate/entiny_draft_translation.h"
  #include "entiny/plugins/entiny_runtime.h"
-@@ -6577,6 +6578,11 @@ void ChatWidget::searchInTopic() {
+@@ -7046,6 +7047,11 @@ void ChatWidget::searchInTopic() {
  			showAtPosition(activation.item->position(), {}, params);
  		}, _composeSearch->lifetime());
  
@@ -231,7 +231,7 @@ index 0000000..0000000 100644
  		_composeSearch->destroyRequests(
  		) | rpl::take(1) | rpl::on_next([=] {
  			_composeSearch = nullptr;
-@@ -6632,6 +6638,11 @@ bool ChatWidget::searchInChatEmbedded(
+@@ -7116,6 +7122,11 @@ bool ChatWidget::searchInChatEmbedded(
  				showAtPosition(activation.item->position(), {}, params);
  			}, _composeSearch->lifetime());
  
@@ -243,7 +243,7 @@ index 0000000..0000000 100644
  			_composeSearch->destroyRequests(
  			) | rpl::take(1) | rpl::on_next([=] {
  				_composeSearch = nullptr;
-@@ -6675,6 +6686,11 @@ bool ChatWidget::searchInChatEmbedded(
+@@ -7159,6 +7170,11 @@ bool ChatWidget::searchInChatEmbedded(
  			item->fullId().msg);
  	}, _composeSearch->lifetime());
  
@@ -259,18 +259,18 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_transcribes.h"
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/search/entiny_search_only_matches.h"
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/privacy/entiny_shadow_ban.h"
  #include "entiny/gifts/entiny_gifts.h"
-@@ -1654,7 +1655,9 @@ bool Element::isHidden() const {
- 	return isHiddenByGroup()
+@@ -1726,7 +1727,9 @@ bool Element::isHidden() const {
  		|| ::Entiny::LocalHide::IsHidden(data())
  		|| ::Entiny::LocalHide::IsBlockedInGroup(data())
+ 		|| PendingRemoval(data())
 -		|| ::Entiny::ShadowBan::IsHidden(data());
 +		|| ::Entiny::ShadowBan::IsHidden(data())
 +		|| ::Entiny::TextCleaner::Hides(data())
@@ -282,16 +282,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "history/view/history_view_pinned_section.h"
  
 +#include "entiny/search/entiny_search_only_matches.h"
-+
- #include "history/view/history_view_chat_section.h"
- #include "history/view/history_view_top_bar_widget.h"
- #include "history/view/history_view_translate_bar.h"
-@@ -435,6 +437,11 @@ void PinnedWidget::searchInPinned() {
+ #include "api/api_messages_search.h"
+ #include "apiwrap.h"
+ #include "core/application.h"
+@@ -428,6 +429,11 @@ void PinnedWidget::searchInPinned() {
  		showAtPosition(activation.item->position());
  	}, _composeSearch->lifetime());
  

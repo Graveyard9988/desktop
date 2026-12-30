@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -614,6 +614,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -624,6 +624,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_streamer_about" = "Hides main windows, the media viewer and in-app notifications from screen capture. Calls, picture-in-picture and system notifications are not covered.";
  "lng_entiny_instant_notifications" = "Notify without delay";
  "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
@@ -27,7 +27,7 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -2427,14 +2427,16 @@ mtpRequestId ApiWrap::saveDraftToCloud(
+@@ -2612,14 +2612,16 @@ mtpRequestId ApiWrap::saveDraftToCloud(
  		not_null<Data::Thread*> thread,
  		const Data::Draft &draft,
  		Fn<void()> done,
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
  	if (!requestId) {
  		return 0;
  	}
-@@ -2447,7 +2449,8 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
+@@ -2632,7 +2634,8 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
  		const Data::Draft &draft,
  		bool clearOnFail,
  		Fn<void()> done,
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  	const auto weak = base::make_weak(thread);
  	const auto history = thread->owningHistory();
  	const auto topicRootId = thread->topicRootId();
-@@ -2464,9 +2467,9 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
+@@ -2649,9 +2652,9 @@ mtpRequestId ApiWrap::savePreparedDraftToCloud(
  		: std::shared_ptr<Callbacks>();
  
  	// entiny: empty drafts still upload so that clearing reaches the server.
@@ -73,7 +73,7 @@ diff --git a/Telegram/SourceFiles/apiwrap.h b/Telegram/SourceFiles/apiwrap.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.h
 +++ b/Telegram/SourceFiles/apiwrap.h
-@@ -179,7 +179,8 @@ public:
+@@ -187,7 +187,8 @@ public:
  		not_null<Data::Thread*> thread,
  		const Data::Draft &draft,
  		Fn<void()> done = nullptr,
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
  
  	void savePinnedOrder(Data::Folder *folder);
  	void savePinnedOrder(not_null<Data::Forum*> forum);
-@@ -548,7 +549,8 @@ private:
+@@ -609,7 +610,8 @@ private:
  		const Data::Draft &draft,
  		bool clearOnFail,
  		Fn<void()> done = nullptr,
@@ -97,16 +97,16 @@ diff --git a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp b/Telegram/Sou
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
 +++ b/Telegram/SourceFiles/iv/editor/iv_editor_session.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/premium_preview_box.h"
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "chat_helpers/compose/compose_show.h"
+ #include "chat_helpers/message_field.h"
  #include "core/application.h"
 +#include "entiny/config/entiny_config.h"
  #include "core/core_settings.h"
  #include "core/shortcuts.h"
  #include "data/components/ephemeral_messages.h"
-@@ -1243,6 +1244,35 @@ private:
- 		if (!_composeAction || !_composeThreadKey) {
+@@ -1311,6 +1312,35 @@ private:
+ 			cancelRichDraftAutosave();
  			return true;
  		}
 +		if (::Entiny::Config::NoCloudDrafts.current()) {
@@ -141,7 +141,7 @@ index 0000000..0000000 100644
  		startCloseWithDraftSave();
  		return false;
  	}
-@@ -4454,7 +4484,8 @@ void ArticleSession::saveRichDraftNow() {
+@@ -4609,7 +4639,8 @@ void ArticleSession::saveRichDraftNow(bool withInlineField) {
  		|| !_windowHost
  		|| _submittedPage
  		|| _submitApiRequested
@@ -150,9 +150,9 @@ index 0000000..0000000 100644
 +		|| ::Entiny::Config::NoCloudDrafts.current()) {
  		return;
  	}
- 	const auto prepared = prepareRichDraftForAutosave();
-@@ -4546,7 +4577,8 @@ void ArticleSession::saveRichDraftForClose(uint64 generation) {
- 			if (const auto session = weak.lock()) {
+ 	const auto prepared = prepareRichDraftForAutosave(withInlineField);
+@@ -4720,7 +4751,8 @@ void ArticleSession::saveRichDraftForClose(uint64 generation) {
+ 				}
  				session->closeWithDraftSaveFailed(generation, error.type());
  			}
 -		});

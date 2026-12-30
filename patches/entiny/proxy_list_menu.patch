@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1179,6 +1179,8 @@ PRIVATE
+@@ -1361,6 +1361,8 @@ PRIVATE
      entiny/privacy/entiny_sign_up.h
      entiny/profile/entiny_linked_channel.cpp
      entiny/profile/entiny_linked_channel.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -696,6 +696,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -706,6 +706,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_restriction_paid#other" = "Paid messages: {count} Stars";
  "lng_entiny_restriction_read_time" = "Read time hidden";
  "lng_entiny_ask_voice_chat_identity" = "Always ask how to join voice chats";
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  "lng_entiny_zalgo_filter" = "Zalgo filter";
  "lng_entiny_side_button_action" = "Share button action";
  "lng_entiny_side_button_action_info" = "What the round button next to channel posts and forwarded messages does.";
-@@ -10207,6 +10213,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10653,6 +10659,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_proxy_aggressive_rotation" = "Try the next proxy server before availability checks finish.";
  "lng_entiny_desc_proxy_cleanup" = "Adds a menu item in proxy settings to delete unavailable proxies except the active one.";
  "lng_entiny_desc_proxy_connect_choice" = "Ask whether to connect or just save when adding a proxy from a link.";
@@ -53,14 +53,14 @@ index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/connection_box.cpp
 +++ b/Telegram/SourceFiles/boxes/connection_box.cpp
 @@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/abstract_box.h" // Ui::show().
  #include "window/window_session_controller.h"
+ 
  #include "entiny/config/entiny_config.h"
 +#include "entiny/proxy/entiny_proxy_list_menu.h"
  #include "styles/style_boxes.h"
  #include "styles/style_chat_helpers.h"
  #include "styles/style_connection_box.h"
-@@ -1320,6 +1321,7 @@ void ProxiesBox::setupTopButton() {
+@@ -1332,6 +1333,7 @@ void ProxiesBox::setupTopButton() {
  			.handler = [=] { AddProxyFromClipboard(_controller, uiShow()); },
  			.icon = &st::menuIconImportTheme,
  		});
@@ -68,7 +68,7 @@ index 0000000..0000000 100644
  		if (::Entiny::Config::ProxyCleanup.current()) {
  			const auto ids = _controller->entinyUnavailableIds();
  			if (!ids.empty()) {
-@@ -2636,6 +2638,7 @@ object_ptr<Ui::BoxContent> ProxiesBoxController::create(
+@@ -2599,6 +2601,7 @@ object_ptr<Ui::BoxContent> ProxiesBoxController::create(
  		const QString &highlightId) {
  	auto result = Box<ProxiesBox>(this, _settings, highlightId);
  	_show = result->uiShow();
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
  	for (const auto &item : _list) {
  		updateView(item);
  	}
-@@ -2691,6 +2694,67 @@ void ProxiesBoxController::restoreItem(int id) {
+@@ -2654,6 +2657,67 @@ void ProxiesBoxController::restoreItem(int id) {
  	setDeleted(id, false);
  }
  
@@ -148,7 +148,7 @@ diff --git a/Telegram/SourceFiles/boxes/connection_box.h b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/connection_box.h
 +++ b/Telegram/SourceFiles/boxes/connection_box.h
-@@ -84,6 +84,9 @@ public:
+@@ -83,6 +83,9 @@ public:
  	void deleteItems();
  	void deleteItems(const base::flat_set<int> &ids);
  	[[nodiscard]] base::flat_set<int> entinyUnavailableIds() const;

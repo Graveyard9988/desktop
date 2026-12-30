@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10121,6 +10121,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10567,6 +10567,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
  "lng_entiny_round_video_512p" = "Record and convert round videos at 512p";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_call_insights" = "Show call details";
  "lng_entiny_call_info" = "Call details";
  "lng_entiny_call_info_state" = "State";
-@@ -10570,6 +10571,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11016,6 +11017,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_send_server_error" = "Shows a toast when Telegram keeps failing to deliver a message while the client is still retrying.";
  "lng_entiny_desc_send_sticker_without_pack" = "Adds Send without pack to the sticker panel menu. The sticker is uploaded again without a link to its pack. Later sends reuse that upload.";
  "lng_entiny_desc_send_to_discuss_without_join" = "Lets you write in a linked discussion group that does not require joining, even if you have not joined it.";

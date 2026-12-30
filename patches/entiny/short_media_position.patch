@@ -12,8 +12,8 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9814,3 +9814,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- "lng_story_preparing_video" = "Preparing video...";
+@@ -10260,3 +10260,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ "lng_agent_key_missing" = "Connect an API key for this provider first.";
  
  // Keys finished
 +"lng_entiny_short_media_position" = "Remember playback position for audio and video from 10 seconds";
@@ -21,14 +21,14 @@ diff --git a/Telegram/SourceFiles/media/player/media_player_instance.cpp b/Teleg
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/player/media_player_instance.cpp
 +++ b/Telegram/SourceFiles/media/player/media_player_instance.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_streaming.h"
- #include "data/data_file_click_handler.h"
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "media/player/media_player_instance.h"
+ 
  #include "base/options.h"
 +#include "entiny/config/entiny_config.h"
- #include "base/random.h"
  #include "base/power_save_blocker.h"
- #include "media/audio/media_audio.h"
+ #include "base/random.h"
+ #include "calls/calls_instance.h"
 @@ -127,7 +128,9 @@ void finish(not_null<Audio::Instance*> instance) {
  void SaveLastPlaybackPosition(
  		not_null<DocumentData*> document,

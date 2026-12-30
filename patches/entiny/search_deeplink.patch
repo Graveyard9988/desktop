@@ -7,14 +7,14 @@ Subject: open links from search results.
  Telegram/CMakeLists.txt                       |   2 +
  Telegram/Resources/langs/lang.strings         |   3 +
  .../dialogs/dialogs_inner_widget.cpp          | 143 +++++++++++++++---
- .../dialogs/dialogs_inner_widget.h            |  13 ++
- 4 files changed, 142 insertions(+), 19 deletions(-)
+ .../dialogs/dialogs_inner_widget.h            |  11 ++
+ 4 files changed, 140 insertions(+), 19 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1288,6 +1288,8 @@ PRIVATE
+@@ -1470,6 +1470,8 @@ PRIVATE
      entiny/search/entiny_open_by_id.h
      entiny/search/entiny_advanced_search.cpp
      entiny/search/entiny_advanced_search.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -887,6 +887,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -897,6 +897,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_linked_channel_post" = "Last post";
  "lng_entiny_prefer_media_tab" = "Prefer the Media tab";
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
  "lng_entiny_search_regex" = "Regex search";
-@@ -10336,6 +10338,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10782,6 +10784,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
  "lng_entiny_desc_currency_lens" = "Tap highlighted prices to convert them to your currency.";
  "lng_entiny_desc_custom_chat_menu_order" = "Lets you reorder entinyGram actions in the chat menu.";
@@ -48,15 +48,15 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
-@@ -70,6 +70,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -73,6 +73,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_sender_avatar.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/search/entiny_open_by_id.h"
 +#include "entiny/search/entiny_search_deeplink.h"
- #include "base/call_delayed.h"
- #include "base/platform/base_platform_info.h"
- #include "base/unixtime.h"
-@@ -869,10 +870,19 @@ int InnerWidget::hashtagsOffset() const {
+ #include "lottie/lottie_icon.h"
+ #include "main/main_session.h"
+ #include "main/main_session_settings.h"
+@@ -998,10 +999,19 @@ int InnerWidget::hashtagsOffset() const {
  	return searchInChatOffset() + searchInChatSkip();
  }
  
@@ -75,9 +75,9 @@ index 0000000..0000000 100644
 +}
 +
  int InnerWidget::filteredIndex(int y) const {
- 	return ranges::lower_bound(
+ 	return ranges::upper_bound(
  		_filterResults,
-@@ -1680,6 +1690,40 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
+@@ -1811,6 +1821,40 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
  				}
  			}
  		}
@@ -118,7 +118,7 @@ index 0000000..0000000 100644
  		if (!_filterResults.empty()) {
  			auto skip = filteredOffset();
  			auto from = filteredIndex(r.y() - skip);
-@@ -2368,6 +2412,8 @@ void InnerWidget::clearIrrelevantState() {
+@@ -2566,6 +2610,8 @@ void InnerWidget::clearIrrelevantState() {
  		_hashtagSelected = -1;
  		setHashtagPressed(-1);
  		_hashtagDeleteSelected = _hashtagDeletePressed = false;
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
  		_filteredSelected = -1;
  		setFilteredPressed(-1, false, false);
  		_peerSearchSelected = -1;
-@@ -2522,6 +2568,17 @@ void InnerWidget::selectByMouse(QPoint globalPosition) {
+@@ -2720,6 +2766,17 @@ void InnerWidget::selectByMouse(QPoint globalPosition) {
  			}
  			_hashtagDeleteSelected = (_hashtagSelected >= 0) && (local.x() >= w - st::mentionHeight);
  		}
@@ -145,7 +145,7 @@ index 0000000..0000000 100644
  		if (!_filterResults.empty()) {
  			auto skip = filteredOffset();
  			auto filteredSelected = (mouseY >= skip)
-@@ -2667,6 +2724,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
+@@ -2941,6 +2998,7 @@ void InnerWidget::mousePressEvent(QMouseEvent *e) {
  	setCollapsedPressed(_collapsedSelected);
  	setHashtagPressed(_hashtagSelected);
  	_hashtagDeletePressed = _hashtagDeleteSelected;
@@ -153,7 +153,7 @@ index 0000000..0000000 100644
  	setFilteredPressed(
  		_filteredSelected,
  		_selectedTopicJump,
-@@ -3252,6 +3310,8 @@ void InnerWidget::mousePressReleased(
+@@ -3558,6 +3616,8 @@ void InnerWidget::mousePressReleased(
  	setHashtagPressed(-1);
  	auto hashtagDeletePressed = _hashtagDeletePressed;
  	_hashtagDeletePressed = false;
@@ -162,7 +162,7 @@ index 0000000..0000000 100644
  	auto filteredPressed = _filteredPressed;
  	setFilteredPressed(-1, false, false);
  	auto peerSearchPressed = _peerSearchPressed;
-@@ -3305,6 +3365,7 @@ void InnerWidget::mousePressReleased(
+@@ -3602,6 +3662,7 @@ void InnerWidget::mousePressReleased(
  			|| (hashtagPressed >= 0
  				&& hashtagPressed == _hashtagSelected
  				&& hashtagDeletePressed == _hashtagDeleteSelected)
@@ -170,7 +170,7 @@ index 0000000..0000000 100644
  			|| (filteredPressed >= 0
  				&& filteredPressed == _filteredSelected
  				&& pressedRightButton == _selectedRightButton)
-@@ -4076,6 +4137,8 @@ void InnerWidget::updateSelectedRow(Key key) {
+@@ -4399,6 +4460,8 @@ void InnerWidget::updateSelectedRow(Key key) {
  			}
  		} else if (_hashtagSelected >= 0) {
  			update(0, hashtagsOffset() + _hashtagSelected * st::mentionHeight, width(), st::mentionHeight);
@@ -179,7 +179,7 @@ index 0000000..0000000 100644
  		} else if (_filteredSelected >= 0) {
  			if (_filteredSelected < _filterResults.size()) {
  				const auto &result = _filterResults[_filteredSelected];
-@@ -4156,6 +4219,7 @@ void InnerWidget::deselectAllRows() {
+@@ -4486,6 +4549,7 @@ void InnerWidget::deselectAllRows() {
  		= _peerSearchSelected
  		= _hashtagSelected
  		= -1;
@@ -187,7 +187,7 @@ index 0000000..0000000 100644
  	setCursor(style::cur_default);
  }
  
-@@ -4628,6 +4692,7 @@ void InnerWidget::applySearchState(SearchState state) {
+@@ -5042,6 +5106,7 @@ void InnerWidget::applySearchState(SearchState state) {
  		update();
  	}
  	_searchState = std::move(state);
@@ -195,7 +195,7 @@ index 0000000..0000000 100644
  	_searchHashOrCashtag = IsHashOrCashtagSearchQuery(_searchState.query);
  	_searchWithPostsPreview = computeSearchWithPostsPreview();
  
-@@ -4645,7 +4710,8 @@ void InnerWidget::applySearchState(SearchState state) {
+@@ -5059,7 +5124,8 @@ void InnerWidget::applySearchState(SearchState state) {
  		if (_filter.isEmpty()
  			&& !_searchState.fromPeer
  			&& _searchState.tags.empty()
@@ -205,7 +205,7 @@ index 0000000..0000000 100644
  			clearFilter();
  		} else {
  			setState(WidgetState::Filtered);
-@@ -5314,7 +5380,8 @@ void InnerWidget::refreshEmpty() {
+@@ -5708,7 +5774,8 @@ void InnerWidget::refreshEmpty() {
  		const auto empty = _filterResults.empty()
  			&& _searchResults.empty()
  			&& _peerSearchResults.empty()
@@ -215,7 +215,7 @@ index 0000000..0000000 100644
  		if (_searchLoading || _searchWaiting || !empty) {
  			if (_searchEmpty) {
  				_searchEmpty->hide();
-@@ -5548,6 +5615,7 @@ void InnerWidget::clearMouseSelection(bool clearSelection) {
+@@ -5944,6 +6011,7 @@ void InnerWidget::clearMouseSelection(bool clearSelection) {
  				= _previewSelected
  				= _searchedSelected
  				= _hashtagSelected = -1;
@@ -223,7 +223,7 @@ index 0000000..0000000 100644
  		}
  		setCursor(style::cur_default);
  	}
-@@ -5558,7 +5626,8 @@ WidgetState InnerWidget::state() const {
+@@ -5954,7 +6022,8 @@ WidgetState InnerWidget::state() const {
  }
  
  bool InnerWidget::hasFilteredResults() const {
@@ -232,8 +232,8 @@ index 0000000..0000000 100644
 +		|| _entinyDeeplink.has_value();
  }
  
- auto InnerWidget::searchTagsChanges() const
-@@ -5722,6 +5791,10 @@ void InnerWidget::clearFilter() {
+ bool InnerWidget::searchResultsDropped() const {
+@@ -6118,6 +6187,10 @@ void InnerWidget::clearFilter() {
  		_trackedHistories.clear();
  		_trackedLifetime.destroy();
  		_filter = QString();
@@ -244,15 +244,15 @@ index 0000000..0000000 100644
  		refresh(true);
  	}
  }
-@@ -5769,6 +5842,7 @@ void InnerWidget::selectSkip(int32 direction) {
- 		scrollToDefaultSelected();
+@@ -6170,6 +6243,7 @@ void InnerWidget::selectSkip(int32 direction) {
  	} else if (_state == WidgetState::Filtered) {
+ 		clearSecondaryMouseState();
  		if (_hashtagResults.empty()
 +			&& !_entinyDeeplink
  			&& _filterResults.empty()
  			&& _peerSearchResults.empty()
  			&& _previewResults.empty()
-@@ -5776,31 +5850,37 @@ void InnerWidget::selectSkip(int32 direction) {
+@@ -6177,31 +6251,37 @@ void InnerWidget::selectSkip(int32 direction) {
  			return;
  		}
  		if ((_hashtagSelected < 0 || _hashtagSelected >= _hashtagResults.size())
@@ -298,7 +298,7 @@ index 0000000..0000000 100644
  			if (_deselectOnTopUp && !cur && direction < 0) {
  				deselectAllRows();
  				return;
-@@ -5809,24 +5889,29 @@ void InnerWidget::selectSkip(int32 direction) {
+@@ -6210,24 +6290,29 @@ void InnerWidget::selectSkip(int32 direction) {
  				cur + direction,
  				0,
  				static_cast<int>(_hashtagResults.size()
@@ -335,7 +335,7 @@ index 0000000..0000000 100644
  				_hashtagSelected = _filteredSelected = _peerSearchSelected = _previewSelected = -1;
  			}
  		}
-@@ -5839,6 +5924,8 @@ void InnerWidget::scrollToFilteredSelected() {
+@@ -6240,6 +6325,8 @@ void InnerWidget::scrollToFilteredSelected() {
  	if (base::in_range(_hashtagSelected, 0, _hashtagResults.size())) {
  		const auto from = _hashtagSelected * st::mentionHeight;
  		scrollToItem(from, st::mentionHeight);
@@ -344,7 +344,7 @@ index 0000000..0000000 100644
  	} else if (base::in_range(_filteredSelected, 0, _filterResults.size())) {
  		const auto &result = _filterResults[_filteredSelected];
  		const auto from = filteredOffset() + result.top;
-@@ -6130,6 +6217,22 @@ QImage *InnerWidget::cacheChatsFilterTag(
+@@ -6567,6 +6654,22 @@ QImage *InnerWidget::cacheChatsFilterTag(
  	return &entry.frame;
  }
  
@@ -367,8 +367,8 @@ index 0000000..0000000 100644
  bool InnerWidget::chooseHashtag() {
  	if (_state != WidgetState::Filtered) {
  		return false;
-@@ -6246,6 +6349,8 @@ bool InnerWidget::chooseRow(
- 		PeerId pressedSublistPeerId) {
+@@ -6680,6 +6783,8 @@ bool InnerWidget::chooseRow(
+ 	}
  	if (chooseHashtag()) {
  		return true;
 +	} else if (chooseEntinyDeeplink()) {
@@ -380,18 +380,16 @@ diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
 +++ b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.h
-@@ -24,6 +24,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/rp_widget.h"
+@@ -25,6 +25,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "ui/userpic_view.h"
  
+ class QPainter;
 +#include "entiny/search/entiny_search_deeplink.h"
-+
 +#include <optional>
-+
+ 
  namespace style {
  struct DialogRow;
- struct DialogRightButton;
-@@ -348,6 +352,10 @@ private:
+@@ -375,6 +377,10 @@ private:
  	void refreshWithCollapsedRows(bool toTop = false);
  	bool needCollapsedRowsRefresh() const;
  	bool chooseHashtag();
@@ -402,7 +400,7 @@ index 0000000..0000000 100644
  	ChosenRow computeChosenRow() const;
  	bool isRowActive(not_null<Row*> row, const RowDescriptor &entry) const;
  	bool isSearchResultActive(
-@@ -394,6 +402,7 @@ private:
+@@ -426,6 +432,7 @@ private:
  		return (_collapsedPressed >= 0)
  			|| _pressed
  			|| (_hashtagPressed >= 0)
@@ -410,7 +408,7 @@ index 0000000..0000000 100644
  			|| (_filteredPressed >= 0)
  			|| (_peerSearchPressed >= 0)
  			|| (_previewPressed >= 0)
-@@ -406,6 +415,7 @@ private:
+@@ -438,6 +445,7 @@ private:
  		return (_collapsedSelected >= 0)
  			|| _selected
  			|| (_hashtagSelected >= 0)
@@ -418,7 +416,7 @@ index 0000000..0000000 100644
  			|| (_filteredSelected >= 0)
  			|| (_peerSearchSelected >= 0)
  			|| (_previewSelected >= 0)
-@@ -727,6 +737,9 @@ private:
+@@ -737,6 +745,9 @@ private:
  	int _hashtagPressed = -1;
  	bool _hashtagDeleteSelected = false;
  	bool _hashtagDeletePressed = false;

@@ -10,16 +10,16 @@ Subject: keep protected messages out of external translation services.
  .../history/history_inner_widget.cpp          | 18 ++++++---
  .../history/history_inner_widget.h            |  2 +-
  .../view/history_view_context_menu.cpp        |  9 +++--
- .../history/view/history_view_list_widget.cpp | 15 +++++---
+ .../history/view/history_view_list_widget.cpp | 15 ++++---
  .../history/view/history_view_list_widget.h   |  2 +-
- .../view/history_view_translate_tracker.cpp   | 24 ++++++------
+ .../view/history_view_translate_tracker.cpp   | 26 ++++++-------
  .../view/history_view_translate_tracker.h     |  3 +-
  .../info/profile/info_profile_actions.cpp     |  1 +
- .../SourceFiles/lang/translate_provider.cpp   | 37 ++++++++++++++-----
- .../SourceFiles/lang/translate_provider.h     |  3 +-
+ .../SourceFiles/lang/translate_provider.cpp   | 39 ++++++++++++++-----
+ .../SourceFiles/lang/translate_provider.h     |  5 ++-
  .../lang/translate_url_provider.cpp           |  6 ++-
  .../SourceFiles/lang/translate_url_provider.h |  3 +-
- 15 files changed, 95 insertions(+), 50 deletions(-)
+ 15 files changed, 98 insertions(+), 53 deletions(-)
 
 diff --git a/Telegram/SourceFiles/boxes/translate_box.cpp b/Telegram/SourceFiles/boxes/translate_box.cpp
 index 0000000..0000000 100644
@@ -61,7 +61,7 @@ diff --git a/Telegram/SourceFiles/boxes/translate_box.h b/Telegram/SourceFiles/b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/translate_box.h
 +++ b/Telegram/SourceFiles/boxes/translate_box.h
-@@ -23,7 +23,8 @@ void TranslateBox(
+@@ -27,7 +27,8 @@ void TranslateBox(
  	not_null<PeerData*> peer,
  	MsgId msgId,
  	TextWithEntities text,
@@ -69,8 +69,8 @@ index 0000000..0000000 100644
 +	bool hasCopyRestriction,
 +	bool protectedSource);
  
- [[nodiscard]] bool SkipTranslate(TextWithEntities textWithEntities);
- 
+ [[nodiscard]] bool TranslateButtonEnabled(not_null<Main::Session*> session);
+ [[nodiscard]] bool SkipTranslate(
 diff --git a/Telegram/SourceFiles/history/admin_log/history_admin_log_inner.cpp b/Telegram/SourceFiles/history/admin_log/history_admin_log_inner.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/admin_log/history_admin_log_inner.cpp
@@ -81,12 +81,12 @@ index 0000000..0000000 100644
  #include "history/admin_log/history_admin_log_inner.h"
 +#include "entiny/restrictions/entiny_restrictions.h"
  
- #include "history/history.h"
- #include "history/view/media/history_view_media.h"
-@@ -2389,12 +2390,14 @@ void InnerWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
- 			if (item && !Ui::SkipTranslate(getSelectedText().rich)) {
- 				const auto peer = item->history()->peer;
- 				_menu->addAction(tr::lng_context_translate_selected({}), [=] {
+ #include "api/api_attached_stickers.h"
+ #include "api/api_chat_participants.h"
+@@ -2427,12 +2428,14 @@ void InnerWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 					if (!selectionAllowed()) {
+ 						return;
+ 					}
 +					const auto source = _selectedItem ? _selectedItem->data().get() : nullptr;
  					_controller->show(Box(
  						Ui::TranslateBox,
@@ -99,13 +99,13 @@ index 0000000..0000000 100644
  				}, &st::menuIconTranslate);
  			}
  		} else {
-@@ -2427,7 +2430,8 @@ void InnerWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
- 							peer,
+@@ -2475,7 +2478,8 @@ void InnerWidget::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ 							data->history()->peer,
  							MsgId(),
- 							item->originalText(),
+ 							data->originalText(),
 -							false));
-+							::Entiny::Restrictions::ForbidsCopy(item),
-+							::Entiny::Restrictions::IsCopyRestricted(item)));
++							::Entiny::Restrictions::ForbidsCopy(data),
++							::Entiny::Restrictions::IsCopyRestricted(data)));
  					}, &st::menuIconTranslate);
  				}
  			}
@@ -113,7 +113,7 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -3507,7 +3507,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3542,7 +3542,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  						peer,
  						MsgId(),
  						getSelectedText().rich,
@@ -123,19 +123,19 @@ index 0000000..0000000 100644
  				}, &st::menuIconTranslate);
  			}
  		}
-@@ -3674,7 +3675,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3713,7 +3714,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  						peer,
  						MsgId(),
- 						selectedText.rich,
+ 						text,
 -						hasCopyRestrictionForSelected()));
 +						hasCopyRestrictionForSelected(),
 +						hasCopyRestrictionForSelected(true)));
  				}, &st::menuIconTranslate);
  			}
  			const auto editItem = [&]() -> HistoryItem* {
-@@ -3789,7 +3791,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3833,7 +3835,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  									peer,
- 									mediaHasTextForCopy ? MsgId() : itemId,
+ 									mediaHasTextForCopy ? MsgId() : itemId.msg,
  									translate,
 -									hasRestriction));
 +									hasRestriction,
@@ -143,7 +143,7 @@ index 0000000..0000000 100644
  							}, &st::menuIconTranslate);
  						}
  					}
-@@ -4098,19 +4101,22 @@ bool HistoryInner::showCopyMediaRestriction(not_null<HistoryItem*> item) {
+@@ -4141,19 +4144,22 @@ bool HistoryInner::showCopyMediaRestriction(not_null<HistoryItem*> item) {
  	return true;
  }
  
@@ -173,7 +173,7 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.h
 +++ b/Telegram/SourceFiles/history/history_inner_widget.h
-@@ -578,7 +578,7 @@ private:
+@@ -588,7 +588,7 @@ private:
  		not_null<HistoryItem*> item) const;
  	bool showCopyRestriction(HistoryItem *item = nullptr);
  	bool showCopyMediaRestriction(not_null<HistoryItem*> item);
@@ -186,7 +186,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -1866,7 +1866,8 @@ void FillContextMenuItems(
+@@ -1961,7 +1961,8 @@ void FillContextMenuItems(
  					item->history()->peer,
  					MsgId(),
  					list->getSelectedText().rich,
@@ -196,7 +196,7 @@ index 0000000..0000000 100644
  			}
  		}, &st::menuIconTranslate);
  	}
-@@ -1950,7 +1951,8 @@ void FillContextMenuItems(
+@@ -2047,7 +2048,8 @@ void FillContextMenuItems(
  								? MsgId()
  								: item->fullId().msg,
  							translate,
@@ -206,12 +206,12 @@ index 0000000..0000000 100644
  					}
  				}, &st::menuIconTranslate);
  			}
-@@ -2452,7 +2454,8 @@ void AddPollActions(
- 						item->history()->peer,
- 						MsgId(),
- 						std::move(text),
--						Entiny::Restrictions::ForbidsCopy(item)));
-+						Entiny::Restrictions::ForbidsCopy(item),
+@@ -2556,7 +2558,8 @@ void AddPollActions(
+ 						(!Entiny::Restrictions::CopyBypassed()
+ 							&& (CopyRestrictionTypeFor(
+ 							item->history()->peer->migrateToOrMe(),
+-							item) != CopyRestrictionType::None))));
++							item) != CopyRestrictionType::None)),
 +						Entiny::Restrictions::IsCopyRestricted(item)));
  				}
  			}, &st::menuIconTranslate);
@@ -220,7 +220,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.cpp
-@@ -2435,20 +2435,25 @@ bool ListWidget::showCopyMediaRestriction(not_null<HistoryItem*> item) {
+@@ -2541,20 +2541,25 @@ bool ListWidget::showCopyMediaRestriction(not_null<HistoryItem*> item) {
  	return true;
  }
  
@@ -255,7 +255,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.h b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.h
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.h
-@@ -454,7 +454,7 @@ public:
+@@ -506,7 +506,7 @@ public:
  		not_null<HistoryItem*> item) const;
  	[[nodiscard]] bool showCopyRestriction(HistoryItem *item = nullptr);
  	[[nodiscard]] bool showCopyMediaRestriction(not_null<HistoryItem*> item);
@@ -269,7 +269,7 @@ index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_tracker.cpp
 @@ -25,7 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_element.h"
+ #include "history/history_item_components.h"
  #include "iv/iv_rich_page.h"
  #include "lang/translate_provider.h"
 -#include "lang/translate_url_provider.h"
@@ -277,10 +277,19 @@ index 0000000..0000000 100644
  #include "main/main_session.h"
  #include "spellcheck/platform/platform_language.h"
  
-@@ -309,22 +309,23 @@ void TranslateTracker::requestSome() {
+@@ -83,7 +83,7 @@ TranslateTracker::TranslateTracker(not_null<History*> history)
+ : _history(history)
+ , _provider(Ui::CreateTranslateProvider(
+ 	&_history->session(),
+-	[=] { return ref(); }, false))
++	false, [=] { return ref(); }))
+ , _api(&_history->session().mtp())
+ , _shownTo(_history->translatedTo())
+ , _limit(kEnoughForRecognition) {
+@@ -404,22 +404,23 @@ void TranslateTracker::requestSome() {
+ 		requestSomeRich(to, peerId);
  		return;
  	}
- 	const auto owner = &session->data();
 -	const auto useGoogle = Ui::UsesGoogleTranslate()
 +	const auto external = Ui::ExternalTranslateKey();
 +	const auto useExternal = !external.isEmpty()
@@ -310,7 +319,7 @@ index 0000000..0000000 100644
  	auto requests = std::vector<Ui::TranslateProviderRequest>();
  	requests.reserve(_requested.size());
  	auto ids = std::vector<FullMsgId>();
-@@ -336,9 +337,6 @@ void TranslateTracker::requestSome() {
+@@ -433,9 +434,6 @@ void TranslateTracker::requestSome() {
  				session->data().peer(id.peer),
  				id.msg,
  				item->originalText());
@@ -319,12 +328,12 @@ index 0000000..0000000 100644
 -			}
  			requests.push_back(std::move(request));
  			ids.push_back(id);
- 		}
+ 			sources.push_back(LookupSource(item));
 diff --git a/Telegram/SourceFiles/history/view/history_view_translate_tracker.h b/Telegram/SourceFiles/history/view/history_view_translate_tracker.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_tracker.h
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_tracker.h
-@@ -62,7 +62,8 @@ private:
+@@ -75,7 +75,8 @@ private:
  
  	const not_null<History*> _history;
  	const std::unique_ptr<Ui::TranslateProvider> _provider;
@@ -332,16 +341,16 @@ index 0000000..0000000 100644
 +	QString _externalProviderKey;
 +	std::unique_ptr<Ui::TranslateProvider> _externalProvider;
  	MTP::Sender _api;
- 	rpl::variable<bool> _trackingLanguage = false;
+ 	rpl::variable<Tracking> _tracking = Tracking::None;
  	base::flat_map<FullMsgId, ItemForRecognize> _itemsForRecognize;
 diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -1562,6 +1562,7 @@ BlockPart DetailsFiller::makeInfo() {
- 							request.selection.from,
- 							request.selection.to - request.selection.from)
- 						: about),
+@@ -1564,6 +1564,7 @@ BlockPart DetailsFiller::makeInfo() {
+ 					peer,
+ 					MsgId(),
+ 					translate,
 +					false,
  					false));
  			});
@@ -359,7 +368,7 @@ index 0000000..0000000 100644
  
  #include "base/options.h"
  #include "core/application.h"
-@@ -42,15 +44,33 @@ bool UsesGoogleTranslate() {
+@@ -42,16 +44,34 @@ bool UsesGoogleTranslate() {
  		&& !HasUrlTemplate(OptionTranslateUrlTemplate.value());
  }
  
@@ -372,6 +381,7 @@ index 0000000..0000000 100644
 +
  std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  		not_null<Main::Session*> session,
+-		Fn<QString()> ref,
 -		bool allowGoogle) {
 -	const auto urlTemplate = OptionTranslateUrlTemplate.value();
 -	if (HasUrlTemplate(urlTemplate)) {
@@ -379,7 +389,8 @@ index 0000000..0000000 100644
 -	}
 -	if (allowGoogle && UsesGoogleTranslate()) {
 -		return CreateGoogleTranslateProvider();
-+		bool allowExternal) {
++		bool allowExternal,
++		Fn<QString()> ref) {
 +	const auto external = allowExternal ? ExternalTranslateKey() : QString();
 +	if (!external.isEmpty()) {
 +		auto allowed = [=](const TranslateProviderRequest &request) {
@@ -400,7 +411,7 @@ index 0000000..0000000 100644
  	}
  	if (Core::App().settings().usePlatformTranslation()
  		&& Platform::IsTranslateProviderAvailable()) {
-@@ -72,11 +92,10 @@ TranslateProviderRequest PrepareTranslateProviderRequest(
+@@ -73,11 +93,10 @@ TranslateProviderRequest PrepareTranslateProviderRequest(
  	if (provider->supportsMessageId()) {
  		return result;
  	}
@@ -417,7 +428,7 @@ diff --git a/Telegram/SourceFiles/lang/translate_provider.h b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/lang/translate_provider.h
 +++ b/Telegram/SourceFiles/lang/translate_provider.h
-@@ -19,10 +19,11 @@ class Session;
+@@ -19,11 +19,12 @@ class Session;
  namespace Ui {
  
  [[nodiscard]] bool UsesGoogleTranslate();
@@ -425,8 +436,10 @@ index 0000000..0000000 100644
  
  [[nodiscard]] std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  	not_null<Main::Session*> session,
+-	Fn<QString()> ref = nullptr,
 -	bool allowGoogle = true);
-+	bool allowExternal = true);
++	bool allowExternal = true,
++	Fn<QString()> ref = nullptr);
  
  [[nodiscard]] TranslateProviderRequest PrepareTranslateProviderRequest(
  	not_null<TranslateProvider*> provider,
@@ -434,7 +447,7 @@ diff --git a/Telegram/SourceFiles/lang/translate_url_provider.cpp b/Telegram/Sou
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/lang/translate_url_provider.cpp
 +++ b/Telegram/SourceFiles/lang/translate_url_provider.cpp
-@@ -404,8 +404,10 @@ std::unique_ptr<TranslateProvider> CreateGoogleTranslateProvider(
+@@ -400,8 +400,10 @@ std::unique_ptr<TranslateProvider> CreateGoogleTranslateProvider(
  }
  
  std::unique_ptr<TranslateProvider> CreateUrlTranslateProvider(

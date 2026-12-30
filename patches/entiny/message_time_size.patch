@@ -4,23 +4,23 @@ Date: Mon, 21 Dec 2026 15:37:06 +0200
 Subject: scale the time and counters of plain messages with the configured size
 
 ---
- .../history/view/history_view_bottom_info.cpp | 63 ++++++++++++++-----
+ .../history/view/history_view_bottom_info.cpp | 62 ++++++++++++++-----
  .../history/view/history_view_bottom_info.h   |  3 +
- 2 files changed, 49 insertions(+), 17 deletions(-)
+ 2 files changed, 49 insertions(+), 16 deletions(-)
 
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_bottom_info.h"
- 
+@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/chats/entiny_message_time_style.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/deleted/entiny_deleted.h"
- #include "ui/chat/message_bubble.h"
-@@ -42,6 +43,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/chat/chat_style.h"
+@@ -43,6 +44,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  namespace HistoryView {
  namespace {
  
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
  [[nodiscard]] QString SchedulePeriodText(TimeId period) {
  	struct Entry {
  		TimeId period = 0;
-@@ -181,6 +184,10 @@ TextState BottomInfo::textState(
+@@ -250,6 +253,10 @@ TextState BottomInfo::textState(
  		const auto viewsWidth = _views.maxWidth();
  		const auto right = width()
  			- withTicksWidth
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  			- ((_data.flags & Data::Flag::Pinned) ? st::historyPinWidth : 0)
  			- st::historyViewsSpace
  			- st::historyViewsWidth
-@@ -188,8 +195,8 @@ TextState BottomInfo::textState(
+@@ -257,8 +264,8 @@ TextState BottomInfo::textState(
  		const auto inViews = QRect(
  			right,
  			0,
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  		).contains(position);
  		if (inViews) {
  			result.customTooltip = true;
-@@ -210,7 +217,7 @@ TextState BottomInfo::textState(
+@@ -279,7 +286,7 @@ TextState BottomInfo::textState(
  		width() - withTicksWidth,
  		0,
  		withTicksWidth,
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
  	).contains(position);
  	if (inTime) {
  		result.cursor = CursorState::Date;
-@@ -281,7 +288,11 @@ void BottomInfo::paint(
+@@ -354,7 +361,11 @@ void BottomInfo::paint(
  	};
  
  	auto right = position.x() + width();
@@ -73,34 +73,34 @@ index 0000000..0000000 100644
  	if (_data.flags & Data::Flag::OutLayout) {
  		const auto &icon = (_data.flags & Data::Flag::Sending)
  			? (inverted
-@@ -306,7 +317,7 @@ void BottomInfo::paint(
- 	_authorEditedDate.drawLeft(
- 		p,
- 		right,
--		position.y(),
-+		textTop,
- 		authorEditedWidth,
- 		outerWidth);
- 
-@@ -347,7 +358,7 @@ void BottomInfo::paint(
- 	if (!_views.isEmpty()) {
- 		const auto viewsWidth = _views.maxWidth();
- 		right -= st::historyViewsSpace + viewsWidth;
--		_views.drawLeft(p, right, position.y(), viewsWidth, outerWidth);
-+		_views.drawLeft(p, right, textTop, viewsWidth, outerWidth);
- 
- 		const auto &icon = inverted
- 			? st->historyViewsInvertedIcon()
-@@ -362,7 +373,7 @@ void BottomInfo::paint(
- 	if (!_replies.isEmpty()) {
- 		const auto repliesWidth = _replies.maxWidth();
- 		right -= st::historyViewsSpace + repliesWidth;
--		_replies.drawLeft(p, right, position.y(), repliesWidth, outerWidth);
-+		_replies.drawLeft(p, right, textTop, repliesWidth, outerWidth);
- 
- 		const auto &icon = inverted
- 			? st->historyRepliesInvertedIcon()
-@@ -469,12 +480,22 @@ void BottomInfo::paintEffect(
+@@ -381,7 +392,7 @@ void BottomInfo::paint(
+ 		{
+ 			.position = style::rtlpoint(
+ 				right,
+-				position.y(),
++				textTop,
+ 				outerWidth - authorEditedWidth),
+ 			.availableWidth = authorEditedWidth,
+ 			.palette = context.textPalette,
+@@ -430,7 +441,7 @@ void BottomInfo::paint(
+ 			{
+ 				.position = style::rtlpoint(
+ 					right,
+-					position.y(),
++					textTop,
+ 					outerWidth - viewsWidth),
+ 				.availableWidth = viewsWidth,
+ 				.palette = context.textPalette,
+@@ -455,7 +466,7 @@ void BottomInfo::paint(
+ 			{
+ 				.position = style::rtlpoint(
+ 					right,
+-					position.y(),
++					textTop,
+ 					outerWidth - repliesWidth),
+ 				.availableWidth = repliesWidth,
+ 				.palette = context.textPalette,
+@@ -567,12 +578,22 @@ void BottomInfo::paintEffect(
  }
  
  QSize BottomInfo::countCurrentSize(int newWidth) {
@@ -124,43 +124,44 @@ index 0000000..0000000 100644
  	const auto noReactionsWidth = maxWidth() - _effectMaxWidth;
  	accumulate_min(newWidth, std::max(noReactionsWidth, _effectMaxWidth));
  	return QSize(
-@@ -483,11 +504,15 @@ QSize BottomInfo::countCurrentSize(int newWidth) {
+@@ -586,9 +607,7 @@ void BottomInfo::layout() {
+ 		_shownAuthorLimit = st::nameLineSignatureMaxWidth;
+ 		_shownAuthor = ElideAuthor(_data.author, _shownAuthorLimit);
+ 	}
+-	layoutDateText();
+-	layoutViewsText();
+-	layoutRepliesText();
++	layoutText();
+ 	layoutEffectText();
+ 	initDimensions();
+ 
+@@ -607,6 +626,12 @@ void BottomInfo::layout() {
+ 	}
  }
  
- void BottomInfo::layout() {
-+	layoutText();
-+	layoutEffectText();
-+	initDimensions();
++void BottomInfo::layoutText() {
++	layoutDateText();
++	layoutViewsText();
++	layoutRepliesText();
 +}
 +
-+void BottomInfo::layoutText() {
- 	layoutDateText();
- 	layoutViewsText();
- 	layoutRepliesText();
--	layoutEffectText();
--	initDimensions();
- }
- 
- void BottomInfo::layoutDateText() {
-@@ -515,13 +540,14 @@ void BottomInfo::layoutDateText() {
- 		? Ui::FormatDateTimeSavedFrom(_data.date)
- 		: ::Entiny::Chats::FormatTime(_data.date.time()));
+ void BottomInfo::fitDateText() {
+ 	if (!_nameLineWidth) {
+ 		return;
+@@ -662,10 +687,11 @@ void BottomInfo::layoutDateText() {
+ 	const auto prefix = !author.isEmpty() ? u", "_q : QString();
+ 	const auto date = dateText(_compactDate);
  	const auto afterAuthor = prefix + date;
--	const auto afterAuthorWidth = st::msgDateFont->width(afterAuthor);
--	const auto authorWidth = st::msgDateFont->width(author);
 +	const auto time = MessageTimeFor(_data);
-+	const auto afterAuthorWidth = time.font->width(afterAuthor);
-+	const auto authorWidth = time.font->width(author);
- 	const auto maxWidth = st::maxSignatureSize;
- 	_authorElided = !author.isEmpty()
- 		&& (authorWidth + afterAuthorWidth > maxWidth);
- 	const auto name = _authorElided
--		? st::msgDateFont->elided(author, maxWidth - afterAuthorWidth)
-+		? time.font->elided(author, maxWidth - afterAuthorWidth)
- 		: author;
+ 	if (!(_data.flags & Data::Flag::NameLine)) {
+ 		_shownAuthor = ElideAuthor(
+ 			author,
+-			st::maxSignatureSize - st::msgDateFont->width(afterAuthor));
++			st::maxSignatureSize - time.font->width(afterAuthor));
+ 	}
+ 	const auto name = _shownAuthor;
  	const auto full = (_data.flags & Data::Flag::Sponsored)
- 		? QString()
-@@ -559,7 +585,7 @@ void BottomInfo::layoutDateText() {
+@@ -704,7 +730,7 @@ void BottomInfo::layoutDateText() {
  	}
  	marked.append(full);
  	_authorEditedDate.setMarkedText(
@@ -169,7 +170,7 @@ index 0000000..0000000 100644
  		marked,
  		Ui::NameTextOptions(),
  		helper.context());
-@@ -571,7 +597,7 @@ void BottomInfo::layoutViewsText() {
+@@ -716,7 +742,7 @@ void BottomInfo::layoutViewsText() {
  		return;
  	}
  	_views.setText(
@@ -178,7 +179,7 @@ index 0000000..0000000 100644
  		::Entiny::Chats::FormatCount(std::max(*_data.views, 1)),
  		Ui::NameTextOptions());
  }
-@@ -586,7 +612,7 @@ void BottomInfo::layoutRepliesText() {
+@@ -731,7 +757,7 @@ void BottomInfo::layoutRepliesText() {
  		return;
  	}
  	_replies.setText(
@@ -187,7 +188,7 @@ index 0000000..0000000 100644
  		::Entiny::Chats::FormatCount(*_data.replies),
  		Ui::NameTextOptions());
  }
-@@ -631,7 +657,7 @@ QSize BottomInfo::countOptimalSize() {
+@@ -776,7 +802,7 @@ QSize BottomInfo::countOptimalSize() {
  	width += _effectMaxWidth;
  	const auto dateHeight = (_data.flags & Data::Flag::Sponsored)
  		? 0
@@ -196,34 +197,35 @@ index 0000000..0000000 100644
  	return QSize(width, dateHeight);
  }
  
-@@ -773,6 +799,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
+@@ -905,6 +931,10 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
+ 			result.flags |= Flag::Silent;
  		}
  	}
- 	if (!forwarded) {
-+		if (::Entiny::Chats::UseMessageTimeSize(result, message)) {
-+			result.flags |= Flag::EntinyPlainTime;
-+		}
- 		return result;
- 	}
- 	if (forwarded->savedFromMsgId && forwarded->savedFromDate) {
++	if (!item->Get<HistoryMessageForwarded>()
++		&& ::Entiny::Chats::UseMessageTimeSize(result, message)) {
++		result.flags |= Flag::EntinyPlainTime;
++	}
+ 	// We don't want to pass and update it in Data for now.
+ 	//if (item->unread()) {
+ 	//	result.flags |= Flag::Unread;
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.h b/Telegram/SourceFiles/history/view/history_view_bottom_info.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.h
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.h
-@@ -50,6 +50,8 @@ public:
- 			FullDate       = 0x4000,
- 			EntinyDeleted  = 0x8000,
- 			EntinyCompactEdit = 0x10000,
-+			EntinyPlainTime = 0x20000,
-+			EntinyNarrowTime = 0x40000,
+@@ -54,6 +54,8 @@ public:
+ 			NameLine       = 0x8000,
+ 			EntinyDeleted  = 0x10000,
+ 			EntinyCompactEdit = 0x20000,
++			EntinyPlainTime = 0x40000,
++			EntinyNarrowTime = 0x80000,
  			//Unread, // We don't want to pass and update it in Date for now.
  		};
  		friend inline constexpr bool is_flag_type(Flag) { return true; };
-@@ -99,6 +101,7 @@ private:
+@@ -109,6 +111,7 @@ private:
  	struct Effect;
  
  	void layout();
 +	void layoutText();
  	void layoutDateText();
- 	void layoutViewsText();
- 	void layoutRepliesText();
+ 	void fitDateText();
+ 	[[nodiscard]] QString dateText(bool compact) const;

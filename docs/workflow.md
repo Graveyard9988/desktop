@@ -8,9 +8,9 @@ update this section when any of it changes.
 
 | what | state |
 | --- | --- |
-| base | telegram desktop v7.4.6, commit in `upstream-commit` |
+| base | telegram desktop v7.6.0, commit in `upstream-commit` |
 | root repository | branch `master`, `origin` is `entinyGram/desktop` |
-| patch stack | 176 applied patches in `series`, the last 15 are the beta 3 feature patches, split by feature |
+| patch stack | 280 applied patches in `series` |
 | export | `bun run export` writes the stack to `patches/entiny/` and `series` |
 | build | beta 3 was compiled for windows x64 release and started once with an empty workdir. most fork features still need testing in the app |
 

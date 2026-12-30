@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9879,3 +9879,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10325,3 +10325,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once" = "Send as regular media";
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
  
  #include "entiny/restrictions/entiny_gif_as_video.h"
  #include "entiny/translate/entiny_draft_translation.h"
-@@ -347,7 +348,7 @@ HistoryWidget::HistoryWidget(
+@@ -361,7 +362,7 @@ HistoryWidget::HistoryWidget(
  , _forwardPanel(std::make_unique<ForwardPanel>([=] { updateField(); }))
  , _field(
  	this,
@@ -49,9 +49,9 @@ index 0000000..0000000 100644
  #include "history/view/controls/history_view_compose_controls.h"
 +#include "entiny/chats/entiny_message_text_style.h"
  
- #include "entiny/translate/entiny_draft_translation.h"
- #include "entiny/chats/entiny_input_actions.h"
-@@ -1256,7 +1257,7 @@ ComposeControls::ComposeControls(
+ #include "api/api_chat_participants.h"
+ #include "api/api_compose_with_ai.h"
+@@ -1294,7 +1295,7 @@ ComposeControls::ComposeControls(
  , _field(
  	Ui::CreateChild<Ui::InputField>(
  		_wrap.get(),

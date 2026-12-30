@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1053,6 +1053,8 @@ PRIVATE
+@@ -1235,6 +1235,8 @@ PRIVATE
      entiny/privacy/entiny_sign_up.h
      entiny/registration/entiny_registration.cpp
      entiny/registration/entiny_registration.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -497,6 +497,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -507,6 +507,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_verification_badge" = "Organization verification badge";
  "lng_entiny_peek_view_once" = "Do not mark view-once media as viewed";
  "lng_entiny_save_any_story" = "Save any story";
@@ -40,15 +40,15 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/phone_click_handler.h"
- #include "data/data_chat_participant_status.h"
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "dialogs/ui/dialogs_video_userpic.h"
  #include "entiny/chats/entiny_local_hide.h"
 +#include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/history_item_helpers.h"
+ #include "history/view/controls/history_view_draft_options.h"
  #include "history/view/controls/history_view_forward_panel.h"
-@@ -3902,6 +3903,16 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3945,6 +3946,16 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			_dragStateItem);
  	}
  
@@ -69,15 +69,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_local_hide.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/view/history_view_list_widget.h"
- #include "history/view/controls/history_view_suggest_options.h"
-@@ -1941,6 +1942,13 @@ void FillContextMenuItems(
+ #include "boxes/delete_messages_box.h"
+ #include "boxes/moderate_messages_box.h"
+@@ -2038,6 +2039,13 @@ void FillContextMenuItems(
  
  	AddCopyLinkAction(result, link);
  	AddMessageActions(result, request, list);

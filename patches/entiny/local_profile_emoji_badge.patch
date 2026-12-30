@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9869,3 +9869,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10315,3 +10315,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_bookmark_add" = "Bookmark message";
  "lng_entiny_bookmark_remove" = "Remove bookmark";
  "lng_entiny_bookmark_unavailable" = "The bookmarked message is unavailable. Open the chat and try again.";
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
  
  #include "api/api_blocked_peers.h"
  #include "api/api_chat_participants.h"
-@@ -1979,6 +1980,19 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1981,6 +1982,19 @@ BlockPart DetailsFiller::makeInfo() {
  			SetupAboutPeerIdDrag(about.text, _peer);
  		}
  	}

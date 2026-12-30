@@ -6,14 +6,14 @@ Subject: apply ghost scheduling to outgoing messages.
 ---
  Telegram/Resources/langs/lang.strings    |  2 +
  Telegram/SourceFiles/api/api_sending.cpp |  6 +++
- Telegram/SourceFiles/apiwrap.cpp         | 62 +++++++++++++++---------
- 3 files changed, 46 insertions(+), 24 deletions(-)
+ Telegram/SourceFiles/apiwrap.cpp         | 66 ++++++++++++++----------
+ 3 files changed, 48 insertions(+), 26 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -554,6 +554,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -564,6 +564,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_sticker_text" = "Send this sticker?";
  "lng_entiny_confirm_gif_text" = "Send this GIF?";
  "lng_entiny_ghost_silent" = "Send messages without sound";
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  "lng_entiny_silent_signup" = "Don't notify contacts on sign up";
  "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
  "lng_entiny_hide_business_bot" = "Business bot panel";
-@@ -10112,6 +10113,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10558,6 +10559,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_ghost_menu" = "Adds a quick toggle for Ghost Mode to the main menu.";
  "lng_entiny_desc_ghost_mode" = "Hide read receipts, online status, typing and story views.";
  "lng_entiny_desc_ghost_read_on_send" = "Mark a chat as read for the other side when you send a message there.";
@@ -33,15 +33,15 @@ diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_sending.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "api/api_media.h"
  #include "entiny/deleted/entiny_deleted.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "entiny/premium/entiny_local_premium.h"
- 
  #include "api/api_text_entities.h"
-@@ -115,6 +116,7 @@ void SendSimpleMedia(SendAction action, MTPInputMedia inputMedia) {
+ #include "apiwrap.h"
+@@ -116,6 +117,7 @@ void SendSimpleMedia(SendAction action, MTPInputMedia inputMedia) {
  	const auto api = &session->api();
  
  	::Entiny::Deleted::StripDisabledReply(history, action.replyTo);
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  	action.clearDraft = false;
  	action.generateLocal = false;
  	api->sendAction(action);
-@@ -217,6 +219,7 @@ void SendExistingMedia(
+@@ -229,6 +231,7 @@ void SendExistingMedia(
  
  	message.action.clearDraft = false;
  	message.action.generateLocal = true;
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
  	api->sendAction(message.action);
  
  	const auto newId = FullMsgId(
-@@ -739,6 +742,7 @@ void SendMusicSelection(
+@@ -781,6 +784,7 @@ void SendMusicSelection(
  
  	message.action.clearDraft = false;
  	message.action.generateLocal = true;
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
  	api->sendAction(message.action);
  
  	const auto state = std::make_shared<MusicSelectionState>(MusicSelectionState{
-@@ -831,6 +835,7 @@ bool SendDice(MessageToSend &message) {
+@@ -879,6 +883,7 @@ bool SendDice(MessageToSend &message) {
  	message.action.generateLocal = true;
  
  	auto &action = message.action;
@@ -73,10 +73,10 @@ index 0000000..0000000 100644
  	api->sendAction(action);
  
  	const auto newId = FullMsgId(
-@@ -969,6 +974,7 @@ MTPmessages_SendMedia::Flags PrepareSendMedia(
+@@ -1018,6 +1023,7 @@ MTPmessages_SendMedia::Flags PrepareSendMedia(
  		int &starsPaid) {
  	::Entiny::Deleted::StripDisabledReply(action.history, action.replyTo);
- 	StripEphemeralReply(session, action.replyTo);
+ 	StripEphemeralReply(action);
 +	::Entiny::Ghost::ApplySchedule(action);
  	session->api().sendAction(action);
  
@@ -85,10 +85,10 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -3963,9 +3963,11 @@ void ApiWrap::sendAction(const SendAction &action) {
+@@ -4203,12 +4203,14 @@ void ApiWrap::sendAction(const SendAction &action) {
  }
  
- void ApiWrap::finishForwarding(const SendAction &action) {
+ void ApiWrap::finishForwarding(const SendAction &action, bool forward) {
 -	const auto history = action.history;
 -	const auto topicRootId = action.replyTo.topicRootId;
 -	const auto monoforumPeerId = action.replyTo.monoforumPeerId;
@@ -97,10 +97,15 @@ index 0000000..0000000 100644
 +	const auto history = scheduled.history;
 +	const auto topicRootId = scheduled.replyTo.topicRootId;
 +	const auto monoforumPeerId = scheduled.replyTo.monoforumPeerId;
- 	auto toForward = history->resolveForwardDraft(
- 		topicRootId,
- 		monoforumPeerId);
-@@ -3981,14 +3983,14 @@ void ApiWrap::finishForwarding(const SendAction &action) {
+ 	auto toForward = (forward
+-		&& !action.fromOutsideChat
+-		&& !action.replyTo.storyId)
++		&& !scheduled.fromOutsideChat
++		&& !scheduled.replyTo.storyId)
+ 		? history->resolveForwardDraft(topicRootId, monoforumPeerId)
+ 		: Data::ResolvedForwardDraft();
+ 	if (!toForward.items.empty()) {
+@@ -4223,14 +4225,14 @@ void ApiWrap::finishForwarding(const SendAction &action, bool forward) {
  		}
  
  		history->setForwardDraft(topicRootId, monoforumPeerId, {});
@@ -118,7 +123,7 @@ index 0000000..0000000 100644
  				? Data::HistoryUpdate::Flag::ScheduledSent
  				: Data::HistoryUpdate::Flag::MessageSent));
  	}
-@@ -4000,6 +4002,7 @@ FullMsgId ApiWrap::forwardMessages(
+@@ -4242,6 +4244,7 @@ FullMsgId ApiWrap::forwardMessages(
  		FnMut<void()> &&successCallback,
  		Fn<void(const MessageIdsList&)> sentCallback) {
  	Expects(!draft.items.empty());
@@ -126,8 +131,8 @@ index 0000000..0000000 100644
  
  	auto &histories = _session->data().histories();
  
-@@ -4316,36 +4319,38 @@ void ApiWrap::sendSharedContact(
- 		UserId userId,
+@@ -4581,23 +4584,25 @@ void ApiWrap::sendSharedContact(
+ 		const TextWithTags &caption,
  		const SendAction &action,
  		Fn<void(bool)> done) {
 -	sendAction(action);
@@ -157,32 +162,33 @@ index 0000000..0000000 100644
 +	if (scheduled.options.shortcutId) {
  		flags |= MessageFlag::ShortcutMessage;
  	}
- 	const auto item = history->addNewLocalMessage({
- 		.id = newId.msg,
- 		.flags = flags,
--		.from = NewMessageFromId(action),
--		.replyTo = action.replyTo,
--		.date = NewMessageDate(action.options),
--		.shortcutId = action.options.shortcutId,
--		.starsPaid = action.options.starsApproved,
--		.postAuthor = NewMessagePostAuthor(action),
--		.effectId = action.options.effectId,
--		.suggest = HistoryMessageSuggestInfo(action.options),
-+		.from = NewMessageFromId(scheduled),
-+		.replyTo = scheduled.replyTo,
-+		.date = NewMessageDate(scheduled.options),
-+		.shortcutId = scheduled.options.shortcutId,
-+		.starsPaid = scheduled.options.starsApproved,
-+		.postAuthor = NewMessagePostAuthor(scheduled),
-+		.effectId = scheduled.options.effectId,
-+		.suggest = HistoryMessageSuggestInfo(scheduled.options),
- 	}, TextWithEntities(), MTP_messageMediaContact(
- 		MTP_string(phone),
- 		MTP_string(firstName),
-@@ -4358,12 +4363,12 @@ void ApiWrap::sendSharedContact(
+ 	auto text = TextWithEntities{
+@@ -4618,14 +4623,14 @@ void ApiWrap::sendSharedContact(
+ 		{
+ 			.id = newId.msg,
+ 			.flags = flags,
+-			.from = NewMessageFromId(action),
+-			.replyTo = action.replyTo,
+-			.date = NewMessageDate(action.options),
+-			.shortcutId = action.options.shortcutId,
+-			.starsPaid = action.options.starsApproved,
++			.from = NewMessageFromId(scheduled),
++			.replyTo = scheduled.replyTo,
++			.date = NewMessageDate(scheduled.options),
++			.shortcutId = scheduled.options.shortcutId,
++			.starsPaid = scheduled.options.starsApproved,
+ 			.postAuthor = NewMessagePostAuthor(action),
+-			.effectId = action.options.effectId,
+-			.suggest = HistoryMessageSuggestInfo(action.options),
++			.effectId = scheduled.options.effectId,
++			.suggest = HistoryMessageSuggestInfo(scheduled.options),
+ 		},
+ 		text,
+ 		localMedia);
+@@ -4635,12 +4640,12 @@ void ApiWrap::sendSharedContact(
  		MTP_string(firstName),
  		MTP_string(lastName),
- 		MTP_string()); // vcard
+ 		MTP_string(vcard));
 -	sendMedia(item, media, action.options, std::move(done));
 +	sendMedia(item, media, scheduled.options, std::move(done));
  
@@ -194,30 +200,31 @@ index 0000000..0000000 100644
  			? Data::HistoryUpdate::Flag::ScheduledSent
  			: Data::HistoryUpdate::Flag::MessageSent));
  }
-@@ -4375,8 +4380,10 @@ void ApiWrap::sendVoiceMessage(
- 		bool video,
- 		std::shared_ptr<Media::Encode::VideoSource> videoSource,
- 		const SendAction &action) {
+@@ -4668,8 +4673,10 @@ void ApiWrap::sendVoiceMessage(
+ 		});
+ 		return;
+ 	}
+-	const auto to = FileLoadTaskOptions(action);
+-	_transcribes->whenSent(std::move(transcription), action, [=](
 +	auto scheduled = action;
 +	::Entiny::Ghost::ApplySchedule(scheduled);
- 	const auto caption = TextWithTags();
--	const auto to = FileLoadTaskOptions(action);
 +	const auto to = FileLoadTaskOptions(scheduled);
- 	_fileLoader->addTask(
- 		std::make_unique<FileLoadTask>(FileLoadTask::VoiceArgs{
- 			.session = &session(),
-@@ -4438,6 +4445,7 @@ void ApiWrap::sendFiles(
- 		SendMediaType type,
- 		std::shared_ptr<SendingAlbum> album,
- 		SendAction action) {
++	_transcribes->whenSent(std::move(transcription), scheduled, [=](
+ 			HistoryTranscription transcription) {
+ 		_fileLoader->addTask(
+ 			std::make_unique<FileLoadTask>(FileLoadTask::VoiceArgs{
+@@ -4743,6 +4750,7 @@ void ApiWrap::sendFiles(
+ 		});
+ 		return;
+ 	}
 +	::Entiny::Ghost::ApplySchedule(action);
  	const auto &ephemeral = _session->ephemeralMessages();
  	if (album && !ephemeral.isEphemeralBotReply(action.replyTo.messageId)) {
  		const auto peer = action.history->peer;
-@@ -4513,7 +4521,9 @@ void ApiWrap::sendFile(
- 		const QByteArray &fileContent,
- 		SendMediaType type,
- 		const SendAction &action) {
+@@ -4831,7 +4839,9 @@ void ApiWrap::sendFile(
+ 		batch->postpone([=] { sendFile(fileContent, type, action); });
+ 		return;
+ 	}
 -	const auto to = FileLoadTaskOptions(action);
 +	auto scheduled = action;
 +	::Entiny::Ghost::ApplySchedule(scheduled);
@@ -225,7 +232,7 @@ index 0000000..0000000 100644
  	auto caption = TextWithTags();
  	const auto spoiler = false;
  	_fileLoader->addTask(std::make_unique<FileLoadTask>(FileLoadTask::Args{
-@@ -4595,6 +4605,7 @@ void ApiWrap::sendRichMessage(
+@@ -4932,6 +4942,7 @@ void ApiWrap::sendRichMessage(
  		const MTPInputRichMessage &richMessage,
  		SendAction action) {
  	Expects(page != nullptr);
@@ -233,26 +240,26 @@ index 0000000..0000000 100644
  
  	const auto history = action.history;
  	const auto peer = history->peer;
-@@ -4657,6 +4668,7 @@ void ApiWrap::sendRichMessage(
- 		const MTPInputRichMessage &richMessage,
- 		SendAction action) {
+@@ -4995,6 +5006,7 @@ void ApiWrap::sendRichMessage(
+ 		SendAction action,
+ 		ReopenRefused reopenRefused) {
  	Expects(item->history() == action.history);
 +	::Entiny::Ghost::ApplySchedule(action);
  
  	action.generateLocal = true;
  	sendAction(action);
-@@ -4856,6 +4868,7 @@ void ApiWrap::sendMessage(
- 	const auto &textWithTags = message.textWithTags;
+@@ -5233,6 +5245,7 @@ void ApiWrap::sendMessage(
+ 	}
  
  	::Entiny::Deleted::StripDisabledReply(history, message.action.replyTo);
 +	::Entiny::Ghost::ApplySchedule(message.action);
  	auto action = message.action;
  	action.generateLocal = true;
- 	sendAction(action);
-@@ -5224,6 +5237,7 @@ void ApiWrap::sendInlineResult(
+ 	if (!commandOnly) {
+@@ -5662,6 +5675,7 @@ void ApiWrap::sendInlineResult(
  		Fn<void(bool)> done) {
  	::Entiny::Deleted::StripDisabledReply(action.history, action.replyTo);
- 	StripEphemeralReply(_session, action.replyTo);
+ 	StripEphemeralReply(action);
 +	::Entiny::Ghost::ApplySchedule(action);
  	sendAction(action);
  

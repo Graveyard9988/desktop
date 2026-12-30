@@ -13,15 +13,15 @@ diff --git a/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp
 +++ b/Telegram/SourceFiles/boxes/peers/edit_peer_color_box.cpp
-@@ -47,6 +47,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -44,6 +44,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "lang/lang_keys.h"
  #include "lottie/lottie_icon.h"
- #include "lottie/lottie_single_player.h"
  #include "main/main_session.h"
 +#include "entiny/premium/entiny_local_premium.h"
- #include "settings/settings_common.h"
  #include "settings/sections/settings_premium.h"
+ #include "settings/settings_common.h"
  #include "ui/boxes/boost_box.h"
-@@ -569,7 +570,14 @@ void Set(
+@@ -567,7 +568,14 @@ void Set(
  			std::move(request)
  		).done(done).fail(fail).send();
  	};
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  		using Flag = MTPaccount_UpdateColor::Flag;
  		using ColorFlag = MTPDpeerColor::Flag;
  		send(MTPaccount_UpdateColor(
-@@ -624,7 +632,9 @@ void Set(
+@@ -622,7 +630,9 @@ void Set(
  bool ShowPremiumPreview(
  		std::shared_ptr<ChatHelpers::Show> show,
  		not_null<PeerData*> peer) {
@@ -52,7 +52,7 @@ diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -1126,6 +1126,9 @@ bool PeerData::changeColorCollectible(
+@@ -1188,6 +1188,9 @@ bool PeerData::changeColorCollectible(
  
  bool PeerData::changeColor(
  		const tl::conditional<MTPPeerColor> &cloudColor) {
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
  	const auto maybeColorIndex = Data::ColorIndexFromColor(cloudColor);
  	const auto changed1 = maybeColorIndex
  		? changeColorIndex(*maybeColorIndex)
-@@ -1138,6 +1141,9 @@ bool PeerData::changeColor(
+@@ -1200,6 +1203,9 @@ bool PeerData::changeColor(
  
  bool PeerData::changeColorProfile(
  		const tl::conditional<MTPPeerColor> &cloudColor) {

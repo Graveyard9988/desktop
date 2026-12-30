@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1150,6 +1150,8 @@ PRIVATE
+@@ -1332,6 +1332,8 @@ PRIVATE
      entiny/translate/entiny_http_translate.h
      entiny/translate/entiny_llm_translate.cpp
      entiny/translate/entiny_llm_translate.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -798,6 +798,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -808,6 +808,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_translate_custom" = "Custom";
  "lng_entiny_translate_llm_prompt" = "System prompt (optional)";
  "lng_entiny_translate_fallback" = "Switch provider when blocked";
@@ -38,7 +38,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -35,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_currency_lens.h"
  #include "entiny/chats/entiny_media_share.h"
  #include "entiny/chats/entiny_message_shot.h"
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
-@@ -1981,6 +1982,13 @@ void FillContextMenuItems(
+@@ -2078,6 +2079,13 @@ void FillContextMenuItems(
  							Entiny::Restrictions::IsCopyRestricted(item)));
  					}
  				}, &st::menuIconTranslate);

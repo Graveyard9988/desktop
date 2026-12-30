@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -632,8 +632,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -642,8 +642,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_reaction" = "Confirm reactions in groups you are not in";
  "lng_entiny_confirm_reaction_text" = "You have not joined this group. Send the reaction?";
  "lng_entiny_hide_ai_button" = "AI button";
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_trending_emoji" = "Trending emoji packs";
  "lng_entiny_hide_trending_stickers" = "Trending sticker packs";
  "lng_entiny_streamer_mode" = "Streamer mode";
-@@ -10190,7 +10190,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10636,7 +10636,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_live_buttons" = "Hides buttons to start or schedule video chats and live streams; joining stays available.";
  "lng_entiny_desc_hide_message_summary" = "Hides the summarize button beside long posts.";
  "lng_entiny_desc_hide_online_dots" = "Hides green online status dots on avatars in the chat list and frequent chats.";
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
  #include "entiny/reactions/entiny_local_reactions.h"
  
  #include "api/api_global_privacy.h"
-@@ -251,6 +252,7 @@ PossibleItemReactionsRef LookupPossibleReactions(
+@@ -250,6 +251,7 @@ PossibleItemReactionsRef LookupPossibleReactions(
  			}
  		}
  		if (allowed.paidEnabled
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  			&& !added.contains(ReactionId::Paid())) {
  			result.recent.push_back(reactions->lookupPaid());
  		}
-@@ -259,7 +261,8 @@ PossibleItemReactionsRef LookupPossibleReactions(
+@@ -258,7 +260,8 @@ PossibleItemReactionsRef LookupPossibleReactions(
  			+ ((allowed.type == AllowedReactionsType::Some)
  				? allowed.some.size()
  				: full.size()));

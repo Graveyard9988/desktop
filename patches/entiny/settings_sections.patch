@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -450,14 +450,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -460,14 +460,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_ghost_typing" = "Hide typing and upload progress";
  "lng_entiny_ghost_online" = "Appear offline";
  "lng_entiny_ghost_limits" = "Sending a message can still show you online for a while. Unread counters may come back after a restart.";
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
  "lng_entiny_chats_seconds" = "Show seconds";
  "lng_entiny_message_text_size" = "Message text size (restart required)";
  "lng_entiny_message_text_default" = "Default size";
-@@ -468,6 +468,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -478,6 +478,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_profile_accounts" = "Profile and accounts";
  "lng_entiny_media_calls" = "Media and calls";
  "lng_entiny_privacy_freedom" = "Privacy and freedom";
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
  "lng_entiny_network_notifications" = "Network and notifications";
  "lng_entiny_appearance" = "Design";
  "lng_entiny_app_management" = "App management";
-@@ -10231,18 +10235,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10677,18 +10681,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_saved_media_date" = "Saved photos, videos and files include the date and time the message was sent in their file names.";
  "lng_entiny_desc_section_about" = "Version, links and support.";
  "lng_entiny_desc_section_ai" = "Translator, AI providers and glossary.";
@@ -68,7 +68,7 @@ diff --git a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
 +++ b/Telegram/SourceFiles/core/deep_links/deep_links_settings.cpp
-@@ -374,9 +374,12 @@ void RegisterSettingsHandlers(Router &router) {
+@@ -398,9 +398,12 @@ void RegisterSettingsHandlers(Router &router) {
  		std::pair{ u"entiny/appearance"_q, EntinyAppearanceId() },
  		std::pair{ u"entiny/home"_q, EntinyHomeId() },
  		std::pair{ u"entiny/dialogs"_q, EntinyDialogsId() },
@@ -81,7 +81,7 @@ index 0000000..0000000 100644
  		std::pair{ u"entiny/privacy"_q, EntinyPrivacyId() },
  		std::pair{ u"entiny/protected-content"_q, EntinyProtectedContentId() },
  		std::pair{ u"entiny/hide-clutter"_q, EntinyHideClutterId() },
-@@ -385,6 +388,7 @@ void RegisterSettingsHandlers(Router &router) {
+@@ -409,6 +412,7 @@ void RegisterSettingsHandlers(Router &router) {
  		std::pair{ u"entiny/ai"_q, EntinyAiId() },
  		std::pair{ u"entiny/whats-new"_q, EntinyWhatsNewId() },
  		std::pair{ u"entiny/about"_q, EntinyAboutId() },

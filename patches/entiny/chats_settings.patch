@@ -17,7 +17,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1024,6 +1024,8 @@ PRIVATE
+@@ -1206,6 +1206,8 @@ PRIVATE
      editor/video/video_timeline_seeker.h
      editor/video_item_timeline.cpp
      editor/video_item_timeline.h
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
      entiny/config/entiny_config.cpp
      entiny/config/entiny_config.h
      entiny/ghost/entiny_ghost.cpp
-@@ -1035,6 +1037,8 @@ PRIVATE
+@@ -1217,6 +1219,8 @@ PRIVATE
      entiny/lang/entiny_lang.qrc
      entiny/restrictions/entiny_restrictions.cpp
      entiny/restrictions/entiny_restrictions.h
@@ -39,7 +39,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -438,6 +438,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -448,6 +448,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_protected_copy" = "Copy and save from protected chats";
  "lng_entiny_protected_screenshots" = "Allow screenshots in the media viewer";
  "lng_entiny_protected_about" = "Forwarding from protected chats stays disabled. One-time and paid media still cannot be saved or copied. Reopen the chat or the viewer to apply changes.";
@@ -56,15 +56,15 @@ diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/Source
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "core/click_handler_types.h"
- 
+@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/qthelp_regex.h"
+ #include "base/random.h"
  #include "base/unixtime.h"
 +#include "entiny/chats/entiny_chats.h"
- #include "lang/lang_keys.h"
  #include "chat_helpers/bot_command.h"
  #include "core/application.h"
-@@ -543,7 +544,10 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+ #include "core/file_utilities.h"
+@@ -548,7 +549,10 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		auto openContext = context;
  		const auto forceConfirmation = my.forceExternalUrlConfirmation
  			&& my.ignoreIv;
@@ -80,15 +80,15 @@ diff --git a/Telegram/SourceFiles/history/history_item.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item.cpp
 +++ b/Telegram/SourceFiles/history/history_item.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ 
  #include "api/api_premium.h"
  #include "api/api_sensitive_content.h"
- #include "api/api_transcribes.h"
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/restrictions/entiny_restrictions.h"
- #include "lang/lang_keys.h"
- #include "calls/calls_instance.h" // Core::App().calls().joinGroupCall.
-@@ -4416,7 +4417,7 @@ bool HistoryItem::updateRepliesText(not_null<HistoryMessageViews*> views) {
+ #include "api/api_text_entities.h"
+ #include "api/api_transcribes.h"
+@@ -4492,7 +4493,7 @@ bool HistoryItem::updateRepliesText(not_null<HistoryMessageViews*> views) {
  	views->replies.textWidth = st::semiboldFont->width(
  		views->replies.text);
  	views->repliesSmall.text = (views->replies.count > 0)
@@ -106,10 +106,10 @@ index 0000000..0000000 100644
  #include "base/random.h"
  #include "base/unixtime.h"
 +#include "entiny/chats/entiny_chats.h"
- #include "ui/effects/premium_stars.h"
  #include "boxes/premium_preview_box.h"
  #include "chat_helpers/stickers_lottie.h"
-@@ -249,7 +250,8 @@ auto GenerateChatIntro(
+ #include "core/click_handler_types.h"
+@@ -250,7 +251,8 @@ auto GenerateChatIntro(
  	Element *replacing,
  	const Data::ChatIntro &data,
  	Fn<void(not_null<DocumentData*>)> helloChosen,
@@ -119,7 +119,7 @@ index 0000000..0000000 100644
  -> Fn<void(
  		not_null<MediaGeneric*>,
  		Fn<void(std::unique_ptr<MediaGenericPart>)>)> {
-@@ -274,11 +276,16 @@ auto GenerateChatIntro(
+@@ -275,11 +277,16 @@ auto GenerateChatIntro(
  			: tr::lng_chat_intro_default_title(tr::now);
  		const auto description = data.customPhrases()
  			? data.description
@@ -136,7 +136,7 @@ index 0000000..0000000 100644
  		const auto sticker = [=] {
  			using Tag = ChatHelpers::StickerLottieSize;
  			auto sticker = data.sticker;
-@@ -880,7 +887,8 @@ void AboutView::make(Data::ChatIntro data, bool preview) {
+@@ -881,7 +888,8 @@ void AboutView::make(Data::ChatIntro data, bool preview) {
  			_item.get(),
  			data,
  			helloChosen,
@@ -150,15 +150,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_bottom_info.h"
- 
+@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item_helpers.h"
+ #include "lang/lang_keys.h"
+ #include "main/main_session.h"
 +#include "entiny/chats/entiny_chats.h"
- #include "ui/chat/message_bubble.h"
  #include "ui/chat/chat_style.h"
+ #include "ui/chat/message_bubble.h"
  #include "ui/effects/reaction_fly_animation.h"
-@@ -71,7 +72,7 @@ namespace {
+@@ -72,7 +73,7 @@ namespace {
  
  [[nodiscard]] QString FormatEditedDate(QDateTime sent, QDateTime edited) {
  	const auto today = QDateTime::currentDateTime().date();
@@ -167,16 +167,16 @@ index 0000000..0000000 100644
  	if (sent.date() == today && edited.date() == today) {
  		return tr::lng_edited_at(tr::now, lt_time, time);
  	}
-@@ -510,7 +511,7 @@ void BottomInfo::layoutDateText() {
- 		: edited + ((_data.flags
- 			& (Data::Flag::ForwardedDate | Data::Flag::FullDate))
- 		? Ui::FormatDateTimeSavedFrom(_data.date)
--		: QLocale().toString(_data.date.time(), QLocale::ShortFormat));
-+		: ::Entiny::Chats::FormatTime(_data.date.time()));
- 	const auto afterAuthor = prefix + date;
- 	const auto afterAuthorWidth = st::msgDateFont->width(afterAuthor);
- 	const auto authorWidth = st::msgDateFont->width(author);
-@@ -563,7 +564,7 @@ void BottomInfo::layoutViewsText() {
+@@ -646,7 +647,7 @@ QString BottomInfo::dateText(bool compact) const {
+ 	const auto &shown = editedPrimary ? _data.editedDate : _data.date;
+ 	return mark + ((_data.showsLongDate() && !compact)
+ 		? Ui::FormatDateTimeSavedFrom(shown)
+-		: QLocale().toString(shown.time(), QLocale::ShortFormat));
++		: ::Entiny::Chats::FormatTime(shown.time()));
+ }
+ 
+ void BottomInfo::layoutDateText() {
+@@ -703,7 +704,7 @@ void BottomInfo::layoutViewsText() {
  	}
  	_views.setText(
  		st::msgDateTextStyle,
@@ -185,7 +185,7 @@ index 0000000..0000000 100644
  		Ui::NameTextOptions());
  }
  
-@@ -578,7 +579,7 @@ void BottomInfo::layoutRepliesText() {
+@@ -718,7 +719,7 @@ void BottomInfo::layoutRepliesText() {
  	}
  	_replies.setText(
  		st::msgDateTextStyle,
@@ -203,10 +203,10 @@ index 0000000..0000000 100644
  #include "history/view/reactions/history_view_reactions.h"
  
 +#include "entiny/chats/entiny_chats.h"
- #include "history/history_item.h"
- #include "history/history.h"
- #include "history/view/history_view_message.h"
-@@ -280,7 +281,7 @@ void InlineList::setButtonCount(Button &button, int count) {
+ #include "core/click_handler_types.h"
+ #include "data/stickers/data_custom_emoji.h"
+ #include "data/data_channel.h"
+@@ -282,7 +283,7 @@ void InlineList::setButtonCount(Button &button, int count) {
  		button.text = QString();
  		button.textWidth = 0;
  	} else {

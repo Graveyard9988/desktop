@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1082,6 +1082,8 @@ PRIVATE
+@@ -1264,6 +1264,8 @@ PRIVATE
      entiny/profile/entiny_local_names.h
      entiny/profile/entiny_phone_country.h
      entiny/profile/entiny_member_messages.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -687,6 +687,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -697,6 +697,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_regex_rule_limit" = "This list already has the maximum number of rules";
  "lng_entiny_member_messages" = "View messages";
  "lng_entiny_member_messages_menu" = "View messages in the member menu";
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  "lng_entiny_zalgo_filter" = "Zalgo filter";
  "lng_entiny_side_button_action" = "Share button action";
  "lng_entiny_side_button_action_info" = "What the round button next to channel posts and forwarded messages does.";
-@@ -10190,6 +10198,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10636,6 +10644,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
  "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
  "lng_entiny_desc_profile_info_order" = "Reorder or hide phone, bio, username and other info rows on your own profile.";
@@ -53,7 +53,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -61,6 +61,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/datacenter/entiny_datacenter.h"
  #include "entiny/profile/entiny_linked_channel.h"
  #include "entiny/profile/entiny_phone_country.h"
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
  #include "entiny/registration/entiny_registration.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -1868,6 +1869,14 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1870,6 +1871,14 @@ BlockPart DetailsFiller::makeInfo() {
  		fitLabelToButton(qrButton, usernameLine.subtext, rightSkip);
  		qrButton->setClickedCallback(showQr);
  

@@ -8,17 +8,17 @@ Subject: cover blocked authors with spoilers.
  Telegram/SourceFiles/data/data_media_types.cpp |  2 ++
  Telegram/SourceFiles/data/data_session.cpp     |  3 +++
  .../history/view/history_view_element.cpp      | 18 ++++++++++++++++--
- .../history/view/history_view_reply.cpp        |  6 +++++-
+ .../history/view/history_view_reply.cpp        |  4 ++++
  .../history/view/media/history_view_gif.cpp    |  4 +++-
  .../history/view/media/history_view_media.cpp  |  3 ++-
  .../history/view/media/history_view_photo.cpp  |  4 +++-
- 8 files changed, 36 insertions(+), 6 deletions(-)
+ 8 files changed, 35 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9928,6 +9928,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10374,6 +10374,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sticker_size" = "Sticker size (restart required)";
  "lng_entiny_side_translate" = "Translate message";
  "lng_entiny_hide_blocked_messages" = "Hide messages from blocked users in groups";
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
  "lng_entiny_message_json" = "Message JSON";
  "lng_entiny_select_loaded" = "Select all loaded messages";
  "lng_entiny_hide_send_as" = "Send as button in the message field";
-@@ -10203,6 +10204,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10649,6 +10650,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_hide_avatar_gifts" = "Hides collectible gift icons displayed around avatars in profiles.";
  "lng_entiny_desc_hide_birthdays" = "Hides contact birthday banners above the chat list.";
  "lng_entiny_desc_hide_blocked_messages" = "Hides messages sent by users you have blocked in group chats.";
@@ -38,15 +38,15 @@ diff --git a/Telegram/SourceFiles/data/data_media_types.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_media_types.cpp
 +++ b/Telegram/SourceFiles/data/data_media_types.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "base/random.h"
- #include "boxes/send_credits_box.h" // CreditsEmoji.
+@@ -58,6 +58,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/view/media/history_view_web_page.h"
+ #include "history/view/history_view_element.h"
+ #include "history/view/history_view_item_preview.h"
 +#include "entiny/chats/entiny_local_hide.h"
  #include "entiny/spoilers/entiny_spoilers.h"
  #include "history/history.h"
  #include "history/history_item.h" // CreateMedia.
-@@ -781,6 +782,7 @@ bool Media::hasSpoiler() const {
+@@ -799,6 +800,7 @@ bool Media::hasSpoiler() const {
  bool Media::hasSpoilerForPreview() const {
  	return (hasSpoiler()
  		&& !::Entiny::Spoilers::RevealsMedia(parent()))
@@ -58,7 +58,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -505,6 +505,9 @@ Session::Session(not_null<Main::Session*> session)
+@@ -556,6 +556,9 @@ Session::Session(not_null<Main::Session*> session)
  	::Entiny::Config::HideBlockedMessages.changes() | rpl::on_next([=] {
  		refreshBlocked(nullptr);
  	}, _lifetime);
@@ -72,7 +72,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -2330,17 +2330,31 @@ void Element::setTextWithLinks(
+@@ -2419,17 +2419,31 @@ void Element::setTextWithLinks(
  		const auto &options = Ui::ItemTextOptions(item);
  		clearSpecialOnlyEmoji();
  		const auto local = ::Entiny::Config::LocalCustomEmoji.current();
@@ -118,30 +118,21 @@ index 0000000..0000000 100644
  #include "entiny/config/entiny_config.h"
  
  #include "core/click_handler_types.h"
-@@ -430,7 +431,7 @@ void Reply::update(
- 		.session = &view->history()->session(),
- 		.repaint = repaint,
- 	}));
--	const auto text = (!_displaying && data->unavailable())
-+	auto text = (!_displaying && data->unavailable())
- 		? TextWithEntities()
- 		: task
- 		? Ui::Text::Colorized(task->completionDate
-@@ -469,6 +470,9 @@ void Reply::update(
+@@ -545,6 +546,9 @@ void Reply::update(
  			.ignoreTopic = true,
  		}).text
  		: TextWithEntities();
 +	if (message) {
 +		text = ::Entiny::LocalHide::CoverBlocked(message, std::move(text));
 +	}
- 	_text.setMarkedText(
- 		st::defaultTextStyle,
- 		text,
+ 	if (!_displaying
+ 		|| !hasMediaPreview
+ 		|| !previewMedia->hasSpoilerForPreview()) {
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_gif.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/chats/entiny_transfer_progress.h"
@@ -149,7 +140,7 @@ index 0000000..0000000 100644
  #include "entiny/spoilers/entiny_spoilers.h"
  #include "entiny/translate/entiny_ai_transcribe.h"
  #include "lang/lang_keys.h"
-@@ -201,7 +202,8 @@ Gif::Gif(
+@@ -223,7 +224,8 @@ Gif::Gif(
  , _spoiler(((spoiler
  		&& !::Entiny::Spoilers::RevealsMedia(realParent))
  	|| IsHiddenRoundMessage(_parent)
@@ -164,14 +155,14 @@ index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_media.cpp
 @@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "ui/basic_click_handlers.h"
  
  #include "boxes/send_credits_box.h" // CreditsEmoji.
+ #include "core/ui_integration.h"
 +#include "entiny/chats/entiny_local_hide.h"
  #include "entiny/chats/entiny_message_text_style.h"
- #include "history/history.h"
- #include "history/history_item.h"
-@@ -571,7 +572,7 @@ Ui::Text::String Media::createCaption(not_null<HistoryItem*> item) const {
+ #include "data/data_document.h"
+ #include "data/data_document_media.h"
+@@ -591,7 +592,7 @@ Ui::Text::String Media::createCaption(not_null<HistoryItem*> item) const {
  	});
  	result.setMarkedText(
  		::Entiny::Chats::MessageTextStyle(),
@@ -184,15 +175,15 @@ diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Te
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 +++ b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "boxes/send_credits_box.h"
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_photo_media.h"
  #include "entiny/chats/entiny_chats.h"
  #include "entiny/chats/entiny_transfer_progress.h"
 +#include "entiny/chats/entiny_local_hide.h"
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "history/history_item_components.h"
- #include "history/history_item.h"
-@@ -217,7 +218,8 @@ Photo::Photo(
+ #include "data/data_session.h"
+ #include "data/data_stories.h"
+@@ -213,7 +214,8 @@ Photo::Photo(
  	: FullStoryId())
  , _spoiler(((spoiler
  		&& !::Entiny::Spoilers::RevealsMedia(realParent))

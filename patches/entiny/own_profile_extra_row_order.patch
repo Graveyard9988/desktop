@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9842,3 +9842,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10288,3 +10288,5 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_replace_all" = "Replace all";
  "lng_entiny_enable_link_preview" = "Show link preview";
  "lng_entiny_disable_link_preview" = "Hide link preview";
@@ -22,7 +22,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -241,7 +241,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
+@@ -244,7 +244,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
  	return AboutValue(
  		peer
  	) | rpl::map([=](TextWithEntities &&value) {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
  			using namespace Ui::Text;
  			if (!value.empty()) {
  				value.append("\n\n");
-@@ -255,7 +257,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
+@@ -258,7 +260,9 @@ base::options::toggle ShowChannelJoinedBelowAbout({
  				value.append(Italic(u", dc: %1"_q.arg(dc)));
  			}
  		}
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
  			; !line.isEmpty()) {
  			if (!value.empty()) {
  				value.append(ShowPeerIdBelowAbout.value()
-@@ -1755,7 +1759,35 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1757,7 +1761,35 @@ BlockPart DetailsFiller::makeInfo() {
  			st::defaultPopupMenu,
  			u"bio"_q);
  		setupAboutContextMenu(about.text, AboutWithAdvancedValue(user));
@@ -81,7 +81,7 @@ index 0000000..0000000 100644
  
  		const auto usernameLine = addInfoOneLine(
  			UsernamesSubtext(_peer, tr::lng_info_username_label()),
-@@ -1823,10 +1855,15 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1825,10 +1857,15 @@ BlockPart DetailsFiller::makeInfo() {
  		qrButton->setClickedCallback(showQr);
  
  		if (!user->isBot()) {

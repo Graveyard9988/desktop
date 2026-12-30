@@ -17,7 +17,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -464,6 +464,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -474,6 +474,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_gif_text" = "Send this GIF?";
  "lng_entiny_ghost_silent" = "Send messages without sound";
  "lng_entiny_silent_signup" = "Don't notify contacts on sign up";
@@ -122,7 +122,7 @@ diff --git a/Telegram/SourceFiles/data/data_channel.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_channel.cpp
 +++ b/Telegram/SourceFiles/data/data_channel.cpp
-@@ -1225,15 +1225,18 @@ const Data::AllowedReactions &ChannelData::allowedReactions() const {
+@@ -1221,15 +1221,18 @@ const Data::AllowedReactions &ChannelData::allowedReactions() const {
  }
  
  bool ChannelData::hasActiveStories() const {
@@ -148,7 +148,7 @@ diff --git a/Telegram/SourceFiles/data/data_stories.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_stories.cpp
 +++ b/Telegram/SourceFiles/data/data_stories.cpp
-@@ -807,7 +807,40 @@ void Stories::preloadListsMore() {
+@@ -809,7 +809,40 @@ void Stories::preloadListsMore() {
  	}
  }
  
@@ -189,7 +189,7 @@ index 0000000..0000000 100644
  	_sourcesChanged[static_cast<int>(list)].fire({});
  	if (list == StorySourcesList::Hidden) {
  		pushHiddenCountsToFolder();
-@@ -1152,13 +1185,18 @@ std::shared_ptr<HistoryItem> Stories::resolveItem(FullStoryId id) {
+@@ -1176,13 +1209,18 @@ std::shared_ptr<HistoryItem> Stories::resolveItem(FullStoryId id) {
  }
  
  const StoriesSource *Stories::source(PeerId id) const {
@@ -209,7 +209,7 @@ index 0000000..0000000 100644
  }
  
  rpl::producer<> Stories::sourcesChanged(StorySourcesList list) const {
-@@ -2572,7 +2610,7 @@ bool Stories::rebuildPreloadSources(StorySourcesList list) {
+@@ -2558,7 +2596,7 @@ bool Stories::rebuildPreloadSources(StorySourcesList list) {
  	}
  	auto now = std::vector<FullStoryId>();
  	auto processed = 0;
@@ -222,7 +222,7 @@ diff --git a/Telegram/SourceFiles/data/data_stories.h b/Telegram/SourceFiles/dat
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_stories.h
 +++ b/Telegram/SourceFiles/data/data_stories.h
-@@ -184,6 +184,10 @@ public:
+@@ -183,6 +183,10 @@ public:
  	Story *applySingle(PeerId peerId, const MTPstoryItem &story);
  	void loadAround(FullStoryId id, StoriesContext context);
  
@@ -233,7 +233,7 @@ index 0000000..0000000 100644
  	const StoriesSource *source(PeerId id) const;
  	[[nodiscard]] const std::vector<StoriesSourceInfo> &sources(
  		StorySourcesList list) const;
-@@ -435,6 +439,8 @@ private:
+@@ -451,6 +455,8 @@ private:
  		base::flat_set<not_null<HistoryItem*>>> _dependentMessages;
  
  	std::unordered_map<PeerId, StoriesSource> _all;
@@ -246,15 +246,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_contact_status.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_contact_status.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_contact_status.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "history/view/history_view_contact_status.h"
- 
+@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "history/history.h"
+ #include "info/profile/info_profile_values.h"
 +#include "entiny/config/entiny_config.h"
  #include "lang/lang_keys.h"
- #include "ui/controls/userpic_button.h"
- #include "ui/widgets/menu/menu_add_action_callback_factory.h"
-@@ -1355,7 +1356,9 @@ auto BusinessBotStatus::PeerState(not_null<PeerData*> peer)
+ #include "main/main_session.h"
+ #include "settings/sections/settings_premium.h"
+@@ -1436,7 +1437,9 @@ auto BusinessBotStatus::PeerState(not_null<PeerData*> peer)
  	) | rpl::map([=](SettingsChange settings) -> State {
  		using Flag = PeerBarSetting;
  		return {

@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9927,3 +9927,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10373,3 +10373,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_archive_export_json" = "Export archive as JSON";
  "lng_entiny_archive_export_done" = "Archive exported";
  "lng_entiny_archive_export_failed" = "Could not export the archive";
@@ -29,9 +29,9 @@ index 0000000..0000000 100644
 +#include "entiny/config/entiny_config.h"
 +#include "entiny/media/entiny_media_metadata.h"
  
- #include "api/api_text_entities.h"
  #include "api/api_sending.h"
-@@ -525,7 +527,8 @@ FileLoadTask::FileLoadTask(Args &&args)
+ #include "api/api_text_entities.h"
+@@ -513,7 +515,8 @@ FileLoadTask::FileLoadTask(Args &&args)
  , _animationJob(std::move(args.animationJob))
  , _animationAsGif(args.animationAsGif)
  , _archive(std::move(args.archive))
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  	Expects(_to.options.scheduled
  		|| _to.options.shortcutId
  		|| !_to.replaceMediaOf
-@@ -1206,6 +1209,19 @@ void FileLoadTask::process(ProcessArgs &&args) {
+@@ -1274,6 +1277,19 @@ void FileLoadTask::process(ProcessArgs &&args) {
  		_type = SendMediaType::File;
  	}
  
@@ -60,8 +60,8 @@ index 0000000..0000000 100644
 +
  	if (isVoice) {
  		const auto seconds = _duration / 1000;
- 		auto flags = MTPDdocumentAttributeAudio::Flag::f_voice | MTPDdocumentAttributeAudio::Flag::f_waveform;
-@@ -1279,6 +1295,12 @@ void FileLoadTask::finish() {
+ 		using Flag = MTPDdocumentAttributeAudio::Flag;
+@@ -1344,6 +1360,12 @@ void FileLoadTask::finish() {
  		return;
  	}
  	const auto premium = session->user()->isPremium();
@@ -73,12 +73,12 @@ index 0000000..0000000 100644
 +	}
  	if (!_result || !_result->filesize || _result->filesize < 0) {
  		Ui::show(
- 			Ui::MakeInformBox((_result && _result->archive)
+ 			Ui::MakeInformBox(_invalidVoiceFile
 diff --git a/Telegram/SourceFiles/storage/localimageloader.h b/Telegram/SourceFiles/storage/localimageloader.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/localimageloader.h
 +++ b/Telegram/SourceFiles/storage/localimageloader.h
-@@ -351,6 +351,8 @@ private:
+@@ -360,6 +360,8 @@ private:
  	bool _animationAsGif = true;
  	std::shared_ptr<Ui::PreparedFileArchive> _archive;
  	std::shared_ptr<const QString> _temporaryPath;

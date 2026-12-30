@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -520,6 +520,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -530,6 +530,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_instant_notifications" = "Notify without delay";
  "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
  "lng_entiny_hide_bot_menu" = "Bot menu button";
@@ -24,7 +24,7 @@ diff --git a/Telegram/SourceFiles/window/section_widget.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/section_widget.cpp
 +++ b/Telegram/SourceFiles/window/section_widget.cpp
-@@ -580,11 +580,12 @@ auto ChatThemeValueFromPeer(
+@@ -579,11 +579,12 @@ auto ChatThemeValueFromPeer(
  	not_null<SessionController*> controller,
  	not_null<PeerData*> peer)
  -> rpl::producer<std::shared_ptr<Ui::ChatTheme>> {

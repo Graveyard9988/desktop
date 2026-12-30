@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1087,6 +1087,8 @@ PRIVATE
+@@ -1269,6 +1269,8 @@ PRIVATE
      entiny/saving/entiny_saving.h
      entiny/search/entiny_open_by_id.cpp
      entiny/search/entiny_open_by_id.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -571,6 +571,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -581,6 +581,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_crash_text" = "Sorry about that. You can send the crash log to the developer to help fix it.";
  "lng_entiny_crash_show" = "Show files";
  "lng_entiny_crash_copy" = "Copy log";
@@ -39,15 +39,15 @@ diff --git a/Telegram/SourceFiles/data/data_peer_values.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_peer_values.cpp
 +++ b/Telegram/SourceFiles/data/data_peer_values.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "data/data_peer_values.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "base/unixtime.h"
+ #include "data/data_changes.h"
 +#include "entiny/seen/entiny_last_seen.h"
- #include "lang/lang_keys.h"
  #include "data/data_channel.h"
  #include "data/data_chat.h"
-@@ -482,7 +483,7 @@ crl::time OnlineChangeTimeout(not_null<UserData*> user, TimeId now) {
+ #include "data/data_forum_topic.h"
+@@ -480,7 +481,7 @@ crl::time OnlineChangeTimeout(not_null<UserData*> user, TimeId now) {
  	if (user->isServiceUser() || user->isBot()) {
  		return kMaxOnlineChangeTimeout;
  	}
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  }
  
  QString OnlineText(Data::LastseenStatus status, TimeId now) {
-@@ -519,16 +520,16 @@ QString OnlineText(not_null<UserData*> user, TimeId now) {
+@@ -517,16 +518,16 @@ QString OnlineText(not_null<UserData*> user, TimeId now) {
  	if (const auto special = OnlineTextSpecial(user)) {
  		return *special;
  	}
@@ -80,15 +80,15 @@ diff --git a/Telegram/SourceFiles/data/data_user.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_user.cpp
 +++ b/Telegram/SourceFiles/data/data_user.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_text_entities.h"
+@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "apiwrap.h"
  #include "base/timer_rpl.h"
  #include "core/application.h"
 +#include "entiny/seen/entiny_last_seen.h"
- #include "storage/localstorage.h"
- #include "storage/storage_account.h"
- #include "storage/storage_user_photos.h"
-@@ -192,6 +193,7 @@ bool UserData::updateLastseen(Data::LastseenStatus value) {
+ #include "data/business/data_business_common.h"
+ #include "data/business/data_business_info.h"
+ #include "data/components/credits.h"
+@@ -207,6 +208,7 @@ bool UserData::updateLastseen(Data::LastseenStatus value) {
  		return false;
  	}
  	_lastseen = value;

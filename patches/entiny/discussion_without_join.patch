@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -613,6 +613,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -623,6 +623,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_skip_deleted_bots" = "Hide deleted bot messages in chats";
  "lng_entiny_keep_reply_position" = "Stay in place after replying";
  "lng_entiny_markdown_links" = "Inline Markdown links";
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  "lng_entiny_delete_rule" = "Deleted messages";
  "lng_entiny_edit_rule" = "Edit history";
  "lng_entiny_archive_default" = "Default";
-@@ -10282,6 +10283,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10728,6 +10729,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_selection_no_quote_button" = "Adds a no-quote forward button next to Forward when selecting messages.";
  "lng_entiny_desc_send_link_preview_media" = "Adds an option to send photos or documents directly from a link preview to another chat.";
  "lng_entiny_desc_send_photo_as_sticker_enabled" = "Adds an option in the attachment dialog to send a single unedited photo as a WebP sticker.";
@@ -33,7 +33,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -869,6 +869,14 @@ HistoryWidget::HistoryWidget(
+@@ -901,6 +901,14 @@ HistoryWidget::HistoryWidget(
  		}
  	}, lifetime());
  
@@ -52,7 +52,7 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_bottom_cont
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_bottom_controls.cpp
-@@ -443,6 +443,13 @@ void BottomControls::setupPeerUpdates() {
+@@ -469,6 +469,13 @@ void BottomControls::setupPeerUpdates() {
  		}
  	}, lifetime());
  
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
  }
  
  void BottomControls::refreshJoinChannelText() {
-@@ -588,7 +595,9 @@ bool BottomControls::isJoinGroup() const {
+@@ -608,7 +615,9 @@ bool BottomControls::isJoinGroup() const {
  	const auto canSend = !channel->isForum()
  		? Data::CanSendAnything(channel)
  		: (_topic && Data::CanSendAnything(_topic));

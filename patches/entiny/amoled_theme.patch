@@ -122,7 +122,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -438,6 +438,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -448,6 +448,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_protected_copy" = "Copy and save from protected chats";
  "lng_entiny_protected_screenshots" = "Allow screenshots in the media viewer";
  "lng_entiny_protected_about" = "Forwarding from protected chats stays disabled. One-time and paid media still cannot be saved or copied. Reopen the chat or the viewer to apply changes.";
@@ -134,7 +134,7 @@ diff --git a/Telegram/Resources/qrc/telegram/telegram.qrc b/Telegram/Resources/q
 index 0000000..0000000 100644
 --- a/Telegram/Resources/qrc/telegram/telegram.qrc
 +++ b/Telegram/Resources/qrc/telegram/telegram.qrc
-@@ -28,6 +28,7 @@
+@@ -29,6 +29,7 @@
      <file alias="day-custom-base.tdesktop-theme">../../day-custom-base.tdesktop-theme</file>
      <file alias="night-custom-base.tdesktop-theme">../../night-custom-base.tdesktop-theme</file>
      <file alias="entiny-dark.tdesktop-theme">../../entiny-dark.tdesktop-theme</file>
@@ -146,7 +146,7 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -566,6 +566,11 @@ void Application::startDomain() {
+@@ -582,6 +582,11 @@ void Application::startDomain() {
  void Application::startSettingsAndBackground() {
  	Local::rewriteSettingsIfNeeded();
  	Window::Theme::Background()->start();
@@ -162,7 +162,7 @@ diff --git a/Telegram/SourceFiles/data/data_wall_paper.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_wall_paper.cpp
 +++ b/Telegram/SourceFiles/data/data_wall_paper.cpp
-@@ -696,10 +696,10 @@ WallPaper WallPaper::ConstructDefault() {
+@@ -702,10 +702,10 @@ WallPaper WallPaper::ConstructDefault() {
  	auto result = WallPaper(
  		kDefaultBackground
  	).withPatternIntensity(50).withBackgroundColors({
@@ -181,7 +181,7 @@ diff --git a/Telegram/SourceFiles/storage/localstorage.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/localstorage.cpp
 +++ b/Telegram/SourceFiles/storage/localstorage.cpp
-@@ -72,6 +72,7 @@ auto SettingsKey = MTP::AuthKeyPtr();
+@@ -73,6 +73,7 @@ auto SettingsKey = MTP::AuthKeyPtr();
  
  FileKey _themeKeyDay = 0;
  FileKey _themeKeyNight = 0;
@@ -189,7 +189,7 @@ index 0000000..0000000 100644
  
  // Theme key legacy may be read in start() with settings.
  // But it should be moved to keyDay or keyNight inside InitialLoadTheme()
-@@ -373,6 +374,9 @@ void start() {
+@@ -370,6 +371,9 @@ void start() {
  		applyReadContext(std::move(context));
  
  		_settingsRewriteNeeded = true;
@@ -199,7 +199,7 @@ index 0000000..0000000 100644
  		ApplyDefaultNightMode();
  		return;
  	}
-@@ -1250,6 +1254,10 @@ bool ApplyDefaultNightMode() {
+@@ -1256,6 +1260,10 @@ bool ApplyDefaultNightMode() {
  	return true;
  }
  
@@ -226,7 +226,7 @@ diff --git a/Telegram/SourceFiles/window/themes/window_theme.cpp b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/themes/window_theme.cpp
 +++ b/Telegram/SourceFiles/window/themes/window_theme.cpp
-@@ -54,7 +54,8 @@ namespace Theme {
+@@ -53,7 +53,8 @@ namespace Theme {
  namespace {
  
  constexpr auto kBackgroundSizeLimit = 25 * 1024 * 1024;
@@ -236,7 +236,7 @@ index 0000000..0000000 100644
  constexpr auto kDarkValueThreshold = 0.5;
  
  struct Applying {
-@@ -1153,6 +1154,15 @@ void ChatBackground::setTestingDefaultTheme() {
+@@ -1228,6 +1229,15 @@ bool ChatBackground::refreshAccentColor() {
  void ChatBackground::applyDefaultThemeAccentColorizer() {
  	const auto colorizer = ColorizerForTheme(QString());
  	style::main_palette::reset(colorizer);

@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1264,6 +1264,8 @@ PRIVATE
+@@ -1446,6 +1446,8 @@ PRIVATE
      entiny/privacy/entiny_sign_up.h
      entiny/profile/entiny_linked_channel.cpp
      entiny/profile/entiny_linked_channel.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -875,6 +875,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -885,6 +885,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_chat_header_avatar" = "Avatar in the chat header";
  "lng_entiny_linked_channel" = "Linked channel in group profiles";
  "lng_entiny_linked_channel_post" = "Last post";
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
  "lng_entiny_open_by_id" = "Find chats by numeric ID";
  "lng_entiny_keep_search_peer_select" = "Keep search after picking someone";
  "lng_entiny_advanced_chat_search" = "Advanced in-chat search";
-@@ -10459,6 +10460,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10905,6 +10906,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
  "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
  "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
@@ -48,16 +48,16 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "info/profile/info_profile_inner_widget.h"
- 
+@@ -17,6 +17,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_photo.h"
+ #include "data/data_saved_sublist.h"
+ #include "data/data_user.h"
 +#include "base/invoke_queued.h"
 +#include "entiny/config/entiny_config.h"
- #include "info/info_controller.h"
- #include "info/info_memento.h"
- #include "info/info_wrap_widget.h"
-@@ -448,6 +450,14 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
+ #include "info/profile/tabs/adapters/info_profile_tab_chats.h"
+ #include "info/profile/tabs/adapters/info_profile_tab_media.h"
+ #include "info/profile/tabs/adapters/info_profile_tab_members.h"
+@@ -455,6 +457,14 @@ void InnerWidget::restoreState(not_null<Memento*> memento) {
  	}
  	if (_sharedMediaWrap) {
  		_sharedMediaWrap->finishAnimating();
@@ -76,7 +76,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h
 +++ b/Telegram/SourceFiles/info/profile/info_profile_inner_widget.h
-@@ -122,6 +122,7 @@ private:
+@@ -128,6 +128,7 @@ private:
  	base::weak_qptr<TopBar> _topBar;
  	Ui::SlideWrap<RpWidget> *_sharedMediaWrap = nullptr;
  	TabsHost *_tabsHost = nullptr;
@@ -93,10 +93,10 @@ index 0000000..0000000 100644
  #include "info/profile/tabs/info_profile_tabs_host.h"
  
 +#include "entiny/profile/entiny_prefer_media_tab.h"
- #include "info/profile/tabs/info_profile_tabs_strip.h"
- #include "info/profile/tabs/adapters/info_profile_tab_media.h"
  #include "apiwrap.h"
-@@ -506,6 +507,7 @@ std::unique_ptr<TabsState> TabsHost::saveState() {
+ #include "base/call_delayed.h"
+ #include "base/options.h"
+@@ -505,6 +506,7 @@ std::unique_ptr<TabsState> TabsHost::saveState() {
  
  void TabsHost::restoreState(std::unique_ptr<TabsState> state) {
  	if (!state) {

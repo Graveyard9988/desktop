@@ -20,9 +20,9 @@ index 0000000..0000000 100644
  #include "api/api_updates.h"
 +#include "entiny/chats/entiny_message_details.h"
  
- #include "api/api_authorizations.h"
- #include "api/api_user_names.h"
-@@ -1479,6 +1480,9 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
+ #include "api/api_agent_providers.h"
+ #include "api/api_ai_compose_styles.h"
+@@ -1602,6 +1603,9 @@ void Updates::applyUpdateNoPtsCheck(const MTPUpdate &update) {
  		const auto &d = update.c_updateReadHistoryOutbox();
  		const auto peer = peerFromMTP(d.vpeer());
  		if (const auto history = _session->data().historyLoaded(peer)) {
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
  			history->outboxRead(d.vmax_id().v);
  			if (!requestingDifference()) {
  				if (const auto user = history->peer->asUser()) {
-@@ -1980,6 +1984,9 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+@@ -2117,6 +2121,9 @@ void Updates::feedUpdate(const MTPUpdate &update) {
  		const auto &d = update.c_updateReadChannelOutbox();
  		const auto peer = peerFromChannel(d.vchannel_id().v);
  		if (const auto history = session().data().historyLoaded(peer)) {
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
  
  #include "entiny/config/entiny_config.h"
  #include "entiny/chats/entiny_local_hide.h"
-@@ -2636,6 +2637,7 @@ rpl::producer<not_null<const History*>> Session::historyUnloaded() const {
+@@ -2738,6 +2739,7 @@ rpl::producer<not_null<const History*>> Session::historyUnloaded() const {
  
  void Session::notifyHistoryCleared(not_null<const History*> history) {
  	::Entiny::Archive::ForgetRecent(history->peer);
@@ -72,9 +72,9 @@ index 0000000..0000000 100644
  #include "history/history.h"
 -#include "entiny/chats/entiny_message_details.h"
  
- #include "history/view/history_view_element.h"
- #include "history/view/history_view_item_preview.h"
-@@ -2318,7 +2317,6 @@ void History::inboxRead(not_null<const HistoryItem*> wasRead) {
+ #include "api/api_ai_compose_styles.h"
+ #include "api/api_chat_participants.h"
+@@ -2359,7 +2358,6 @@ void History::inboxRead(not_null<const HistoryItem*> wasRead) {
  }
  
  void History::outboxRead(MsgId upTo) {
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_message_details.h"
  #include "entiny/deleted/entiny_archive.h"
  
- #include "apiwrap.h"
+ #include "api/api_peer_colors.h"
 @@ -193,6 +194,7 @@ Session::Session(
  , _saveSettingsTimer([=] { saveSettings(); }) {
  	Expects(_settings != nullptr);

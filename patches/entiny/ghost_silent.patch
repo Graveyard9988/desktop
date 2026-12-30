@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -462,6 +462,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -472,6 +472,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_voice" = "Preview voice and video messages before sending";
  "lng_entiny_confirm_sticker_text" = "Send this sticker?";
  "lng_entiny_confirm_gif_text" = "Send this GIF?";
@@ -24,18 +24,18 @@ diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_stories.h"
+@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_user.h"
+ #include "history/view/controls/compose_controls_common.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "history/view/controls/history_view_suggest_options.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -633,6 +634,7 @@ bool ShouldSendSilent(
+@@ -808,6 +809,7 @@ bool ShouldSendSilent(
  		not_null<PeerData*> peer,
  		const Api::SendOptions &options) {
- 	return options.silent
+ 	return options.sendSilent()
 +		|| ::Entiny::Ghost::Hides(::Entiny::Ghost::Kind::SendSound, peer)
  		|| (peer->isBroadcast()
  			&& peer->owner().notifySettings().silentPosts(peer))

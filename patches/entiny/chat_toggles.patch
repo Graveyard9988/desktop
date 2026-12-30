@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -446,6 +446,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -456,6 +456,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chats_skip_confirm" = "Open links without confirmation";
  "lng_entiny_chats_hide_greeting" = "Hide the greeting sticker";
  "lng_entiny_chats_about" = "Rounding affects views, replies and reactions. Links with suspicious characters still ask before opening. Reopen the chat or restart the app to apply changes.";
@@ -31,15 +31,15 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -71,6 +71,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_chat_filters.h"
- #include "data/data_histories.h"
- #include "data/data_history_messages.h"
+@@ -89,6 +89,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_user.h"
+ #include "data/data_web_page.h"
+ #include "history/view/controls/history_view_forward_panel.h"
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/ghost/entiny_ghost.h"
- #include "core/core_cloud_password.h"
- #include "core/application.h"
-@@ -4893,6 +4894,8 @@ void ApiWrap::sendMessage(
+ #include "history/history.h"
+ #include "history/history_item_components.h"
+@@ -5293,6 +5294,8 @@ void ApiWrap::sendMessage(
  			mediaFlags |= MTPmessages_SendMedia::Flag::f_reply_to;
  		}
  		const auto ignoreWebPage = message.webPage.removed
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
  #include "history/history.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
-@@ -369,6 +370,11 @@ void WebpageProcessor::checkPreview() {
+@@ -456,6 +457,11 @@ void WebpageProcessor::checkPreview() {
  		return;
  	} else if (_draft.manual) {
  		return;

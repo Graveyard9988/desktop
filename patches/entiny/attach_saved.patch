@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1067,6 +1067,8 @@ PRIVATE
+@@ -1249,6 +1249,8 @@ PRIVATE
      entiny/chats/entiny_chats.h
      entiny/chats/entiny_channel_discuss.cpp
      entiny/chats/entiny_channel_discuss.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -620,6 +620,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -630,6 +630,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_keep_reply_position" = "Stay in place after replying";
  "lng_entiny_markdown_links" = "Inline Markdown links";
  "lng_entiny_send_to_discuss_without_join" = "Write in discussion groups without joining";
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
  "lng_entiny_delete_rule" = "Deleted messages";
  "lng_entiny_edit_rule" = "Edit history";
  "lng_entiny_archive_default" = "Default";
-@@ -10130,6 +10133,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10576,6 +10579,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_anonymous_file_names" = "Send photos and videos attached as files under a neutral name instead of the original file name. Other files keep their names.";
  "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
  "lng_entiny_desc_ask_voice_chat_identity" = "Always asks which identity to join a voice chat as.";
@@ -49,15 +49,15 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/random.h"
+@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/peers/edit_peer_requests_box.h"
  #include "boxes/compose_ai_box.h"
  #include "entiny/chats/entiny_channel_discuss.h"
 +#include "entiny/chats/entiny_attach_saved.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/chats/entiny_pinned_return.h"
-@@ -559,11 +560,16 @@ HistoryWidget::HistoryWidget(
+@@ -591,11 +592,16 @@ HistoryWidget::HistoryWidget(
  		base::call_delayed(st::historyAttach.ripple.hideDuration, this, [=] {
  			if (_attachBotsMenu && toggle) {
  				_attachBotsMenu->showAnimated();
@@ -79,15 +79,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_calculator.h"
  #include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/chats/entiny_channel_discuss.h"
 +#include "entiny/chats/entiny_attach_saved.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/translate/entiny_draft_translation.h"
- 
-@@ -2057,6 +2058,20 @@ void ChatWidget::chooseAttach(
+ #include "entiny/chats/entiny_pinned_return.h"
+@@ -2136,6 +2137,20 @@ void ChatWidget::chooseAttach(
  			return;
  		}
  	}

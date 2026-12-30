@@ -19,7 +19,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9834,3 +9834,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10280,3 +10280,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_message_json" = "Message JSON";
  "lng_entiny_select_loaded" = "Select all loaded messages";
  "lng_entiny_hide_send_as" = "Send as button in the message field";
@@ -28,7 +28,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_widget.cpp
-@@ -1178,6 +1178,9 @@ HistoryWidget::HistoryWidget(
+@@ -1229,6 +1229,9 @@ HistoryWidget::HistoryWidget(
  	) | rpl::on_next([=](bool active) {
  		setMembersShowAreaActive(active);
  	}, _topBar->lifetime());
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  	_topBar->forwardSelectionRequest(
  	) | rpl::on_next([=] {
  		forwardSelected();
-@@ -11313,14 +11316,23 @@ bool HistoryWidget::updateCanSendMessage() {
+@@ -11856,14 +11859,23 @@ bool HistoryWidget::updateCanSendMessage() {
  	return true;
  }
  
@@ -68,7 +68,7 @@ diff --git a/Telegram/SourceFiles/history/history_widget.h b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_widget.h
 +++ b/Telegram/SourceFiles/history/history_widget.h
-@@ -314,7 +314,7 @@ public:
+@@ -319,7 +319,7 @@ public:
  
  	QPixmap grabForShowAnimation(const Window::SectionSlideParams &params);
  
@@ -81,7 +81,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -509,6 +509,9 @@ ChatWidget::ChatWidget(
+@@ -502,6 +502,9 @@ ChatWidget::ChatWidget(
  	) | rpl::on_next([=] {
  		confirmDeleteSelected();
  	}, _topBar->lifetime());
@@ -102,8 +102,8 @@ index 0000000..0000000 100644
 +#include "history/view/controls/history_view_forward_panel.h"
  #include "entiny/config/entiny_config.h"
  
- #include "entiny/restrictions/entiny_restrictions.h"
-@@ -7288,7 +7289,7 @@ void ConfirmDeleteSelectedItems(not_null<ListWidget*> widget) {
+ #include "api/api_views.h"
+@@ -7663,7 +7664,7 @@ void ConfirmDeleteSelectedItems(not_null<ListWidget*> widget) {
  	}
  }
  
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
  	const auto items = widget->getSelectedItems();
  	if (items.empty()) {
  		return;
-@@ -7299,12 +7300,26 @@ void ConfirmForwardSelectedItems(not_null<ListWidget*> widget) {
+@@ -7674,12 +7675,26 @@ void ConfirmForwardSelectedItems(not_null<ListWidget*> widget) {
  		}
  	}
  	auto ids = widget->getSelectedIds();
@@ -148,7 +148,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.h b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.h
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.h
-@@ -1180,7 +1180,7 @@ private:
+@@ -1306,7 +1306,7 @@ private:
  };
  
  void ConfirmDeleteSelectedItems(not_null<ListWidget*> widget);
@@ -161,7 +161,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_pinned_section.cpp
-@@ -201,6 +201,9 @@ PinnedWidget::PinnedWidget(
+@@ -194,6 +194,9 @@ PinnedWidget::PinnedWidget(
  	) | rpl::on_next([=] {
  		confirmDeleteSelected();
  	}, _topBar->lifetime());
@@ -175,7 +175,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp b
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.cpp
-@@ -122,6 +122,7 @@ TopBarWidget::TopBarWidget(
+@@ -123,6 +123,7 @@ TopBarWidget::TopBarWidget(
  , _primaryWindow(controller->isPrimary())
  , _clear(this, tr::lng_selected_clear(), st::topBarClearButton)
  , _forward(this, tr::lng_selected_forward(), st::defaultActiveButton)
@@ -183,7 +183,7 @@ index 0000000..0000000 100644
  , _sendNow(this, tr::lng_selected_send_now(), st::defaultActiveButton)
  , _delete(this, tr::lng_selected_delete(), st::defaultActiveButton)
  , _back(this, st::historyTopBarBack)
-@@ -137,6 +138,13 @@ TopBarWidget::TopBarWidget(
+@@ -138,6 +139,13 @@ TopBarWidget::TopBarWidget(
  
  	_clear->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  	_forward->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
@@ -197,7 +197,7 @@ index 0000000..0000000 100644
  	_sendNow->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  	_delete->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
  
-@@ -1178,12 +1186,26 @@ void TopBarWidget::updateControlsGeometry() {
+@@ -1217,12 +1225,26 @@ void TopBarWidget::updateControlsGeometry() {
  		+ (_delete->isHidden() ? 0 : _delete->contentWidth())
  		+ _clear->width();
  	buttonsWidth += buttonsLeft + st::topBarActionSkip * 3;
@@ -228,7 +228,7 @@ index 0000000..0000000 100644
  	_sendNow->setFullWidth(buttonFullWidth);
  	_delete->setFullWidth(buttonFullWidth);
  
-@@ -1194,6 +1216,10 @@ void TopBarWidget::updateControlsGeometry() {
+@@ -1233,6 +1255,10 @@ void TopBarWidget::updateControlsGeometry() {
  		buttonsLeft += _forward->width() + st::topBarActionSkip;
  	}
  
@@ -239,7 +239,7 @@ index 0000000..0000000 100644
  	_sendNow->moveToLeft(buttonsLeft, selectedButtonsTop);
  	if (!_sendNow->isHidden()) {
  		buttonsLeft += _sendNow->width() + st::topBarActionSkip;
-@@ -1208,6 +1234,7 @@ void TopBarWidget::updateControlsGeometry() {
+@@ -1247,6 +1273,7 @@ void TopBarWidget::updateControlsGeometry() {
  			: st::buttonRadius;
  		const auto buttons = std::array{
  			_forward.data(),
@@ -247,7 +247,7 @@ index 0000000..0000000 100644
  			_sendNow.data(),
  			_delete.data(),
  		};
-@@ -1355,6 +1382,9 @@ void TopBarWidget::updateControlsVisibility() {
+@@ -1394,6 +1421,9 @@ void TopBarWidget::updateControlsVisibility() {
  	_clear->setVisible(visible);
  	_delete->setVisible(_canDelete && visible);
  	_forward->setVisible(_canForward && visible);
@@ -261,7 +261,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.h b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_top_bar_widget.h
 +++ b/Telegram/SourceFiles/history/view/history_view_top_bar_widget.h
-@@ -104,6 +104,9 @@ public:
+@@ -106,6 +106,9 @@ public:
  	void searchClear();
  	void searchSetText(const QString &query, int cursorPosition = -1);
  
@@ -271,7 +271,7 @@ index 0000000..0000000 100644
  	[[nodiscard]] rpl::producer<> forwardSelectionRequest() const {
  		return _forwardSelection.events();
  	}
-@@ -233,7 +236,7 @@ private:
+@@ -236,7 +239,7 @@ private:
  	Ui::Animations::Simple _searchShown;
  
  	object_ptr<Ui::RoundButton> _clear;
@@ -280,7 +280,7 @@ index 0000000..0000000 100644
  	object_ptr<Ui::InputField> _searchField = { nullptr };
  	object_ptr<Ui::FadeWrapScaled<Ui::IconButton>> _chooseFromUser
  		= { nullptr };
-@@ -280,6 +283,7 @@ private:
+@@ -283,6 +286,7 @@ private:
  	base::Timer _onlineUpdater;
  
  	rpl::event_stream<> _forwardSelection;

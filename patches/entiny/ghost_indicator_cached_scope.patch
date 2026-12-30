@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp b/Telegram/Sourc
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
 +++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
-@@ -576,9 +576,6 @@ void PaintRow(
+@@ -574,9 +574,6 @@ void PaintRow(
  	const auto ghost = history && !fakeRow && !context.search
  		&& ::Entiny::Ghost::ShowsIndicator(history->peer);
  	if (context.narrow) {
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  		if (!draft && item && !item->isEmpty()) {
  			PaintNarrowCounter(p, context, badgesState);
  		}
-@@ -636,7 +633,8 @@ void PaintRow(
+@@ -634,7 +631,8 @@ void PaintRow(
  	}
  	if (ghost && rectForName.width() > st::menuIconStealth.width()) {
  		st::menuIconStealth.paint(

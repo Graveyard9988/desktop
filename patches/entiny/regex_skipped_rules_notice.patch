@@ -11,7 +11,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9892,7 +9892,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10338,7 +10338,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_ghost_chat_indicators" = "Show Ghost Mode in the chat list and header";
  "lng_entiny_hide_ghost_header_indicator" = "Hide the Ghost Mode indicator in chat headers";
  "lng_entiny_telegram_translate_requires_premium" = "Telegram requires Premium to translate this chat";

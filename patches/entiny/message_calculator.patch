@@ -22,8 +22,8 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_calculator.h"
  #include "entiny/translate/entiny_draft_translation.h"
  
- #include "lang/lang_keys.h"
-@@ -760,7 +761,7 @@ SendFilesBox::SendFilesBox(QWidget*, SendFilesBoxDescriptor &&descriptor)
+ #include "base/call_delayed.h"
+@@ -767,7 +768,7 @@ SendFilesBox::SendFilesBox(QWidget*, SendFilesBoxDescriptor &&descriptor)
  		object_ptr<Ui::VerticalLayout>(_scroll.data()))) {
  	if (const auto controller = _show->resolveWindow()) {
  		::Entiny::DraftTranslation::AddInputAction(
@@ -32,8 +32,8 @@ index 0000000..0000000 100644
  	}
  	setReplyTo(descriptor.replyTo);
  	enqueueNextPrepare();
-@@ -2965,9 +2966,14 @@ void SendFilesBox::send(
- 		};
+@@ -3120,9 +3121,14 @@ void SendFilesBox::send(
+ 		refreshPriceTag();
  		return;
  	}
 +	auto calculated = std::optional<TextWithTags>();
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  			if (::Entiny::DraftTranslation::InterceptSend(
  					controller, _toPeer, caption, crl::guard(this, [=](TextWithTags result) {
  						if (fieldText() != caption || !validateLength(result.text)) {
-@@ -2975,7 +2981,7 @@ void SendFilesBox::send(
+@@ -3130,7 +3136,7 @@ void SendFilesBox::send(
  						}
  						_caption->setTextWithTags(result);
  						send(options, ctrlShiftEnter, true);
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
  				return;
  			}
  		}
-@@ -3001,7 +3007,7 @@ void SendFilesBox::send(
+@@ -3169,7 +3175,7 @@ void SendFilesBox::send(
  	}
  
  	if (_confirmedCallback) {
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
  		if (!validateLength(caption.text)) {
  			return;
  		}
-@@ -3025,6 +3031,10 @@ void SendFilesBox::send(
+@@ -3210,6 +3216,10 @@ void SendFilesBox::send(
  		for (auto &file : _list.files) {
  			if (SkipCaption(file, way)) {
  				file.caption = {};
@@ -82,7 +82,7 @@ diff --git a/Telegram/SourceFiles/boxes/send_files_box.h b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/send_files_box.h
 +++ b/Telegram/SourceFiles/boxes/send_files_box.h
-@@ -152,6 +152,9 @@ public:
+@@ -163,6 +163,9 @@ public:
  		_stashCheck = std::move(check);
  		_stashCallback = std::move(stash);
  	}
@@ -90,9 +90,9 @@ index 0000000..0000000 100644
 +		_entinyCalculator = true;
 +	}
  	void setReplyTo(FullReplyTo replyTo);
- 	void sendWithOptions(Api::SendOptions options);
- 
-@@ -321,6 +324,7 @@ private:
+ 	[[nodiscard]] FullMsgId dismissedReplyId() const {
+ 		return _dismissedReplyId;
+@@ -340,6 +343,7 @@ private:
  	const std::shared_ptr<ChatHelpers::Show> _show;
  	const style::ComposeControls &_st;
  	bool _entinyStickerEncoding = false;
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
  
  #include "api/api_editing.h"
  #include "base/event_filter.h"
-@@ -660,6 +661,9 @@ void SendGifWithCaptionBox(
+@@ -665,6 +666,9 @@ void SendGifWithCaptionBox(
  		st::boxWidth);
  	Ui::AddSkip(box->verticalLayout());
  	const auto d = [=](Api::SendOptions o, TextWithTags t) {
@@ -133,19 +133,19 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_calculator.h"
  #include "entiny/translate/entiny_draft_translation.h"
  #include "entiny/chats/entiny_input_actions.h"
- 
-@@ -1707,6 +1708,7 @@ void HistoryWidget::sendTextAsFile(
- 		_peer,
- 		Api::SendType::Normal,
+ #include "entiny/premium/entiny_local_premium.h"
+@@ -1786,6 +1787,7 @@ void HistoryWidget::sendTextAsFile(
  		sendMenuDetails());
+ 	setupSendFilesConfirmation(box.data());
+ 	_stash->setupBox(box.data());
 +	box->enableEntinyCalculator();
- 	box->setReplyTo(replyTo());
- 	box->setConfirmedCallback(crl::guard(this, [=](
- 			std::shared_ptr<Ui::PreparedBundle> bundle,
-@@ -6034,7 +6036,11 @@ void HistoryWidget::send(Api::SendOptions options) {
+ 	box->setCancelledCallback(crl::guard(this, [=] {
+ 		restoreFieldText(
+ 			restoreText,
+@@ -6381,7 +6383,11 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+ 	if (withAiStyle && interceptSendWithAiStyle(options)) {
  		return;
  	}
- 
 -	const auto original = _field->getTextWithAppliedMarkdown();
 +	auto original = _field->getTextWithAppliedMarkdown();
 +	if (::Entiny::Chats::ApplyCalculator(original)) {
@@ -155,38 +155,38 @@ index 0000000..0000000 100644
  	const auto history = _history;
  	const auto reply = replyTo();
  	if (::Entiny::DraftTranslation::InterceptSend(
-@@ -8237,6 +8243,7 @@ bool HistoryWidget::confirmSendingFiles(
- 		_peer,
+@@ -8656,6 +8662,7 @@ bool HistoryWidget::confirmSendingFiles(
  		Api::SendType::Normal,
  		sendMenuDetails());
+ 	setupSendFilesConfirmation(box.data());
 +	box->enableEntinyCalculator();
- 	box->setReplyTo(replyTo());
  	_sendFilesBox = box.data();
  	_field->setTextWithTags({});
+ 	_stash->setupBox(box.data());
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "history/view/history_view_chat_section.h"
- 
+@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_shared_media.h"
+ #include "data/data_user.h"
  #include "entiny/restrictions/entiny_gif_as_video.h"
 +#include "entiny/chats/entiny_calculator.h"
  #include "entiny/chats/entiny_merge_messages.h"
  #include "entiny/translate/entiny_draft_translation.h"
- 
-@@ -2154,6 +2155,7 @@ bool ChatWidget::confirmSendingFiles(
+ #include "entiny/chats/entiny_pinned_return.h"
+@@ -2234,6 +2235,7 @@ bool ChatWidget::confirmSendingFiles(
  		_peer,
  		Api::SendType::Normal,
  		sendMenuDetails());
 +	box->enableEntinyCalculator();
  	box->setReplyTo(_composeControls->replyingToMessage());
- 	_sendFilesBox = box.data();
- 
-@@ -2477,7 +2479,11 @@ void ChatWidget::send(Api::SendOptions options) {
- 		}
+ 	box->setComposerReplyTo(crl::guard(this, [=] {
+ 		return SendFilesComposerReply{
+@@ -2620,7 +2622,11 @@ void ChatWidget::send(Api::SendOptions options) {
+ 	if (intercepted) {
+ 		return;
  	}
- 
 -	const auto original = _composeControls->getTextWithAppliedMarkdown();
 +	auto original = _composeControls->getTextWithAppliedMarkdown();
 +	if (::Entiny::Chats::ApplyCalculator(original)) {

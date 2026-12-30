@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9886,3 +9886,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10332,3 +10332,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_external_http" = "External HTTP providers";
  "lng_entiny_external_http_off" = "Do not allow";
  "lng_entiny_external_http_warning" = "When you use an external provider, the text for that request is sent to the selected service. Allow external HTTP providers?";
@@ -68,9 +68,9 @@ index 0000000..0000000 100644
  #include "window/window_main_menu.h"
 +#include "settings/sections/settings_local_storage.h"
  
+ #include "api/api_news_feed.h"
  #include "apiwrap.h"
- #include "base/event_filter.h"
-@@ -793,6 +794,26 @@ void MainMenu::setupMenu() {
+@@ -841,6 +842,26 @@ void MainMenu::setupMenu() {
  		controller->showSettings();
  	});
  

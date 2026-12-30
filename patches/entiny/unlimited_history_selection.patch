@@ -16,7 +16,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -667,7 +667,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -677,7 +677,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_side_button_action_info" = "What the round button next to channel posts and forwarded messages does.";
  "lng_entiny_forward_no_quote" = "No-Quote forward";
  "lng_entiny_select_all" = "Select all";
@@ -25,7 +25,7 @@ index 0000000..0000000 100644
  "lng_entiny_many_accounts_title" = "Many accounts";
  "lng_entiny_many_accounts_message" = "More than 8 accounts can slow the app down and drain the battery. Add another one anyway?";
  "lng_entiny_many_accounts_continue" = "Continue";
-@@ -9832,3 +9832,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10278,3 +10278,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_side_translate" = "Translate message";
  "lng_entiny_hide_blocked_messages" = "Hide messages from blocked users in groups";
  "lng_entiny_message_json" = "Message JSON";
@@ -40,9 +40,9 @@ index 0000000..0000000 100644
  #include "history/history_inner_widget.h"
 +#include "entiny/config/entiny_config.h"
  
+ #include "api/api_attached_stickers.h"
  #include "api/api_polls.h"
- #include "chat_helpers/stickers_emoji_pack.h"
-@@ -3282,7 +3283,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3313,7 +3314,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  					int max) -> HistoryItemsList {
  				auto current = from;
  				auto collected = HistoryItemsList();
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
  				collected.push_back(from);
  				collected.push_back(to);
  				const auto toId = to->fullId();
-@@ -3306,6 +3307,30 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3337,6 +3338,30 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				}
  			};
  
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
  			[&] { // Select up to this message.
  				if (selectedState.count <= 0) {
  					return;
-@@ -3330,7 +3355,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+@@ -3361,7 +3386,7 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  				}
  				const auto start = (topToBottom ? nearestItem : toItem);
  				const auto end = (topToBottom ? toItem : nearestItem);
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
  					- selectedState.count
  					+ (topToBottom ? 0 : 1);
  				if (collectBetween(start, end, left).empty()) {
-@@ -6143,6 +6168,13 @@ bool HistoryInner::isSelectedAsGroup(
+@@ -6217,6 +6242,13 @@ bool HistoryInner::isSelectedAsGroup(
  	return isSelected(toItems, item);
  }
  
@@ -105,7 +105,7 @@ index 0000000..0000000 100644
  bool HistoryInner::goodForSelection(
  		not_null<SelectedItems*> toItems,
  		not_null<HistoryItem*> item,
-@@ -6180,7 +6212,7 @@ void HistoryInner::changeSelection(
+@@ -6254,7 +6286,7 @@ void HistoryInner::changeSelection(
  	const auto add = (action == SelectAction::Select);
  	if (add
  		&& goodForSelection(toItems, item, total)
@@ -114,7 +114,7 @@ index 0000000..0000000 100644
  		addToSelection(toItems, item);
  	} else {
  		removeFromSelection(toItems, item);
-@@ -6207,7 +6239,7 @@ void HistoryInner::changeSelectionAsGroup(
+@@ -6281,7 +6313,7 @@ void HistoryInner::changeSelectionAsGroup(
  				return false;
  			}
  		}
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
  	}();
  	if (action == SelectAction::Select && canSelect) {
  		for (const auto &other : group->items) {
-@@ -6475,7 +6507,7 @@ void HistoryInner::addSelectionRange(
+@@ -6549,7 +6581,7 @@ void HistoryInner::addSelectionRange(
  				auto item = block->messages[fromitem]->data();
  				changeSelectionAsGroup(toItems, item, SelectAction::Select);
  			}
@@ -136,7 +136,7 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.h
 +++ b/Telegram/SourceFiles/history/history_inner_widget.h
-@@ -525,6 +525,7 @@ private:
+@@ -535,6 +535,7 @@ private:
  	bool isSelectedAsGroup(
  		not_null<SelectedItems*> toItems,
  		not_null<HistoryItem*> item) const;
@@ -148,7 +148,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -1346,6 +1346,11 @@ bool AddSelectMessageAction(
+@@ -1349,6 +1349,11 @@ bool AddSelectMessageAction(
  			}
  		}
  	}, &st::menuIconSelect);
@@ -170,9 +170,9 @@ index 0000000..0000000 100644
  #include "history/view/history_view_list_widget.h"
 +#include "entiny/config/entiny_config.h"
  
- #include "entiny/restrictions/entiny_restrictions.h"
- #include "history/view/history_view_about_view.h"
-@@ -1999,6 +2000,13 @@ bool ListWidget::isSelectedAsGroup(
+ #include "api/api_views.h"
+ #include "api/api_who_reacted.h"
+@@ -2113,6 +2114,13 @@ bool ListWidget::isSelectedAsGroup(
  	return applyTo.contains(item->fullId());
  }
  
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
  bool ListWidget::isGoodForSelection(
  		SelectedMap &applyTo,
  		not_null<HistoryItem*> item,
-@@ -2009,7 +2017,7 @@ bool ListWidget::isGoodForSelection(
+@@ -2123,7 +2131,7 @@ bool ListWidget::isGoodForSelection(
  	if (!applyTo.contains(item->fullId())) {
  		++totalCount;
  	}
@@ -195,7 +195,7 @@ index 0000000..0000000 100644
  }
  
  bool ListWidget::addToSelection(
-@@ -2209,7 +2217,7 @@ std::vector<not_null<HistoryItem*>> ListWidget::collectBetween(
+@@ -2323,7 +2331,7 @@ std::vector<not_null<HistoryItem*>> ListWidget::collectBetween(
  		return {};
  	}
  	auto result = std::vector<not_null<HistoryItem*>>();
@@ -204,7 +204,7 @@ index 0000000..0000000 100644
  	result.push_back(from);
  	result.push_back(to);
  	for (auto i = fromIt + 1; i != toIt; ++i) {
-@@ -2254,7 +2262,7 @@ std::vector<not_null<HistoryItem*>> ListWidget::selectionUpTo(
+@@ -2368,7 +2376,7 @@ std::vector<not_null<HistoryItem*>> ListWidget::selectionUpTo(
  	}
  	const auto startItem = topToBottom ? nearestItem : toItem.get();
  	const auto endItem = topToBottom ? toItem.get() : nearestItem;
@@ -213,7 +213,7 @@ index 0000000..0000000 100644
  		- int(_selected.size())
  		+ (topToBottom ? 0 : 1);
  	return collectBetween(startItem, endItem, left);
-@@ -2264,6 +2272,25 @@ bool ListWidget::canSelectItemsUpTo(not_null<HistoryItem*> item) const {
+@@ -2378,6 +2386,25 @@ bool ListWidget::canSelectItemsUpTo(not_null<HistoryItem*> item) const {
  	return !hasSelectRestriction() && !selectionUpTo(item).empty();
  }
  
@@ -239,7 +239,7 @@ index 0000000..0000000 100644
  void ListWidget::selectItemsUpTo(not_null<HistoryItem*> item) {
  	if (hasSelectRestriction()) {
  		return;
-@@ -3903,7 +3930,7 @@ void ListWidget::applyDragSelection(SelectedMap &applyTo) const {
+@@ -4070,7 +4097,7 @@ void ListWidget::applyDragSelection(SelectedMap &applyTo) const {
  	if (_dragSelectAction == DragSelectAction::Selecting) {
  		auto already = int(applyTo.size());
  		for (const auto &itemId : _dragSelected) {
@@ -252,7 +252,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_list_widget.h b/Tele
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_list_widget.h
 +++ b/Telegram/SourceFiles/history/view/history_view_list_widget.h
-@@ -407,6 +407,8 @@ public:
+@@ -457,6 +457,8 @@ public:
  	[[nodiscard]] bool wasSelectedText() const;
  	void selectItem(not_null<HistoryItem*> item);
  	void selectItemAsGroup(not_null<HistoryItem*> item);
@@ -261,7 +261,7 @@ index 0000000..0000000 100644
  	void selectItemsUpTo(not_null<HistoryItem*> item);
  	[[nodiscard]] bool canSelectItemsUpTo(
  		not_null<HistoryItem*> item) const;
-@@ -843,6 +845,7 @@ private:
+@@ -963,6 +965,7 @@ private:
  		MessageSelection selection);
  	int itemMinimalHeight() const;
  

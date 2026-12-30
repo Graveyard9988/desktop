@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_actions.cpp
-@@ -57,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -60,6 +60,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/menu/entiny_menu_order.h"
  #include "entiny/datacenter/entiny_datacenter.h"
  #include "entiny/profile/entiny_linked_channel.h"
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  #include "entiny/registration/entiny_registration.h"
  #include "history/history.h"
  #include "history/history_item.h"
-@@ -1736,7 +1737,7 @@ BlockPart DetailsFiller::makeInfo() {
+@@ -1738,7 +1739,7 @@ BlockPart DetailsFiller::makeInfo() {
  		}
  
  		const auto phoneLine = addInfoOneLine(

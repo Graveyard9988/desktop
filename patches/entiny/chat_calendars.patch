@@ -16,7 +16,7 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -373,6 +373,7 @@ void Application::run() {
+@@ -387,6 +387,7 @@ void Application::run() {
  
  	style::StartManager(cScale());
  	::Entiny::Config::ReadStartupChatTextSize();
@@ -35,8 +35,8 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  
- #include "api/api_polls.h"
-@@ -1837,7 +1838,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
+ #include "api/api_attached_stickers.h"
+@@ -1852,7 +1853,7 @@ void HistoryInner::paintEvent(QPaintEvent *e) {
  					HistoryView::ServiceMessagePainter::PaintDate(
  						p,
  						context.st,
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
  						dateY,
  						_contentWidth,
  						_isChatWide);
-@@ -5707,7 +5708,8 @@ void HistoryInner::mouseActionUpdate() {
+@@ -5767,7 +5768,8 @@ void HistoryInner::mouseActionUpdate() {
  					if (const auto date = view->Get<HistoryView::DateBadge>()) {
  						dateWidth = date->width;
  					} else {
@@ -59,15 +59,15 @@ diff --git a/Telegram/SourceFiles/history/history_item_helpers.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.cpp
 +++ b/Telegram/SourceFiles/history/history_item_helpers.cpp
-@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_session.h"
+@@ -36,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_stories.h"
  #include "data/data_user.h"
+ #include "history/view/controls/compose_controls_common.h"
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "history/view/controls/history_view_suggest_options.h"
-@@ -843,8 +844,14 @@ QDateTime ItemDateTime(not_null<const HistoryItem*> item) {
+@@ -1075,8 +1076,14 @@ QDateTime ItemDateTime(not_null<const HistoryItem*> item) {
  	return base::unixtime::parse(item->date());
  }
  
@@ -88,7 +88,7 @@ diff --git a/Telegram/SourceFiles/history/history_item_helpers.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item_helpers.h
 +++ b/Telegram/SourceFiles/history/history_item_helpers.h
-@@ -271,7 +271,8 @@ private:
+@@ -307,7 +307,8 @@ private:
  [[nodiscard]] QDateTime ItemDateTime(not_null<const HistoryItem*> item);
  [[nodiscard]] QString ItemDateText(
  	not_null<const HistoryItem*> item,
@@ -102,15 +102,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_element.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_element.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_element.cpp
-@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "apiwrap.h"
- #include "entiny/chats/entiny_message_text_style.h"
- #include "api/api_transcribes.h"
+@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_todo_list.h"
+ #include "data/data_user.h"
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/chats/entiny_local_hide.h"
  #include "entiny/gifts/entiny_gifts.h"
  #include "entiny/spoilers/entiny_spoilers.h"
-@@ -2750,7 +2751,10 @@ void Element::setDisplayDate(bool displayDate) {
+@@ -2815,7 +2816,10 @@ void Element::setDisplayDate(bool displayDate) {
  	if (displayDate && !Has<DateBadge>()) {
  		AddComponents(DateBadge::Bit());
  		Get<DateBadge>()->init(
@@ -133,8 +133,8 @@ index 0000000..0000000 100644
 +#include "entiny/chats/entiny_chats.h"
  #include "entiny/config/entiny_config.h"
  
- #include "entiny/restrictions/entiny_restrictions.h"
-@@ -3842,7 +3843,8 @@ void ListWidget::paintDates(
+ #include "api/api_views.h"
+@@ -4003,7 +4004,8 @@ void ListWidget::paintDates(
  						context.st,
  						ItemDateText(
  							view->data(),
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
  						dateY,
  						width,
  						_isChatWide);
-@@ -5730,7 +5732,13 @@ void ListWidget::mouseActionUpdate() {
+@@ -6016,7 +6018,13 @@ void ListWidget::mouseActionUpdate() {
  					if (const auto date = view->Get<HistoryView::DateBadge>()) {
  						dateWidth = date->width;
  					} else {

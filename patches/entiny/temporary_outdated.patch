@@ -13,14 +13,14 @@ Subject: temporarily drop non-english locales and the macos build, to be restore
  .../langs/pt-BR.lproj/Localizable.strings     |   7 -
  Telegram/Telegram.plist                       |  86 ------
  Telegram/TelegramWidgetHelper.plist           |  25 --
- Telegram/build/build_mac.py                   | 279 ------------------
+ Telegram/build/build_mac.py                   | 287 ------------------
  Telegram/build/mac_store_upload.sh            |  73 -----
  Telegram/build/prepare/mac.sh                 |   7 -
  Telegram/build/prepare/prepare.py             |   1 -
- Telegram/build/sign_mac.py                    | 179 -----------
+ Telegram/build/sign_mac.py                    | 186 ------------
  docs/building-mac.md                          |  35 ---
  docs/building-mas.md                          |  28 --
- 16 files changed, 761 deletions(-)
+ 16 files changed, 776 deletions(-)
  delete mode 100644 Telegram/Resources/langs/de.lproj/Localizable.strings
  delete mode 100644 Telegram/Resources/langs/es.lproj/Localizable.strings
  delete mode 100644 Telegram/Resources/langs/it.lproj/Localizable.strings
@@ -40,7 +40,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -2912,12 +2912,6 @@ elseif (APPLE)
+@@ -3277,12 +3277,6 @@ elseif (APPLE)
  
      set(lang_packs
          en
@@ -259,7 +259,7 @@ deleted file mode 100644
 index 0000000..0000000
 --- a/Telegram/build/build_mac.py
 +++ /dev/null
-@@ -1,279 +0,0 @@
+@@ -1,287 +0,0 @@
 -import argparse
 -import os
 -import pathlib
@@ -281,7 +281,7 @@ index 0000000..0000000
 -    return subprocess.check_output([str(part) for part in command], text=True).strip()
 -
 -
--def toolchain_environment(toolchain):
+-def toolchain_environment(toolchain, *, swift=False):
 -    if not toolchain.is_dir():
 -        raise RuntimeError('Preserved Command Line Tools 26.6 not found: ' + str(toolchain))
 -    receipt_path = toolchain / 'installation-receipt.plist'
@@ -299,7 +299,10 @@ index 0000000..0000000
 -        raise RuntimeError('The release SDK must be macOS SDK 26.5: ' + str(sdk))
 -    if settings['SupportedTargets']['macosx']['MinimumDeploymentTarget'] != '10.13':
 -        raise RuntimeError('The release SDK must support deployment target 10.13.')
--    for name in ('clang', 'clang++', 'swiftc', 'ar', 'ranlib', 'ld', 'otool', 'lipo', 'dsymutil', 'swift-stdlib-tool'):
+-    programs = ['clang', 'clang++', 'ar', 'ranlib', 'ld', 'otool', 'lipo', 'dsymutil']
+-    if swift:
+-        programs.extend(('swiftc', 'swift-stdlib-tool'))
+-    for name in programs:
 -        program = toolchain / 'usr/bin' / name
 -        if not program.is_file() or not os.access(program, os.X_OK):
 -            raise RuntimeError('Required Command Line Tools 26.6 executable not found: ' + str(program))
@@ -426,9 +429,10 @@ index 0000000..0000000
 -                    raise RuntimeError('Mismatched bundle symlink: ' + str(relative))
 -            elif resource_content(files['arm64']) != resource_content(files['x86_64']):
 -                raise RuntimeError('Mismatched bundle resource: ' + str(relative))
--        run([toolchain / 'usr/bin/swift-stdlib-tool', '--copy', '--platform', 'macosx',
--            '--scan-executable', bundle / 'Contents/MacOS' / binary_name,
--            '--destination', bundle / swift_runtime])
+-        if target == 'macstore':
+-            run([toolchain / 'usr/bin/swift-stdlib-tool', '--copy', '--platform', 'macosx',
+-                '--scan-executable', bundle / 'Contents/MacOS' / binary_name,
+-                '--destination', bundle / swift_runtime])
 -        icon_info = temporary / 'assetcatalog.plist'
 -        root = pathlib.Path(__file__).resolve().parents[2]
 -        run(['xcrun', 'actool', root / 'Telegram/Telegram/Images.xcassets',
@@ -458,12 +462,14 @@ index 0000000..0000000
 -            'Contents/Resources/Icon.icns', 'Contents/Resources/Assets.car',
 -            'Contents/Resources/Telegram.rcc',
 -            'Contents/Resources/lib_ui.rcc', 'Contents/Resources/lib_spellcheck.rcc',
--            'Contents/Resources/external_microtex_bundled.rcc']
+-            'Contents/Resources/external_tmath.rcc']
 -        if target == 'macstore':
 -            resources.extend(('Contents/Frameworks/Breakpad.framework/Versions/A/Breakpad',
 -                'Contents/Frameworks/Breakpad.framework/Versions/A/Resources/breakpadUtilities.dylib',
 -                'Contents/XPCServices/TelegramWidgetHelper.xpc/Contents/MacOS/TelegramWidgetHelper',
--                'Contents/XPCServices/TelegramWidgetHelper.xpc/Contents/Info.plist'))
+-                'Contents/XPCServices/TelegramWidgetHelper.xpc/Contents/Info.plist',
+-                'Contents/XPCServices/TelegramCodeHighlighter.xpc/Contents/MacOS/TelegramWidgetHelper',
+-                'Contents/XPCServices/TelegramCodeHighlighter.xpc/Contents/Info.plist'))
 -        else:
 -            resources.extend(('Contents/Frameworks/Updater', 'Contents/Helpers/crashpad_handler',
 -                'Contents/Helpers/TelegramWidgetHelper'))
@@ -503,7 +509,7 @@ index 0000000..0000000
 -    if target not in ('mac', 'macstore'):
 -        raise RuntimeError('Telegram/build/target must contain mac or macstore.')
 -    toolchain = args.toolchain.resolve()
--    environment, sdk = toolchain_environment(toolchain)
+-    environment, sdk = toolchain_environment(toolchain, swift=(target == 'macstore'))
 -    if args.check:
 -        return
 -    base = root / 'out' / (target + '-26.6') / args.configuration
@@ -519,8 +525,10 @@ index 0000000..0000000
 -            '-DDESKTOP_APP_ENABLE_LTO=ON',
 -            '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON']
 -        for language, compiler in (('C', 'clang'), ('CXX', 'clang++'),
--                ('OBJC', 'clang'), ('OBJCXX', 'clang++'), ('Swift', 'swiftc')):
+-                ('OBJC', 'clang'), ('OBJCXX', 'clang++')):
 -            command.append('-DCMAKE_' + language + '_COMPILER=' + str(toolchain / 'usr/bin' / compiler))
+-        if target == 'macstore':
+-            command.append('-DCMAKE_Swift_COMPILER=' + str(toolchain / 'usr/bin/swiftc'))
 -        for variable, program in (('AR', 'ar'), ('RANLIB', 'ranlib'), ('LINKER', 'ld')):
 -            command.append('-DCMAKE_' + variable + '=' + str(toolchain / 'usr/bin' / program))
 -        print('Configuring ' + arch + ' ' + args.configuration + '.', flush=True)
@@ -648,7 +656,7 @@ deleted file mode 100644
 index 0000000..0000000
 --- a/Telegram/build/sign_mac.py
 +++ /dev/null
-@@ -1,179 +0,0 @@
+@@ -1,186 +0,0 @@
 -# This file is part of Telegram Desktop,
 -# the official desktop application for the Telegram messaging service.
 -#
@@ -669,9 +677,12 @@ index 0000000..0000000
 -
 -HELPER = pathlib.Path('Contents/Helpers/TelegramWidgetHelper')
 -SERVICE = pathlib.Path('Contents/XPCServices/TelegramWidgetHelper.xpc')
+-HIGHLIGHTER = pathlib.Path('Contents/XPCServices/TelegramCodeHighlighter.xpc')
+-SERVICES = (SERVICE, HIGHLIGHTER)
 -HELPER_ENTITLEMENTS = {
 -    HELPER: PROJECT / 'Telegram/TelegramWidgetHelperDirect.entitlements',
 -    SERVICE: PROJECT / 'Telegram/TelegramWidgetHelper.entitlements',
+-    HIGHLIGHTER: PROJECT / 'Telegram/TelegramWidgetHelper.entitlements',
 -}
 -
 -
@@ -688,7 +699,8 @@ index 0000000..0000000
 -
 -
 -def skipped(relative, excluded):
--    return relative in excluded or SERVICE in relative.parents or 'Resources' in relative.parts
+-    return (relative in excluded or any(service in relative.parents for service in SERVICES)
+-        or 'Resources' in relative.parts)
 -
 -
 -def nested_code(bundle):
@@ -737,6 +749,9 @@ index 0000000..0000000
 -    present = [helper for helper in HELPER_ENTITLEMENTS if (bundle / helper).exists()]
 -    if not present:
 -        raise RuntimeError(str(bundle) + ' has no widget helper')
+-    missing = [service for service in SERVICES if service not in present]
+-    if 0 < len(missing) < len(SERVICES):
+-        raise RuntimeError(str(bundle) + ' has no ' + str(missing[0]))
 -    return present
 -
 -

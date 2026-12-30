@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -536,6 +536,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -546,6 +546,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chats_unread_top" = "Keep unmuted unread chats on top";
  "lng_entiny_chats_peer_id" = "Show IDs in profiles";
  "lng_entiny_local_names" = "Local names";
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
  "lng_entiny_save_user_info" = "Save user info";
  "lng_entiny_save_user_info_info" = "Keeps phone country and a log of name, username, bio and photo changes after the server stops returning them";
  "lng_entiny_save_contact_photos" = "Keep previous contact photos";
-@@ -554,6 +559,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -564,6 +569,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_local_name_about" = "About";
  "lng_entiny_local_name_saved" = "Local name saved";
  "lng_entiny_local_name_removed" = "Local name removed";
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_reactions" = "Reactions on messages";
  "lng_entiny_hide_reaction_badges" = "Reaction badges";
  "lng_entiny_chats_show_spoilers" = "Show spoilers directly";
-@@ -10362,7 +10370,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10808,7 +10816,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_local_folders_manage" = "Create, edit or remove local folders stored on this device.";
  "lng_entiny_desc_local_hide_message" = "Adds a message menu option to hide a message locally until you leave the chat.";
  "lng_entiny_desc_local_message_edit" = "Adds an option to edit any message's text locally. Changes stay on this device and the original text is kept.";
@@ -47,7 +47,7 @@ diff --git a/Telegram/SourceFiles/data/data_peer.cpp b/Telegram/SourceFiles/data
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_peer.cpp
 +++ b/Telegram/SourceFiles/data/data_peer.cpp
-@@ -463,6 +463,9 @@ void PeerData::paintUserpic(
+@@ -482,6 +482,9 @@ void PeerData::paintUserpic(
  		broadcast->paintUserpic(p, view, context);
  		return;
  	}
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
  	const auto size = context.size;
  	const auto cloud = userpicCloudImage(view);
  	const auto ratio = style::DevicePixelRatio();
-@@ -507,6 +510,9 @@ InMemoryKey PeerData::userpicUniqueKey(Ui::PeerUserpicView &view) const {
+@@ -526,6 +529,9 @@ InMemoryKey PeerData::userpicUniqueKey(Ui::PeerUserpicView &view) const {
  	if (const auto broadcast = monoforumBroadcast()) {
  		return broadcast->userpicUniqueKey(view);
  	}
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
  	return useEmptyUserpic(view)
  		? ensureEmptyUserpic()->uniqueKey()
  		: inMemoryKey(_userpic.location());
-@@ -517,6 +523,10 @@ QImage PeerData::GenerateUserpicImage(
+@@ -536,6 +542,10 @@ QImage PeerData::GenerateUserpicImage(
  		Ui::PeerUserpicView &view,
  		int size,
  		std::optional<int> radius) {
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
  	if (const auto userpic = peer->userpicCloudImage(view)) {
  		auto image = userpic->scaled(
  			{ size, size },
-@@ -1175,6 +1185,9 @@ void PeerData::fillNames() {
+@@ -1237,6 +1247,9 @@ void PeerData::fillNames() {
  			appendToIndex(user->nameOrPhone);
  		}
  		appendToIndex(user->username());
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
  		if (isSelf()) {
  			const auto english = u"Saved messages"_q;
  			const auto localized = tr::lng_saved_messages(tr::now);
-@@ -1199,6 +1212,9 @@ void PeerData::fillNames() {
+@@ -1261,6 +1274,9 @@ void PeerData::fillNames() {
  		}
  	} else if (const auto channel = asChannel()) {
  		appendToIndex(channel->username());
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
  	}
  	auto toIndex = toIndexList.join(' ');
  	toIndex += ' ' + rusKeyboardLayoutSwitch(toIndex);
-@@ -1446,6 +1462,9 @@ const QString &PeerData::shortName() const {
+@@ -1508,6 +1524,9 @@ const QString &PeerData::shortName() const {
  }
  
  QString PeerData::username() const {

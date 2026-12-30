@@ -4,15 +4,15 @@ Date: Sat, 28 Nov 2026 15:17:20 +0200
 Subject: add a toggle that hides unread counters on chat folders
 
 ---
- Telegram/Resources/langs/lang.strings          |  1 +
- .../SourceFiles/data/data_unread_value.cpp     | 18 +++++++++++++++---
- 2 files changed, 16 insertions(+), 3 deletions(-)
+ Telegram/Resources/langs/lang.strings         |  1 +
+ .../SourceFiles/data/data_unread_value.cpp    | 20 ++++++++++++++++---
+ 2 files changed, 18 insertions(+), 3 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -521,6 +521,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -531,6 +531,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
  "lng_entiny_hide_bot_menu" = "Bot menu button";
  "lng_entiny_disable_chat_themes" = "Chat themes and wallpapers";
@@ -24,7 +24,7 @@ diff --git a/Telegram/SourceFiles/data/data_unread_value.cpp b/Telegram/SourceFi
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_unread_value.cpp
 +++ b/Telegram/SourceFiles/data/data_unread_value.cpp
-@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -12,10 +12,24 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_chat_filters.h"
  #include "data/data_folder.h"
  #include "data/data_session.h"
@@ -32,10 +32,9 @@ index 0000000..0000000 100644
  #include "main/main_session.h"
  #include "window/notifications_manager.h"
  
-@@ -27,6 +28,16 @@ rpl::producer<Dialogs::UnreadState> MainListUnreadState(
- 	});
- }
- 
+ namespace Data {
++namespace {
++
 +rpl::producer<Dialogs::UnreadState> EntinyFolderUnreadState(
 +		rpl::producer<Dialogs::UnreadState> value) {
 +	return rpl::combine(
@@ -46,20 +45,19 @@ index 0000000..0000000 100644
 +	});
 +}
 +
- } // namespace
++} // namespace
  
  [[nodiscard]] Dialogs::UnreadState MainListMapUnreadState(
-@@ -44,13 +55,14 @@ rpl::producer<Dialogs::UnreadState> UnreadStateValue(
+ 		not_null<Main::Session*> session,
+@@ -33,12 +47,12 @@ rpl::producer<Dialogs::UnreadState> UnreadStateValue(
  		FilterId filterId) {
  	if (filterId > 0) {
  		const auto filters = &session->data().chatsFilters();
--		return MainListUnreadState(filters->chatsList(filterId));
-+		return EntinyFolderUnreadState(
-+			MainListUnreadState(filters->chatsList(filterId)));
+-		return filters->chatsList(filterId)->visibleUnreadStateValue();
++		return EntinyFolderUnreadState(filters->chatsList(filterId)->visibleUnreadStateValue());
  	}
--	return MainListUnreadState(
-+	return EntinyFolderUnreadState(MainListUnreadState(
- 		session->data().chatsList()
+-	return session->data().chatsList()->visibleUnreadStateValue(
++	return EntinyFolderUnreadState(session->data().chatsList()->visibleUnreadStateValue(
  	) | rpl::map([=](const Dialogs::UnreadState &state) {
  		return MainListMapUnreadState(session, state);
 -	});

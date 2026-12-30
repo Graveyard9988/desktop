@@ -11,7 +11,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp b/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_translate_bar.cpp
-@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/stickers/data_custom_emoji.h"
  #include "data/data_changes.h"
  #include "data/data_document.h"

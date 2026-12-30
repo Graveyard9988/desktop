@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -491,6 +491,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -501,6 +501,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_registered" = "registered: {date}";
  "lng_entiny_hide_story_entries" = "Post story buttons";
  "lng_entiny_hide_live_buttons" = "Video chat and live stream buttons";

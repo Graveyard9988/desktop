@@ -7,14 +7,14 @@ Subject: add an optional report window after a crash and an optional automatic r
  Telegram/CMakeLists.txt                   | 2 ++
  Telegram/Resources/langs/lang.strings     | 6 ++++++
  Telegram/SourceFiles/core/application.cpp | 2 ++
- Telegram/SourceFiles/core/launcher.cpp    | 4 ++++
- 4 files changed, 14 insertions(+)
+ Telegram/SourceFiles/core/launcher.cpp    | 3 +++
+ 4 files changed, 13 insertions(+)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1046,6 +1046,8 @@ PRIVATE
+@@ -1228,6 +1228,8 @@ PRIVATE
      entiny/confirm/entiny_confirm.h
      entiny/confirm/entiny_confirm_reaction.cpp
      entiny/confirm/entiny_confirm_reaction.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -565,6 +565,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -575,6 +575,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_order_settings_rows" = "Settings screen";
  "lng_entiny_order_about" = "Drag an icon to move a row, turn a row off to hide it.";
  "lng_entiny_order_reset" = "Reset";
@@ -44,22 +44,22 @@ diff --git a/Telegram/SourceFiles/core/application.cpp b/Telegram/SourceFiles/co
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/application.cpp
 +++ b/Telegram/SourceFiles/core/application.cpp
-@@ -38,6 +38,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/platform/base_platform_last_input.h"
- #include "base/platform/base_platform_info.h"
- #include "base/platform/base_platform_process.h"
+@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_message_reactions.h"
+ #include "data/data_session.h"
+ #include "export/export_manager.h"
 +#include "entiny/crash/entiny_crash.h"
- #include "platform/platform_specific.h"
- #include "platform/platform_integration.h"
  #include "history/history.h"
-@@ -454,6 +455,7 @@ void Application::run() {
+ #include "inline_bots/bot_attach_web_view.h"
+ #include "iv/editor/iv_editor_session.h"
+@@ -471,6 +472,7 @@ void Application::run() {
  
  	DEBUG_LOG(("Application Info: showing."));
  	_lastActivePrimaryWindow->finishFirstShow();
 +	::Entiny::Crash::ShowPending(_lastActivePrimaryWindow);
  
- 	if (!_lastActivePrimaryWindow->locked() && cStartToSettings()) {
- 		_lastActivePrimaryWindow->showSettings();
+ 	checkStartSettings();
+ 
 diff --git a/Telegram/SourceFiles/core/launcher.cpp b/Telegram/SourceFiles/core/launcher.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/launcher.cpp
@@ -69,19 +69,18 @@ index 0000000..0000000 100644
  #include "core/launcher.h"
  
 +#include "entiny/crash/entiny_crash.h"
- #include "platform/platform_launcher.h"
- #include "platform/platform_specific.h"
- #include "base/options.h"
-@@ -390,6 +391,8 @@ int Launcher::exec() {
- 		return psFixPrevious();
+ #include "base/platform/base_platform_file_utilities.h"
+ #include "base/platform/base_platform_info.h"
+ #include "base/concurrent_timer.h"
+@@ -451,6 +452,7 @@ int Launcher::exec() {
+ 			? Cli::RunFolders(*folders, directory)
+ 			: Cli::RunProxy(*proxy, directory);
  	}
- 
 +	::Entiny::Crash::WaitPrevious();
-+
+ 
  	// Before Logs::start(), which is where the working directory gets
  	// chosen: a translocated bundle never sees its TelegramForcePortable.
- 	if (!Platform::CheckAppTranslocation()) {
-@@ -399,6 +402,7 @@ int Launcher::exec() {
+@@ -465,6 +467,7 @@ int Launcher::exec() {
  	// Must be started before Platform is started.
  	Logs::start();
  	base::options::init(cWorkingDir() + "tdata/experimental_options.json");

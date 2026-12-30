@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -514,6 +514,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -524,6 +524,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_hide_ai_button" = "AI button";
  "lng_entiny_hide_paid_reaction" = "Empty paid reaction button";
  "lng_entiny_hide_trending_emoji" = "Trending emoji packs";
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
  #include "lang/lang_keys.h"
  #include "lottie/lottie_single_player.h"
  #include "main/main_session.h"
-@@ -424,7 +425,10 @@ StickersBox::StickersBox(
+@@ -426,7 +427,10 @@ StickersBox::StickersBox(
  , _unreadBadge(
  	this,
  	_session->data().stickers().featuredSetsUnreadCountValue())
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
  , _isMasks(masks)
  , _isEmoji(false)
  , _installed(_isMasks ? Tab() : Tab(0, this, _show, Section::Installed))
-@@ -606,6 +610,10 @@ void StickersBox::prepare() {
+@@ -608,6 +612,10 @@ void StickersBox::prepare() {
  		}) | rpl::on_next([=] {
  			switchTab();
  		}, lifetime());
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
  		refreshTabs();
  	}
  	if (_installed.widget() && _section != Section::Installed) {
-@@ -749,6 +757,7 @@ void StickersBox::refreshTabs() {
+@@ -751,6 +759,7 @@ void StickersBox::refreshTabs() {
  		_tabIndices.push_back(Section::Masks);
  	}
  	const auto showFeatured = _featured.widget()
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
  		&& (!stickers.featuredSetsOrder().isEmpty()
  			|| _section == Section::Featured);
  	if (showFeatured) {
-@@ -768,6 +777,11 @@ void StickersBox::refreshTabs() {
+@@ -770,6 +779,11 @@ void StickersBox::refreshTabs() {
  			|| _section == Section::Featured
  			|| _section == Section::Masks);
  	if (hidden) {
@@ -80,9 +80,9 @@ diff --git a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp b/Telegr
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/stickers_list_widget.cpp
-@@ -463,6 +463,13 @@ object_ptr<TabbedSelector::InnerFooter> StickersListWidget::createFooter() {
- 			onlyFeatured ? false : _isMasks));
- 	}, _footer->lifetime());
+@@ -475,6 +475,13 @@ object_ptr<TabbedSelector::InnerFooter> StickersListWidget::createFooter() {
+ 	_footer->openSettingsRequests(
+ 	) | rpl::on_next([=] { openSettings(); }, _footer->lifetime());
  
 +	::Entiny::Config::HideTrendingStickers.changes(
 +	) | rpl::on_next([=] {
@@ -94,7 +94,7 @@ index 0000000..0000000 100644
  	return result;
  }
  
-@@ -4274,7 +4281,8 @@ void StickersListWidget::showStickerSet(uint64 setId) {
+@@ -4334,7 +4341,8 @@ void StickersListWidget::showStickerSet(uint64 setId) {
  		cancelSetsSearch();
  	}
  

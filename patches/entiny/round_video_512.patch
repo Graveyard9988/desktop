@@ -5,17 +5,17 @@ Subject: record round videos at higher resolution.
 
 ---
  Telegram/Resources/langs/lang.strings         |  2 +
- Telegram/SourceFiles/editor/photo_editor.cpp  |  3 ++
+ Telegram/SourceFiles/editor/photo_editor.cpp  |  2 +
  .../history_view_voice_record_bar.cpp         |  2 +
  .../ui/controls/round_video_recorder.cpp      | 40 ++++++++++++-------
  .../ui/controls/round_video_recorder.h        |  1 +
- 5 files changed, 33 insertions(+), 15 deletions(-)
+ 5 files changed, 32 insertions(+), 15 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10099,6 +10099,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10545,6 +10545,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
  "lng_entiny_call_insights" = "Show call details";
  "lng_entiny_call_info" = "Call details";
  "lng_entiny_call_info_state" = "State";
-@@ -10506,6 +10507,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10952,6 +10953,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_remember_poll_settings" = "Restores the last multiple answers, open answers and shuffle choices when you create a poll.";
  "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
  "lng_entiny_desc_rich_post_forward_copy" = "Lets you hide the sender or caption when forwarding a rich post. The post is sent as a copy. Free accounts are asked before it is converted to text.";
@@ -35,16 +35,15 @@ diff --git a/Telegram/SourceFiles/editor/photo_editor.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/editor/photo_editor.cpp
 +++ b/Telegram/SourceFiles/editor/photo_editor.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "editor/photo_editor.h"
  
+ #include "api/api_stories.h"
 +#include "entiny/media/entiny_round_video.h"
-+
  #include "calls/calls_instance.h"
  #include "core/application.h"
  #include "core/core_settings.h"
-@@ -832,6 +834,7 @@ void PhotoEditor::startRoundRecording() {
+@@ -842,6 +843,7 @@ void PhotoEditor::startRoundRecording() {
  			.hidden = hidden,
  			.capturer = std::move(capturer),
  			.track = std::move(track),
@@ -56,27 +55,27 @@ diff --git a/Telegram/SourceFiles/history/view/controls/history_view_voice_recor
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_voice_record_bar.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_voice_record_bar.cpp
-@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/timer.h"
  #include "base/unixtime.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/media/entiny_round_video.h"
- #include "ui/boxes/confirm_box.h"
  #include "calls/calls_instance.h"
  #include "chat_helpers/compose/compose_show.h"
-@@ -3686,6 +3687,7 @@ bool VoiceRecordBar::createVideoRecorder() {
+ #include "core/application.h"
+@@ -4198,6 +4199,7 @@ bool VoiceRecordBar::createVideoRecorder() {
  			.track = std::move(track),
  			.placeholder = mirror ? _show->session().local().readRoundPlaceholder() : QImage(),
  			.mirror = mirror,
 +			.encodeSide = Entiny::RoundVideoEncodeSide(),
- 		});
- 	_videoRecorder->placeholderUpdates(
- 	) | rpl::on_next([=](QImage &&placeholder) {
+ 			.shapesAllowed = shapesAllowed,
+ 			.lockedShapeChosen = (locked
+ 				? [show = _show] { ShowRoundShapesPremiumToast(show); }
 diff --git a/Telegram/SourceFiles/ui/controls/round_video_recorder.cpp b/Telegram/SourceFiles/ui/controls/round_video_recorder.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/ui/controls/round_video_recorder.cpp
 +++ b/Telegram/SourceFiles/ui/controls/round_video_recorder.cpp
-@@ -173,7 +173,11 @@ using PrecomputedLogo = std::array<std::array<float, kLogoSize>, kLogoSize>;
+@@ -318,7 +318,11 @@ QRect RoundVideoMinithumbRect(int index, int size) {
  
  class RoundVideoRecorder::Private final {
  public:
@@ -88,16 +87,16 @@ index 0000000..0000000 100644
 +		int encodeSide);
  	~Private();
  
- 	void push(int64 mcstimestamp, const QImage &frame);
-@@ -272,6 +276,7 @@ private:
+ 	void push(
+@@ -427,6 +431,7 @@ private:
  	crl::time _minithumbNextTimestamp = 0;
  	const int _minithumbSize = 0;
  	const bool _mirror;
 +	const int _encodeSide;
  	int _minithumbsCount = 0;
+ 	std::vector<crl::time> _minithumbTimes;
  	QImage _minithumbs;
- 
-@@ -297,10 +302,12 @@ RoundVideoRecorder::Private::CopyContext::CopyContext() {
+@@ -454,10 +459,12 @@ RoundVideoRecorder::Private::CopyContext::CopyContext() {
  RoundVideoRecorder::Private::Private(
  	crl::weak_on_queue<Private> weak,
  	int minithumbSize,
@@ -111,7 +110,7 @@ index 0000000..0000000 100644
  , _maxDuration(kMaxDuration)
  , _timeoutTimer(_weak, [=] { timeout(); }) {
  	initEncoding();
-@@ -368,8 +375,8 @@ bool RoundVideoRecorder::Private::initVideo() {
+@@ -525,8 +532,8 @@ bool RoundVideoRecorder::Private::initVideo() {
  
  	_videoCodec->codec_id = videoCodec->id;
  	_videoCodec->codec_type = AVMEDIA_TYPE_VIDEO;
@@ -119,10 +118,10 @@ index 0000000..0000000 100644
 -	_videoCodec->height = kSide;
 +	_videoCodec->width = _encodeSide;
 +	_videoCodec->height = _encodeSide;
- 	_videoCodec->time_base = AVRational{ 1, 1'000'000 }; // Microseconds.
- 	_videoCodec->framerate = AVRational{ kVideoFrameRate, 1 };
- 	_videoCodec->pix_fmt = AV_PIX_FMT_YUV420P;
-@@ -758,7 +765,7 @@ void RoundVideoRecorder::Private::encodeVideoFrame(
+ 	Media::Encode::SetupRoundVideoEncoder(_videoCodec.get());
+ 
+ 	auto error = AvErrorWrap(avcodec_open2(
+@@ -938,7 +945,7 @@ void RoundVideoRecorder::Private::encodeVideoFrame(
  	_swsContext = MakeSwscalePointer(
  		QSize(fmin, fmin),
  		AV_PIX_FMT_BGRA,
@@ -131,7 +130,7 @@ index 0000000..0000000 100644
  		AV_PIX_FMT_YUV420P,
  		&_swsContext);
  	if (!_swsContext) {
-@@ -841,8 +848,8 @@ void RoundVideoRecorder::Private::maybeSaveMinithumb(
+@@ -1053,8 +1060,8 @@ void RoundVideoRecorder::Private::maybeSaveShape(
  }
  
  void RoundVideoRecorder::Private::initCircleMask() {
@@ -142,7 +141,7 @@ index 0000000..0000000 100644
  	const auto centerX = width / 2;
  	const auto centerY = height / 2;
  	const auto radius = std::min(centerX, centerY) + 3; // Add some padding.
-@@ -860,13 +867,13 @@ void RoundVideoRecorder::Private::initCircleMask() {
+@@ -1072,7 +1079,7 @@ void RoundVideoRecorder::Private::initCircleMask() {
  }
  
  void RoundVideoRecorder::Private::initCircularTextAdd() {
@@ -150,6 +149,9 @@ index 0000000..0000000 100644
 +	const auto kCircularTextRadius = _encodeSide / 2 + 17;
  	constexpr auto kCircularTextStartAngle = 125;
  	constexpr auto kCircularTextEndAngle = 145;
+ 	constexpr auto kCircularTextPixelSize = 14;
+@@ -1080,8 +1087,8 @@ void RoundVideoRecorder::Private::initCircularTextAdd() {
+ 	font.setPixelSize(kCircularTextPixelSize);
  	const auto image = CircularTextImage(
  		u"Telegram"_q.toUpper(),
 -		kSide,
@@ -159,9 +161,9 @@ index 0000000..0000000 100644
  		kCircularTextRadius,
  		kCircularTextStartAngle,
  		kCircularTextEndAngle,
-@@ -874,12 +881,12 @@ void RoundVideoRecorder::Private::initCircularTextAdd() {
+@@ -1089,12 +1096,12 @@ void RoundVideoRecorder::Private::initCircularTextAdd() {
  		Qt::transparent,
- 		st::roundVideoFont,
+ 		font,
  		true);
 -	_circularTextAdd.resize(kSide * kSide);
 +	_circularTextAdd.resize(_encodeSide * _encodeSide);
@@ -175,7 +177,7 @@ index 0000000..0000000 100644
  			*to++ = uint8_t(qAlpha(from[x]) * kTextOpaque / 255);
  		}
  	}
-@@ -897,7 +904,7 @@ void RoundVideoRecorder::Private::initMinithumbsCanvas() {
+@@ -1112,7 +1119,7 @@ void RoundVideoRecorder::Private::initMinithumbsCanvas() {
  
  void RoundVideoRecorder::Private::mirrorYUV420P(not_null<AVFrame*> frame) {
  	for (auto p = 0; p < 3; ++p) {
@@ -184,7 +186,7 @@ index 0000000..0000000 100644
  		const auto linesize = _videoFrame->linesize[p];
  		auto data = _videoFrame->data[p];
  		for (auto y = 0; y != size; ++y) {
-@@ -1134,7 +1141,10 @@ RoundVideoRecorder::RoundVideoRecorder(
+@@ -1353,7 +1360,10 @@ RoundVideoRecorder::RoundVideoRecorder(
  	_gradientFg.color(),
  	[=] { _preview->update(); })
  , _preview(std::make_unique<RpWidget>(_descriptor.container))
@@ -200,11 +202,11 @@ diff --git a/Telegram/SourceFiles/ui/controls/round_video_recorder.h b/Telegram/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/ui/controls/round_video_recorder.h
 +++ b/Telegram/SourceFiles/ui/controls/round_video_recorder.h
-@@ -45,6 +45,7 @@ struct RoundVideoRecorderDescriptor {
+@@ -47,6 +47,7 @@ struct RoundVideoRecorderDescriptor {
  	std::shared_ptr<Webrtc::VideoTrack> track;
  	QImage placeholder;
  	bool mirror = true;
 +	int encodeSide = 0;
+ 	bool shapesAllowed = false;
+ 	Fn<void()> lockedShapeChosen;
  };
- 
- struct RoundVideoResult {

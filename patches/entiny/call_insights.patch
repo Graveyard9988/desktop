@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -581,6 +581,8 @@ PRIVATE
+@@ -677,6 +677,8 @@ PRIVATE
      calls/calls_call.h
      calls/calls_emoji_fingerprint.cpp
      calls/calls_emoji_fingerprint.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9985,6 +9985,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10431,6 +10431,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_gallery_round_video" = "Send a single gallery video as a round video";
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
  "lng_entiny_ai_compose" = "Rewrite composer text with the assigned AI profile";
  "lng_entiny_ai_compose_failed" = "AI rewrite failed";
  "lng_entiny_free_transcription" = "Transcribe voice messages with the assigned AI profile";
-@@ -10151,6 +10167,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10597,6 +10613,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_bookmarks_enabled" = "Lets you bookmark messages in an encrypted per-account list.";
  "lng_entiny_desc_burn_message" = "Adds Burn to your messages: deletes them for the other side while keeping your copy in the chat.";
  "lng_entiny_desc_bypass_gif_restrictions" = "Send a cached GIF as a regular video when a group restricts GIFs.";
@@ -62,23 +62,23 @@ diff --git a/Telegram/SourceFiles/calls/calls_panel.cpp b/Telegram/SourceFiles/c
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/calls_panel.cpp
 +++ b/Telegram/SourceFiles/calls/calls_panel.cpp
-@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "calls/group/calls_group_invite_controller.h"
  #include "calls/ui/calls_device_menu.h"
  #include "calls/calls_emoji_fingerprint.h"
 +#include "entiny/calls/entiny_call_insights.h"
  #include "calls/calls_instance.h"
- #include "calls/calls_signal_bars.h"
- #include "calls/calls_userpic.h"
-@@ -71,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "calls/calls_panel_background.h"
+ #include "calls/calls_rate_call.h"
+@@ -65,6 +66,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "styles/style_calls.h"
  #include "styles/style_chat_helpers.h"
  
- #include <QtWidgets/QApplication>
 +#include <QtGui/QMouseEvent>
- #include <QtGui/QWindow>
  #include <QtCore/QTimer>
+ #include <QtGui/QWindow>
  #include <QtSvg/QSvgRenderer>
-@@ -1855,6 +1857,12 @@ void Panel::stateChanged(State state) {
+@@ -1904,6 +1906,12 @@ void Panel::stateChanged(State state) {
  			_fingerprint = nullptr;
  		} else if (!_fingerprint) {
  			_fingerprint = CreateFingerprintAndSignalBars(widget(), _call);
@@ -95,16 +95,16 @@ diff --git a/Telegram/SourceFiles/calls/group/calls_group_menu.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/group/calls_group_menu.cpp
 +++ b/Telegram/SourceFiles/calls/group/calls_group_menu.cpp
-@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "calls/group/calls_group_menu.h"
  
+ #include "base/unixtime.h"
 +#include "entiny/calls/entiny_call_insights.h"
 +#include "entiny/config/entiny_config.h"
+ #include "calls/group/ui/calls_group_recording_box.h"
  #include "calls/group/calls_group_call.h"
- #include "calls/group/calls_group_settings.h"
  #include "calls/group/calls_group_panel.h"
-@@ -580,6 +582,13 @@ void FillMenu(
+@@ -555,6 +557,13 @@ void FillMenu(
  			showBox(Box(SettingsBox, strong));
  		}
  	});

@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -717,6 +717,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -727,6 +727,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_streamer_mode" = "Streamer mode";
  "lng_entiny_streamer_about" = "Hides main windows, the media viewer and in-app notifications from screen capture. Calls, picture-in-picture and system notifications are not covered.";
  "lng_entiny_instant_notifications" = "Notify without delay";
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  "lng_entiny_no_cloud_drafts" = "Do not upload drafts";
  "lng_entiny_save_article_to_cloud" = "Save this article draft to Telegram’s cloud?";
  "lng_entiny_close_article_without_save" = "Close without saving";
-@@ -10583,6 +10584,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11029,6 +11030,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_stop_song_autoplay_next" = "Stop when a music track ends instead of starting the next one.";
  "lng_entiny_desc_stop_voice_autoplay_next" = "Stop after a voice or round video message finishes instead of playing the next one.";
  "lng_entiny_desc_streamer_mode" = "Hides main windows, the media viewer and in-app notifications from screen capture.";
@@ -32,15 +32,15 @@ diff --git a/Telegram/SourceFiles/storage/file_download.cpp b/Telegram/SourceFil
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/storage/file_download.cpp
 +++ b/Telegram/SourceFiles/storage/file_download.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "storage/file_download.h"
+@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
+ #include "apiwrap.h"
+ #include "base/bytes.h"
 +#include "entiny/config/entiny_config.h"
+ #include "core/application.h"
+ #include "core/file_location.h"
  #include "data/data_document.h"
- #include "data/data_session.h"
- #include "data/data_file_origin.h"
-@@ -444,6 +445,14 @@ bool FileLoader::finalizeResult() {
+@@ -487,6 +488,14 @@ bool FileLoader::finalizeResult() {
  		cancel(FailureReason::OtherFailure);
  		return false;
  	}

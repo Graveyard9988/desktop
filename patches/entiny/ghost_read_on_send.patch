@@ -14,7 +14,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -506,6 +506,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -516,6 +516,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_story_alert" = "Ask before opening unread stories";
  "lng_entiny_story_alert_text" = "Ghost mode is not hiding this view. Open the story anyway?";
  "lng_entiny_story_alert_open" = "Open";
@@ -26,7 +26,7 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -3930,6 +3930,7 @@ void ApiWrap::sendAction(const SendAction &action) {
+@@ -4172,6 +4172,7 @@ void ApiWrap::sendAction(const SendAction &action) {
  			sublist->readTillEnd();
  		} else {
  			_session->data().histories().readInbox(action.history);
@@ -38,15 +38,15 @@ diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp
 +++ b/Telegram/SourceFiles/data/data_histories.cpp
-@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_saved_sublist.h"
+@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "data/data_session.h"
  #include "data/data_user.h"
+ #include "history/view/history_view_element.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/ghost/entiny_ghost.h"
- #include "base/unixtime.h"
- #include "base/random.h"
-@@ -728,6 +729,28 @@ void Histories::reportPendingDeliveries() {
+ #include "history/history.h"
+ #include "history/history_item.h"
+@@ -774,6 +775,28 @@ void Histories::reportPendingDeliveries() {
  	}
  }
  
@@ -79,7 +79,7 @@ diff --git a/Telegram/SourceFiles/data/data_histories.h b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.h
 +++ b/Telegram/SourceFiles/data/data_histories.h
-@@ -64,6 +64,7 @@ public:
+@@ -66,6 +66,7 @@ public:
  	void readInboxOnNewMessage(not_null<HistoryItem*> item);
  	void readClientSideMessage(not_null<HistoryItem*> item);
  	void sendPendingReadInbox(not_null<History*> history);

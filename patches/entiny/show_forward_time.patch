@@ -13,7 +13,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -544,6 +544,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -554,6 +554,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_details_media_id" = "Media ID";
  "lng_entiny_hide_reaction_animation" = "Reaction animations";
  "lng_entiny_show_edit_time" = "Show edit time instead of send time";
@@ -25,7 +25,7 @@ diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/d
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp
 +++ b/Telegram/SourceFiles/data/data_session.cpp
-@@ -438,6 +438,17 @@ Session::Session(not_null<Main::Session*> session)
+@@ -489,6 +489,17 @@ Session::Session(not_null<Main::Session*> session)
  
  	subscribeForTopicRepliesLists();
  
@@ -47,15 +47,15 @@ diff --git a/Telegram/SourceFiles/history/history_item_components.cpp b/Telegram
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_item_components.cpp
 +++ b/Telegram/SourceFiles/history/history_item_components.cpp
-@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "base/qt/qt_key_modifiers.h"
  #include "base/algorithm.h"
  #include "base/options.h"
 +#include "entiny/chats/entiny_chats.h"
- #include "iv/iv_rich_page.h"
- #include "lang/lang_keys.h"
- #include "ui/effects/ripple_animation.h"
-@@ -406,7 +407,12 @@ void HistoryMessageForwarded::create(
+ #include "core/click_handler_types.h"
+ #include "core/local_url_handlers.h"
+ #include "core/ui_integration.h"
+@@ -402,7 +403,12 @@ void HistoryMessageForwarded::create(
  	}
  	text.setMarkedText(
  		st::fwdTextStyle,

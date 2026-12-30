@@ -16,7 +16,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1139,6 +1139,8 @@ PRIVATE
+@@ -1321,6 +1321,8 @@ PRIVATE
      entiny/registration/entiny_registration.h
      entiny/restrictions/entiny_protected_quote.cpp
      entiny/restrictions/entiny_protected_quote.h
@@ -29,7 +29,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9860,3 +9860,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10306,3 +10306,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_typing_spoof_file" = "Uploading a file";
  "lng_entiny_typing_spoof_sticker" = "Choosing a sticker";
  "lng_entiny_typing_spoof_game" = "Playing a game";
@@ -40,17 +40,17 @@ diff --git a/Telegram/SourceFiles/api/api_sending.cpp b/Telegram/SourceFiles/api
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_sending.cpp
 +++ b/Telegram/SourceFiles/api/api_sending.cpp
-@@ -695,7 +695,8 @@ void SendMusicSelectionBatch(
+@@ -721,7 +721,8 @@ bool IsEphemeralCommandMedia(const MessageToSend &message) {
  void SendExistingDocument(
  		MessageToSend &&message,
  		not_null<DocumentData*> document,
 -		std::optional<MsgId> localMessageId) {
 +		std::optional<MsgId> localMessageId,
 +		Data::FileOrigin origin) {
+ 	const auto spoiler = message.action.options.mediaSpoiler;
  	const auto inputMedia = [=] {
- 		return MTP_inputMediaDocument(
- 			MTP_flags(message.action.options.mediaSpoiler
-@@ -711,7 +712,7 @@ void SendExistingDocument(
+ 		return PrepareExistingDocument(document, spoiler);
+@@ -730,7 +731,7 @@ void SendExistingDocument(
  		std::move(message),
  		document,
  		inputMedia,
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
  		std::move(localMessageId));
  
  	if (document->sticker()) {
-@@ -777,7 +778,8 @@ void SendMusicSelection(
+@@ -825,7 +826,8 @@ void SendMusicSelection(
  void SendExistingPhoto(
  		MessageToSend &&message,
  		not_null<PhotoData*> photo,
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
  	const auto inputMedia = [=] {
  		return MTP_inputMediaPhoto(
  			MTP_flags(0),
-@@ -789,7 +791,7 @@ void SendExistingPhoto(
+@@ -837,7 +839,7 @@ void SendExistingPhoto(
  		std::move(message),
  		photo,
  		inputMedia,
@@ -82,7 +82,7 @@ diff --git a/Telegram/SourceFiles/api/api_sending.h b/Telegram/SourceFiles/api/a
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_sending.h
 +++ b/Telegram/SourceFiles/api/api_sending.h
-@@ -34,7 +34,8 @@ struct MusicSelectionItem {
+@@ -38,7 +38,8 @@ struct MusicSelectionItem {
  void SendExistingDocument(
  	MessageToSend &&message,
  	not_null<DocumentData*> document,
@@ -90,9 +90,9 @@ index 0000000..0000000 100644
 +	std::optional<MsgId> localMessageId = std::nullopt,
 +	Data::FileOrigin origin = {});
  
- void SendMusicSelection(
- 	MessageToSend &&message,
-@@ -43,7 +44,8 @@ void SendMusicSelection(
+ void ForwardSavedMusic(
+ 	SendAction action,
+@@ -53,7 +54,8 @@ void SendMusicSelection(
  void SendExistingPhoto(
  	MessageToSend &&message,
  	not_null<PhotoData*> photo,
@@ -106,15 +106,15 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -20,6 +20,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -63,6 +63,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/edits/entiny_edits.h"
  #include "entiny/edits/entiny_local_edit.h"
  #include "entiny/restrictions/entiny_protected_quote.h"
 +#include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
- #include "history/history_item_helpers.h"
-@@ -3933,6 +3934,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ #include "history/view/controls/history_view_draft_options.h"
+@@ -3976,6 +3977,8 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  	}
  
  	if (isUponSelected != 2 && isUponSelected != -2) {
@@ -127,15 +127,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -29,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/edits/entiny_edits.h"
  #include "entiny/edits/entiny_local_edit.h"
  #include "entiny/restrictions/entiny_protected_quote.h"
 +#include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
- #include "history/view/history_view_list_widget.h"
-@@ -1959,6 +1960,8 @@ void FillContextMenuItems(
+ #include "boxes/delete_messages_box.h"
+@@ -2056,6 +2057,8 @@ void FillContextMenuItems(
  	AddCopyLinkAction(result, link);
  	AddMessageActions(result, request, list);
  	if (request.selectedItems.empty()) {

@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9880,3 +9880,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10326,3 +10326,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_resend_view_once_failed" = "The local media is unavailable or cannot be sent to this chat";
  "lng_entiny_disable_round_mirror" = "Disable mirroring for round video messages";
  "lng_entiny_match_composer_text_size" = "Match the input text size to messages in new chat views";
@@ -27,9 +27,9 @@ index 0000000..0000000 100644
  #include "window/window_peer_menu.h"
 +#include "entiny/chats/entiny_text_cleaner.h"
  
- #include "base/call_delayed.h"
- #include "entiny/chats/entiny_silent_broadcast.h"
-@@ -2034,6 +2035,7 @@ void Filler::fillHistoryActions() {
+ #include "api/api_blocked_peers.h"
+ #include "api/api_chat_filters.h"
+@@ -2079,6 +2080,7 @@ void Filler::fillHistoryActions() {
  	::Entiny::Ghost::AddOverridesAction(
  		_peer, collect(u"ghost_overrides"_q, group));
  	::Entiny::TypingSpoof::AddAction(_controller, _peer, _addAction);

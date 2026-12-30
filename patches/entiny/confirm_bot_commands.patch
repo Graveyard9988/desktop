@@ -5,15 +5,15 @@ Subject: ask before sending a command from a message or the bot menu.
 
 ---
  Telegram/Resources/langs/lang.strings         |  2 +
- .../chat_helpers/field_autocomplete.cpp       | 17 +++++-
- .../SourceFiles/core/click_handler_types.cpp  | 57 ++++++++++++-------
- 3 files changed, 52 insertions(+), 24 deletions(-)
+ .../chat_helpers/field_autocomplete.cpp       | 17 ++++--
+ .../SourceFiles/core/click_handler_types.cpp  | 54 +++++++++++--------
+ 3 files changed, 49 insertions(+), 24 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10029,6 +10029,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10475,6 +10475,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_disable_call_debug_upload" = "Disable call debug upload";
  "lng_entiny_warn_link_mismatch" = "Warn about misleading links";
  "lng_entiny_link_mismatch_title" = "Check the link destination";
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  "lng_entiny_desc_add_to_folder_in_chat" = "Shows \"Add to folder\" in the three-dot menu inside a chat.";
  "lng_entiny_desc_archive_rules_enabled" = "Choose how to save deletions and edits from chat and profile menus. Never save for a user also applies in groups.";
  "lng_entiny_desc_auto_save_one_time" = "Automatically saves a copy of downloaded view-once media to Downloads after viewing or playback.";
-@@ -10051,6 +10052,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10497,6 +10498,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_chats_unread_top" = "Moves unread chats with notifications enabled above read chats in the chat list.";
  "lng_entiny_desc_clean_media_metadata" = "Remove location, camera and date tags from JPEG, PNG, WebP, MP4 and MOV copies, including documents. HEIC, HEIF and AVIF still images up to 64 MiB are supported. Unsupported layouts cannot be sent with cleaning on.";
  "lng_entiny_desc_compact_edited" = "Shows a small pencil icon instead of the word \"edited\" next to the timestamp.";
@@ -41,15 +41,15 @@ index 0000000..0000000 100644
  #include "data/business/data_shortcut_messages.h"
  #include "data/components/recent_inline_bots.h"
  #include "data/components/top_peers.h"
-@@ -2075,9 +2076,19 @@ void InitFieldAutocomplete(
+@@ -2064,11 +2065,21 @@ void InitFieldAutocomplete(
  		if (byTab && data.command.size() > 1) {
  			field->insertTag(data.command);
  		} else if (!shortcut) {
--			sendCommand(data.command);
--			setText(
--				field->getTextWithTagsPart(field->textCursor().position()));
+-			if (!sendCommand(data.command)) {
 +			const auto run = crl::guard(raw, [=, command = data.command] {
-+				sendCommand(command);
++				if (!sendCommand(command)) {
++					return;
++				}
 +				setText(
 +					field->getTextWithTagsPart(field->textCursor().position()));
 +			});
@@ -58,8 +58,10 @@ index 0000000..0000000 100644
 +					data.command,
 +					run)) {
 +				raw->hideAnimated();
-+				return;
-+			}
+ 				return;
+ 			}
+-			setText(
+-				field->getTextWithTagsPart(field->textCursor().position()));
 +			run();
  		} else if (processShortcut) {
  			processShortcut(data.command.mid(1));
@@ -68,15 +70,15 @@ diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/Source
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/random.h"
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/confirm/entiny_confirm.h"
  #include "entiny/links/entiny_link_mismatch.h"
- #include "lang/lang_keys.h"
  #include "chat_helpers/bot_command.h"
-@@ -854,29 +855,43 @@ void BotCommandClickHandler::onClick(ClickContext context) const {
+ #include "core/application.h"
+@@ -873,29 +874,40 @@ void BotCommandClickHandler::onClick(ClickContext context) const {
  		return;
  	}
  	const auto my = context.other.value<ClickHandlerContext>();
@@ -85,11 +87,11 @@ index 0000000..0000000 100644
 -		: nullptr) {
 -		delegate->elementSendBotCommand(_cmd, my.itemId);
 -	} else if (const auto controller = my.sessionWindow.get()) {
--		auto &data = controller->session().data();
+-		const auto item = controller->session().data().message(my.itemId);
 -		const auto peer = my.peer
 -			? my.peer
--			: my.itemId
--			? data.message(my.itemId)->history()->peer.get()
+-			: item
+-			? item->history()->peer.get()
 -			: nullptr;
 -		// Can't find context.
 -		if (!peer) {
@@ -105,14 +107,11 @@ index 0000000..0000000 100644
 +			: nullptr) {
 +			delegate->elementSendBotCommand(cmd, my.itemId);
 +		} else if (const auto controller = my.sessionWindow.get()) {
-+			auto &data = controller->session().data();
++			const auto item = controller->session().data().message(my.itemId);
 +			const auto peer = my.peer
 +				? my.peer
-+				: my.itemId
-+				? [&]() -> PeerData* {
-+					const auto item = data.message(my.itemId);
-+					return item ? item->history()->peer.get() : nullptr;
-+				}()
++				: item
++				? item->history()->peer.get()
 +				: nullptr;
 +			// Can't find context.
 +			if (!peer) {

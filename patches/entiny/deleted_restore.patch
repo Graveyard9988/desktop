@@ -19,8 +19,8 @@ index 0000000..0000000 100644
 +#include "entiny/deleted/entiny_deleted.h"
  #include "entiny/chats/entiny_text_cleaner.h"
  
- #include "history/view/history_view_element.h"
-@@ -4315,6 +4316,15 @@ void History::checkLocalMessages() {
+ #include "api/api_ai_compose_styles.h"
+@@ -4404,6 +4405,15 @@ void History::checkLocalMessages() {
  	} else {
  		checkNewPeerMessages();
  	}
@@ -40,7 +40,7 @@ diff --git a/Telegram/SourceFiles/history/history.h b/Telegram/SourceFiles/histo
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history.h
 +++ b/Telegram/SourceFiles/history/history.h
-@@ -183,6 +183,7 @@ public:
+@@ -187,6 +187,7 @@ public:
  		HistoryItemCommonFields &&fields,
  		not_null<GameData*> game);
  	not_null<HistoryItem*> addNewLocalMessage(not_null<HistoryItem*> item);

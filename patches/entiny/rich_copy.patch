@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1073,6 +1073,8 @@ PRIVATE
+@@ -1255,6 +1255,8 @@ PRIVATE
      entiny/chats/entiny_channel_preview.h
      entiny/chats/entiny_attach_saved.cpp
      entiny/chats/entiny_attach_saved.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -662,6 +662,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -672,6 +672,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_attach_saved_messages" = "Saved Messages in attachments";
  "lng_entiny_attach_saved" = "Saved Messages";
  "lng_entiny_attach_saved_empty" = "No files, photos, videos or music in Saved Messages.";
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
  "lng_entiny_media_share" = "Share file";
  "lng_entiny_media_share_copied" = "File copied. Paste it into another app.";
  "lng_entiny_media_share_saving" = "Saving the file. It will be copied when it is ready.";
-@@ -10499,6 +10503,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10945,6 +10949,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_remember_last_seen" = "When Telegram shows an approximate status, show the last exact time saved on this device. It may be outdated.";
  "lng_entiny_desc_remember_poll_settings" = "Restores the last multiple answers, open answers and shuffle choices when you create a poll.";
  "lng_entiny_desc_resend_view_once" = "Lets you resend kept view-once media from the cache or Downloads, preserving voice and round video formats.";
@@ -51,15 +51,15 @@ diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp
 +++ b/Telegram/SourceFiles/apiwrap.cpp
-@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/privacy/entiny_local_article_drafts.h"
  #include "entiny/media/entiny_round_video.h"
  #include "entiny/chats/entiny_inline_without_via.h"
 +#include "entiny/chats/entiny_rich_copy.h"
  #include "entiny/chats/entiny_forward_comment.h"
- 
+ #include "api/api_attached_stickers.h"
  #include "api/api_authorizations.h"
-@@ -4017,6 +4018,16 @@ FullMsgId ApiWrap::forwardMessages(
+@@ -4259,6 +4260,16 @@ FullMsgId ApiWrap::forwardMessages(
  		Fn<void(const MessageIdsList&)> sentCallback) {
  	Expects(!draft.items.empty());
  	::Entiny::Ghost::ApplySchedule(action);
@@ -76,16 +76,16 @@ index 0000000..0000000 100644
  
  	auto &histories = _session->data().histories();
  
-@@ -4614,7 +4625,7 @@ void ApiWrap::sendShortcutMessages(
+@@ -4950,7 +4961,7 @@ void ApiWrap::sendShortcutMessages(
  	}).send();
  }
  
 -void ApiWrap::sendRichMessage(
 +FullMsgId ApiWrap::sendRichMessage(
  		std::shared_ptr<const Iv::RichPage> page,
+ 		const TextWithEntities &summary,
  		const MTPInputRichMessage &richMessage,
- 		SendAction action) {
-@@ -4675,6 +4686,7 @@ void ApiWrap::sendRichMessage(
+@@ -5012,6 +5023,7 @@ void ApiWrap::sendRichMessage(
  		(action.options.scheduled
  			? Data::HistoryUpdate::Flag::ScheduledSent
  			: Data::HistoryUpdate::Flag::MessageSent));
@@ -97,28 +97,28 @@ diff --git a/Telegram/SourceFiles/apiwrap.h b/Telegram/SourceFiles/apiwrap.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.h
 +++ b/Telegram/SourceFiles/apiwrap.h
-@@ -416,7 +416,7 @@ public:
- 		not_null<HistoryItem*> item,
+@@ -462,7 +462,7 @@ public:
  		const MTPInputRichMessage &richMessage,
- 		SendAction action);
+ 		SendAction action,
+ 		ReopenRefused reopenRefused = nullptr);
 -	void sendRichMessage(
 +	FullMsgId sendRichMessage(
  		std::shared_ptr<const Iv::RichPage> page,
+ 		const TextWithEntities &summary,
  		const MTPInputRichMessage &richMessage,
- 		SendAction action);
 diff --git a/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp b/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
 +++ b/Telegram/SourceFiles/history/view/controls/history_view_forward_panel.cpp
-@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_media_types.h"
- #include "data/data_forum_topic.h"
- #include "data/data_user.h"
+@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "history/history_item.h"
+ #include "history/history_item_components.h"
+ #include "history/history_item_helpers.h"
 +#include "entiny/config/entiny_config.h"
  #include "iv/editor/iv_editor_session.h"
+ #include "lang/lang_keys.h"
  #include "main/main_session.h"
- #include "ui/chat/forward_options_box.h"
-@@ -408,6 +409,9 @@ bool CanHideForwardAuthor(
+@@ -412,6 +413,9 @@ bool CanHideForwardAuthor(
  	if (HasOnlyForcedForwardedInfo(list)) {
  		return false;
  	}
@@ -128,7 +128,7 @@ index 0000000..0000000 100644
  	if (!Iv::Editor::CanAuthorRichMessages(session) && HasRichPage(list)) {
  		return false;
  	}
-@@ -417,6 +421,9 @@ bool CanHideForwardAuthor(
+@@ -421,6 +425,9 @@ bool CanHideForwardAuthor(
  bool HideForwardAuthorPremiumRequired(
  		not_null<Main::Session*> session,
  		const HistoryItemsList &list) {

@@ -13,7 +13,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1238,6 +1238,8 @@ PRIVATE
+@@ -1420,6 +1420,8 @@ PRIVATE
      entiny/previews/entiny_previews.h
      entiny/privacy/entiny_local_article_drafts.cpp
      entiny/privacy/entiny_local_article_drafts.h
@@ -26,7 +26,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -719,6 +719,30 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -729,6 +729,30 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_currency_lens_auto" = "Automatic";
  "lng_entiny_conversion_progress" = "Conversion progress";
  "lng_entiny_conversion_progress_value" = "{percent}%";
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
  "lng_entiny_hide_stories_tab" = "Stories tab in profiles";
  "lng_entiny_free_translation" = "Translate whole chats without Premium";
-@@ -10382,6 +10406,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10828,6 +10852,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_local_reactions" = "Lets you put up to 3 reactions or Saved Messages tags without Premium. Extra ones are kept on this device and nobody else sees them.";
  "lng_entiny_desc_many_accounts_warning" = "Shows a confirmation warning before adding a ninth or later account.";
  "lng_entiny_desc_markdown_links" = "Send [text](https://example.com) as a clickable link.";
@@ -70,15 +70,15 @@ diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp
 +++ b/Telegram/SourceFiles/window/window_peer_menu.cpp
-@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/ghost/entiny_typing_spoof.h"
  #include "entiny/groups/entiny_hidden_topics.h"
  #include "entiny/menu/entiny_menu_order.h"
 +#include "entiny/privacy/entiny_mass_delete.h"
  #include "entiny/privacy/entiny_shadow_ban.h"
  #include <algorithm>
- #include "menu/menu_check_item.h"
-@@ -2147,6 +2148,7 @@ void Filler::fillHistoryActions() {
+ #include "api/api_chat_participants.h"
+@@ -2192,6 +2193,7 @@ void Filler::fillHistoryActions() {
  			});
  		}
  	}
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
  	addClearHistory();
  	addDeleteChat();
  	addLeaveChat();
-@@ -2159,6 +2161,7 @@ void Filler::fillProfileActions() {
+@@ -2204,6 +2206,7 @@ void Filler::fillProfileActions() {
  	::Entiny::Ghost::AddOverridesAction(_peer, _addAction);
  	::Entiny::ArchiveRules::AddActions(_peer, _addAction);
  	::Entiny::ShadowBan::AddProfileAction(_controller, _peer, _addAction);

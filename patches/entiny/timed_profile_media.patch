@@ -6,15 +6,15 @@ Subject: include timed media in profile views.
 ---
  Telegram/CMakeLists.txt                       |  2 +
  Telegram/Resources/langs/lang.strings         |  2 +
- .../info/media/info_media_provider.cpp        | 60 +++++++++++++++++--
- .../info/profile/info_profile_values.cpp      | 28 ++++++++-
- 4 files changed, 86 insertions(+), 6 deletions(-)
+ .../info/media/info_media_provider.cpp        | 64 +++++++++++++++++--
+ .../info/profile/info_profile_values.cpp      | 28 +++++++-
+ 4 files changed, 88 insertions(+), 8 deletions(-)
 
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1124,6 +1124,8 @@ PRIVATE
+@@ -1306,6 +1306,8 @@ PRIVATE
      entiny/profile/entiny_member_messages.h
      entiny/profile/entiny_profile_restrictions.cpp
      entiny/profile/entiny_profile_restrictions.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -651,6 +651,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -661,6 +661,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_mutual_contact" = "mutual contact";
  "lng_entiny_mutual_contact_description" = "This contact is a mutual contact";
  "lng_entiny_save_view_once" = "Keep and save view-once media";
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
  "lng_entiny_avatar_skips_stories" = "Avatar clicks skip stories";
  "lng_entiny_registration_date" = "Estimated registration date in profiles";
  "lng_entiny_registered" = "registered: {date}";
-@@ -10591,6 +10592,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11037,6 +11038,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_system_folder_channels" = "Shows a local folder with channels.";
  "lng_entiny_desc_system_folder_groups" = "Shows a local folder with groups.";
  "lng_entiny_desc_system_folder_unread" = "Shows a local folder with unread chats.";
@@ -47,9 +47,9 @@ diff --git a/Telegram/SourceFiles/info/media/info_media_provider.cpp b/Telegram/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/media/info_media_provider.cpp
 +++ b/Telegram/SourceFiles/info/media/info_media_provider.cpp
-@@ -9,10 +9,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
- #include "apiwrap.h"
+@@ -18,10 +18,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_session.h"
+ #include "data/data_user.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/profile/entiny_timed_profile_media.h"
  #include "entiny/restrictions/entiny_restrictions.h"
@@ -59,9 +59,9 @@ index 0000000..0000000 100644
  #include <limits>
 +#include <vector>
  #include "entiny/spoilers/entiny_spoilers.h"
- #include "info/media/info_media_widget.h"
- #include "info/media/info_media_list_section.h"
-@@ -57,6 +60,10 @@ Provider::Provider(not_null<AbstractController*> controller)
+ #include "history/history.h"
+ #include "history/history_item.h"
+@@ -132,6 +135,10 @@ Provider::Provider(not_null<AbstractController*> controller)
  , _migrated(_controller->migrated())
  , _type(_controller->section().mediaType())
  , _slice(sliceKey(_universalAroundId)) {
@@ -72,12 +72,17 @@ index 0000000..0000000 100644
  	_controller->session().data().itemRemoved(
  	) | rpl::on_next([this](auto item) {
  		itemRemoved(item);
-@@ -205,7 +212,29 @@ bool Provider::isPossiblyMyPeerId(PeerId peerId) const {
- }
- 
- std::optional<int> Provider::fullCount() {
--	return _slice.fullCount();
-+	auto count = _slice.fullCount();
+@@ -287,10 +294,32 @@ std::optional<int> Provider::fullCount() {
+ 	if (clearing(_peer) && (!_migrated || clearing(_migrated))) {
+ 		return 0;
+ 	}
+-	const auto count = _slice.fullCount();
+-	return count
+-		? std::make_optional(std::max(0, *count - _hiddenCount))
++	const auto rawCount = _slice.fullCount();
++	auto count = rawCount
++		? std::make_optional(std::max(0, *rawCount - _hiddenCount))
+ 		: std::nullopt;
 +	if (!count
 +		|| (_type != Type::Photo
 +			&& _type != Type::Video
@@ -103,7 +108,7 @@ index 0000000..0000000 100644
  }
  
  void Provider::restart() {
-@@ -297,9 +326,32 @@ std::vector<ListSection> Provider::fillSections(
+@@ -384,9 +413,32 @@ std::vector<ListSection> Provider::fillSections(
  
  	auto result = std::vector<ListSection>();
  	auto section = ListSection(_type, sectionDelegate());
@@ -143,22 +148,22 @@ diff --git a/Telegram/SourceFiles/info/profile/info_profile_values.cpp b/Telegra
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/info/profile/info_profile_values.cpp
 +++ b/Telegram/SourceFiles/info/profile/info_profile_values.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "api/api_chat_participants.h"
- #include "apiwrap.h"
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/timer_rpl.h"
+ #include "chat_helpers/stickers_emoji_pack.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/profile/entiny_timed_profile_media.h"
- #include "info/profile/info_profile_phone_menu.h"
- #include "info/profile/info_profile_badge.h"
  #include "core/application.h"
-@@ -35,6 +36,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
+ #include "core/click_handler_types.h"
+ #include "countries/countries_instance.h"
+@@ -23,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "data/data_folder.h"
  #include "data/data_forum_topic.h"
- #include "data/data_session.h"
+ #include "data/data_peer_values.h"
 +#include "history/history_item.h"
  #include "data/data_premium_limits.h"
- #include "boxes/peers/edit_peer_permissions_box.h"
- #include "base/unixtime.h"
+ #include "data/data_saved_messages.h"
+ #include "data/data_saved_sublist.h"
 @@ -641,8 +643,30 @@ rpl::producer<int> SharedMediaCountValue(
  			type),
  		limit,

@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -411,6 +411,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -421,6 +421,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_unreleased" = "Unreleased";
  "lng_entiny_release_notes_empty" = "No release notes available";
  "lng_entiny_about" = "About";
@@ -27,12 +27,12 @@ diff --git a/Telegram/SourceFiles/boxes/about_box.cpp b/Telegram/SourceFiles/box
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/about_box.cpp
 +++ b/Telegram/SourceFiles/boxes/about_box.cpp
-@@ -30,35 +30,32 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -31,35 +31,32 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "styles/style_premium.h"
  #include "styles/style_settings.h"
  
--#include <QtGui/QGuiApplication>
 -#include <QtGui/QClipboard>
+-#include <QtGui/QGuiApplication>
 -
  namespace {
  
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
  		tr::marked);
  }
  
-@@ -83,35 +80,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
+@@ -84,35 +81,7 @@ void AboutBox(not_null<Ui::GenericBox*> box) {
  			st::boxRowPadding.right(),
  			st::boxRowPadding.bottom()));
  	version->setClickedCallback([=] {

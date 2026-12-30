@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1136,6 +1136,8 @@ PRIVATE
+@@ -1318,6 +1318,8 @@ PRIVATE
      entiny/deleted/entiny_archive_media.h
      entiny/chats/entiny_text_cleaner.cpp
      entiny/chats/entiny_text_cleaner.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -553,6 +553,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -563,6 +563,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_chat_actions" = "Chat actions";
  "lng_entiny_chats_profiles" = "Profiles";
  "lng_entiny_chats_no_previews" = "Don't attach link previews";
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
  "lng_entiny_translate_on_send" = "Translate on send";
  "lng_entiny_input_translate" = "Translate before sending";
  "lng_entiny_undo_translation" = "Undo translation";
-@@ -10612,4 +10619,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -11058,4 +11065,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_unread_chats_first" = "Keeps all unread chats above read chats, including muted ones.";
  "lng_entiny_desc_voice_enhance" = "Applies adaptive gain to boost quiet voice messages while recording.";
  "lng_entiny_desc_warn_link_mismatch" = "Warns before opening a link when the target domain, scheme or Telegram path differs from the visible link text.";
@@ -53,16 +53,16 @@ diff --git a/Telegram/SourceFiles/chat_helpers/message_field.cpp b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/chat_helpers/message_field.cpp
 +++ b/Telegram/SourceFiles/chat_helpers/message_field.cpp
-@@ -40,6 +40,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_user.h"
- #include "data/data_document.h"
- #include "data/stickers/data_custom_emoji.h"
+@@ -45,6 +45,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "ui/rect.h"
+ #include "ui/ui_utility.h"
+ #include "ui/vertical_list.h"
 +#include "entiny/chats/entiny_web_preview.h"
 +#include "entiny/config/entiny_config.h"
  #include "entiny/edits/entiny_local_edit.h"
- #include "chat_helpers/emoji_suggestions_widget.h"
- #include "history/view/controls/compose_controls_common.h"
-@@ -1717,11 +1719,23 @@ Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
+ #include "window/window_session_controller.h"
+ 
+@@ -1795,11 +1797,23 @@ Ui::InputField::MimeDataHook WrappedMessageFieldMimeHook(
  			if (action == Ui::InputField::MimeAction::Check) {
  				return true;
  			}
@@ -100,7 +100,7 @@ index 0000000..0000000 100644
  #include "history/history.h"
  #include "lang/lang_keys.h"
  #include "main/main_session.h"
-@@ -158,7 +159,7 @@ void WebpageResolver::request(const QString &link, bool force) {
+@@ -180,7 +181,7 @@ void WebpageResolver::request(const QString &link, bool force) {
  	_requestId = _api.request(
  		MTPmessages_GetWebPagePreview(
  			MTP_flags(0),
@@ -113,15 +113,15 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -37,6 +37,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -40,6 +40,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/chats/entiny_message_shot.h"
  #include "entiny/translate/entiny_translate_menu.h"
  #include "entiny/chats/entiny_text_cleaner.h"
 +#include "entiny/chats/entiny_web_preview.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
- #include "history/view/history_view_list_widget.h"
-@@ -1444,6 +1445,12 @@ void AddMessageActions(
+ #include "boxes/delete_messages_box.h"
+@@ -1447,6 +1448,12 @@ void AddMessageActions(
  	AddSaveRichHtmlAction(menu, request, list);
  	AddReportAction(menu, request, list);
  	AddBlockSenderAction(menu, request, list);

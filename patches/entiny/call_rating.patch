@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -466,6 +466,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -476,6 +476,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_silent_signup" = "Don't notify contacts on sign up";
  "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
  "lng_entiny_hide_business_bot" = "Business bot panel";
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
  #include "lang/lang_keys.h"
  #include "main/main_app_config.h"
  #include "main/main_session.h"
-@@ -895,7 +896,10 @@ bool Call::handleUpdate(const MTPPhoneCall &call) {
+@@ -953,7 +954,10 @@ bool Call::handleUpdate(const MTPPhoneCall &call) {
  				)).send();
  			}
  		}

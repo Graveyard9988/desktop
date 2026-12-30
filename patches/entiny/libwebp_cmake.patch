@@ -11,9 +11,9 @@ diff --git a/Telegram/build/prepare/prepare.py b/Telegram/build/prepare/prepare.
 index 0000000..0000000 100644
 --- a/Telegram/build/prepare/prepare.py
 +++ b/Telegram/build/prepare/prepare.py
-@@ -997,11 +997,15 @@ stage('libwebp', """
-     git clone -b v1.6.0 https://github.com/webmproject/libwebp.git
+@@ -1029,11 +1029,15 @@ depends:patches/libwebp.patch
      cd libwebp
+     git apply ../patches/libwebp.patch
  win:
 -    nmake /f Makefile.vc CFG=debug-static OBJDIR=out RTLIBCFG=static all
 -    nmake /f Makefile.vc CFG=release-static OBJDIR=out RTLIBCFG=static all

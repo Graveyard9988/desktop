@@ -4,15 +4,15 @@ Date: Fri, 27 Nov 2026 20:19:49 +0200
 Subject: add a hide clutter switch for trending emoji packs in the emoji panel. it is off by default.
 
 ---
- Telegram/Resources/langs/lang.strings                 |  1 +
- .../SourceFiles/chat_helpers/emoji_list_widget.cpp    | 11 +++++++++++
- 2 files changed, 12 insertions(+)
+ Telegram/Resources/langs/lang.strings                  |  1 +
+ .../SourceFiles/chat_helpers/emoji_list_widget.cpp     | 10 ++++++++++
+ 2 files changed, 11 insertions(+)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -512,6 +512,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -522,6 +522,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_reaction_text" = "You have not joined this group. Send the reaction?";
  "lng_entiny_hide_ai_button" = "AI button";
  "lng_entiny_hide_paid_reaction" = "Empty paid reaction button";
@@ -29,10 +29,10 @@ index 0000000..0000000 100644
  #include "chat_helpers/emoji_list_widget.h"
  
 +#include "entiny/config/entiny_config.h"
- #include "window/window_media_preview.h"
  #include "api/api_peer_photo.h"
  #include "apiwrap.h"
-@@ -1719,6 +1720,13 @@ object_ptr<TabbedSelector::InnerFooter> EmojiListWidget::createFooter() {
+ #include "base/unixtime.h"
+@@ -1724,6 +1725,12 @@ object_ptr<TabbedSelector::InnerFooter> EmojiListWidget::createFooter() {
  		showSet(setId);
  	}, _footer->lifetime());
  
@@ -42,11 +42,10 @@ index 0000000..0000000 100644
 +		refreshCustom();
 +		resizeToWidth(width());
 +	}, _footer->lifetime());
-+
- 	return result;
- }
- 
-@@ -3679,6 +3687,9 @@ void EmojiListWidget::refreshCustom() {
+ 	_footer->openSettingsRequests(
+ 	) | rpl::on_next([=] {
+ 		if (const auto window = _show->resolveWindow()) {
+@@ -3734,6 +3741,9 @@ void EmojiListWidget::refreshCustom() {
  		push(setId, true);
  	}
  	for (const auto setId : owner->stickers().featuredEmojiSetsOrder()) {

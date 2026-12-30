@@ -14,7 +14,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1258,6 +1258,8 @@ PRIVATE
+@@ -1440,6 +1440,8 @@ PRIVATE
      entiny/media/entiny_media_metadata.h
      entiny/media/entiny_round_video.cpp
      entiny/media/entiny_round_video.h
@@ -27,7 +27,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -10214,6 +10214,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10660,6 +10660,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_stop_song_autoplay_next" = "Stop after the current track";
  "lng_entiny_stop_voice_autoplay_next" = "Stop after the current voice or video message";
  "lng_entiny_disable_round_video_autoplay" = "Don't autoplay round videos in chat";
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
  "lng_entiny_keep_screen_on_recording" = "Keep screen on while recording";
  "lng_entiny_message_calculator" = "Calculator in messages";
  "lng_entiny_phone_country" = "Show country under visible phone numbers";
-@@ -10510,6 +10511,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10956,6 +10957,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_peek_view_once" = "Opening kept view-once media does not notify the sender. Turn this off and reopen it to mark as viewed.";
  "lng_entiny_desc_phone_country" = "Displays the country name under visible phone numbers when Telegram's data identifies it.";
  "lng_entiny_desc_pinned_return" = "After jumping to a pinned message, the down button returns you to where you were reading.";
@@ -47,15 +47,15 @@ diff --git a/Telegram/SourceFiles/data/data_document.cpp b/Telegram/SourceFiles/
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_document.cpp
 +++ b/Telegram/SourceFiles/data/data_document.cpp
-@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "data/data_document_resolver.h"
- #include "data/data_session.h"
+@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/abstract_box.h" // Ui::hideLayer().
+ #include "core/application.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/media/entiny_video_files.h"
  #include "entiny/saving/entiny_saving.h"
- #include "data/data_streaming.h"
- #include "data/data_document_media.h"
-@@ -1737,11 +1738,13 @@ bool DocumentData::useStreamingLoader() const {
+ #include "core/file_utilities.h"
+ #include "core/mime_type.h"
+@@ -1924,11 +1925,13 @@ bool DocumentData::useStreamingLoader() const {
  	return isAnimation()
  		|| isVideoFile()
  		|| isAudioFile()
@@ -75,15 +75,15 @@ diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/qt/qt_common_adapters.h"
- #include "base/timer_rpl.h"
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/delete_messages_box.h"
+ #include "boxes/moderate_messages_box.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/media/entiny_video_files.h"
  #include "entiny/ghost/entiny_ghost.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
-@@ -3601,7 +3602,8 @@ bool OverlayWidget::canShareAtTime() const {
+@@ -3681,7 +3682,8 @@ bool OverlayWidget::canShareAtTime() const {
  		&& media
  		&& _streamed
  		&& (_document == media->document())
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
  		&& !media->webpage();
  }
  
-@@ -3990,7 +3992,8 @@ auto OverlayWidget::sharedMediaType() const
+@@ -4108,7 +4110,8 @@ auto OverlayWidget::sharedMediaType() const
  		} else if (_document) {
  			if (_document->isGifv()) {
  				return Type::GIF;
@@ -103,7 +103,7 @@ index 0000000..0000000 100644
  				return Type::PhotoVideo;
  			}
  			return Type::File;
-@@ -4969,7 +4972,8 @@ void OverlayWidget::displayDocument(
+@@ -5147,7 +5150,8 @@ void OverlayWidget::displayDocument(
  			initSponsoredButton();
  			if (_documentMedia->canBePlayed()
  				&& initStreaming(startStreaming)) {
@@ -113,7 +113,7 @@ index 0000000..0000000 100644
  				_documentMedia->automaticLoad(fileOrigin(), _message);
  				initStreamingThumbnail();
  			} else if (_document->isTheme()) {
-@@ -5431,6 +5435,7 @@ bool OverlayWidget::createStreamingObjects() {
+@@ -5628,6 +5632,7 @@ bool OverlayWidget::createStreamingObjects() {
  		&& !video->isSilentVideo()
  		&& (_document->isAudioFile()
  			|| _document->isVideoFile()
@@ -121,7 +121,7 @@ index 0000000..0000000 100644
  			|| _document->isVoiceMessage()
  			|| _document->isVideoMessage());
  	if (streamingRequiresControls()) {
-@@ -5460,7 +5465,8 @@ void OverlayWidget::updatePowerSaveBlocker(
+@@ -5657,7 +5662,8 @@ void OverlayWidget::updatePowerSaveBlocker(
  	Expects(_streamed != nullptr);
  
  	const auto block = (_document != nullptr)
@@ -131,7 +131,7 @@ index 0000000..0000000 100644
  		&& !IsPausedOrPausing(state.state)
  		&& !IsStoppedOrStopping(state.state);
  
-@@ -8722,7 +8728,9 @@ void OverlayWidget::updateOver(QPoint pos) {
+@@ -9023,7 +9029,9 @@ void OverlayWidget::updateOver(QPoint pos) {
  			updateOverState(Over::Video);
  		} else if (_streamed
  			&& _document

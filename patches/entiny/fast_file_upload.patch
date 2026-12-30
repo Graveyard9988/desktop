@@ -12,7 +12,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9820,3 +9820,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10266,3 +10266,4 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_sleep_timer_track" = "Stop at the end of this track";
  "lng_entiny_sleep_timer_off" = "Turn off sleep timer";
  "lng_entiny_voice_enhance" = "Boost quiet voice recordings";
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
  
  #include "api/api_editing.h"
  #include "api/api_send_progress.h"
-@@ -40,6 +41,11 @@ namespace {
+@@ -41,6 +42,11 @@ namespace {
  // max 1mb uploaded at the same time in each session
  constexpr auto kMaxUploadPerSession = 1024 * 1024;
  
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  constexpr auto kDocumentMaxPartsCountDefault = 4000;
  
  // 32kb for tiny document ( < 1mb )
-@@ -820,7 +826,7 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -805,7 +811,7 @@ auto Uploader::sendDocPart(not_null<Entry*> entry, uchar dcIndex)
  	const auto itemId = entry->itemId;
  	const auto alreadySent = _sentPerDcIndex[dcIndex];
  	const auto willProbablyBeSent = entry->docPartSize;
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
  		return SendResult::DcIndexFull;
  	}
  
-@@ -866,7 +872,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
+@@ -849,7 +855,7 @@ auto Uploader::sendSlicedPart(not_null<Entry*> entry, uchar dcIndex)
  	const auto itemId = entry->itemId;
  	const auto alreadySent = _sentPerDcIndex[dcIndex];
  	const auto willBeSent = entry->parts->at(entry->partsSent).size();
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
  		return SendResult::DcIndexFull;
  	}
  
-@@ -927,7 +933,9 @@ void Uploader::maybeSend() {
+@@ -909,7 +915,9 @@ void Uploader::maybeSend() {
  	if (usedDcIndices.empty()) {
  		_nextTimer.cancel();
  	} else {

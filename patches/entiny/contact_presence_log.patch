@@ -15,7 +15,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1072,6 +1072,8 @@ PRIVATE
+@@ -1254,6 +1254,8 @@ PRIVATE
      entiny/profile/entiny_local_names.h
      entiny/profile/entiny_contact_changes.cpp
      entiny/profile/entiny_contact_changes.h
@@ -28,7 +28,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -9895,3 +9895,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10341,3 +10341,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_regex_limits" = "Use up to 8 rules of at most 256 characters each.";
  "lng_entiny_translation_in_progress" = "A translation is already in progress";
  "lng_entiny_keep_removed_chat_media" = "Keep cached attachments from removed chats";
@@ -51,8 +51,8 @@ index 0000000..0000000 100644
 +#include "entiny/profile/entiny_contact_presence.h"
  #include "entiny/chats/entiny_message_details.h"
  
- #include "api/api_authorizations.h"
-@@ -2229,6 +2230,11 @@ void Updates::feedUpdate(const MTPUpdate &update) {
+ #include "api/api_agent_providers.h"
+@@ -2375,6 +2376,11 @@ void Updates::feedUpdate(const MTPUpdate &update) {
  	case mtpc_updateUserStatus: {
  		const auto &d = update.c_updateUserStatus();
  		if (const auto user = session().data().userLoaded(d.vuser_id())) {
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
 +#include "entiny/profile/entiny_contact_presence.h"
  #include "entiny/deleted/entiny_archive.h"
  
- #include "apiwrap.h"
+ #include "api/api_peer_colors.h"
 @@ -195,6 +196,7 @@ Session::Session(
  	Expects(_settings != nullptr);
  	::Entiny::Archive::WatchRecent(this);
@@ -95,8 +95,8 @@ index 0000000..0000000 100644
 +#include "entiny/profile/entiny_contact_presence.h"
  #include "entiny/chats/entiny_text_cleaner.h"
  
- #include "base/call_delayed.h"
-@@ -2112,6 +2113,7 @@ void Filler::fillHistoryActions() {
+ #include "api/api_blocked_peers.h"
+@@ -2157,6 +2158,7 @@ void Filler::fillHistoryActions() {
  void Filler::fillProfileActions() {
  	::Entiny::LocalNames::AddAction(_controller, _peer, _addAction);
  	::Entiny::ContactChanges::AddAction(_controller, _peer, _addAction);

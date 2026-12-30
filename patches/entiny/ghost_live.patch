@@ -4,19 +4,19 @@ Date: Tue, 29 Dec 2026 11:29:11 +0200
 Subject: handle anonymous live stream joins.
 
 ---
- Telegram/Resources/langs/lang.strings         | 19 ++++++-
- Telegram/SourceFiles/calls/calls_instance.cpp | 25 ++++++++-
- .../calls/group/calls_choose_join_as.cpp      | 56 ++++++++++++++++++-
- .../calls/group/calls_group_call.cpp          | 11 ++++
- .../calls/group/calls_group_call.h            |  3 +
- .../media/view/media_view_overlay_widget.cpp  | 15 +++++
- 6 files changed, 122 insertions(+), 7 deletions(-)
+ Telegram/Resources/langs/lang.strings         | 19 ++++++++++-
+ Telegram/SourceFiles/calls/calls_instance.cpp | 25 +++++++++++++--
+ .../calls/group/calls_choose_join_as.cpp      | 32 ++++++++++++++++++-
+ .../calls/group/calls_group_call.cpp          | 11 +++++++
+ .../calls/group/calls_group_call.h            |  3 ++
+ .../media/view/media_view_overlay_widget.cpp  | 15 +++++++++
+ 6 files changed, 100 insertions(+), 5 deletions(-)
 
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -564,6 +564,21 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -574,6 +574,21 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_confirm_gif_text" = "Send this GIF?";
  "lng_entiny_ghost_silent" = "Send messages without sound";
  "lng_entiny_ghost_schedule_send" = "Send as scheduled";
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  "lng_entiny_silent_signup" = "Don't notify contacts on sign up";
  "lng_entiny_hide_proxy_sponsor" = "Proxy sponsor chat and stories";
  "lng_entiny_hide_business_bot" = "Business bot panel";
-@@ -10232,7 +10247,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10678,7 +10693,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_free_translation" = "Translate entire chats without a Telegram Premium subscription.";
  "lng_entiny_desc_gallery_round_video" = "Sends a single video from the gallery as a round video message, cropped to a square and limited to one minute.";
  "lng_entiny_desc_ghost_chat_indicators" = "Shows an indicator in the chat list and chat header whenever Ghost Mode affects a chat.";
@@ -53,15 +53,15 @@ diff --git a/Telegram/SourceFiles/calls/calls_instance.cpp b/Telegram/SourceFile
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/calls_instance.cpp
 +++ b/Telegram/SourceFiles/calls/calls_instance.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
- #include "calls/calls_instance.h"
- 
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/platform/base_platform_info.h"
+ #include "base/unixtime.h"
+ #include "boxes/abstract_box.h" // Ui::show().
 +#include "entiny/ghost/entiny_ghost.h"
- #include "calls/calls_call.h"
- #include "calls/group/calls_group_common.h"
  #include "calls/group/calls_choose_join_as.h"
-@@ -244,9 +245,27 @@ void Instance::startOrJoinGroupCall(
+ #include "calls/group/calls_group_call.h"
+ #include "calls/group/calls_group_call.h"
+@@ -327,9 +328,27 @@ void Instance::startOrJoinGroupCall(
  			if (call) {
  				info.rtmp = call->rtmp();
  			}
@@ -89,54 +89,22 @@ index 0000000..0000000 100644
 +				return;
 +			}
 +			join(std::move(info));
- 		});
- 	});
- }
+ 		};
+ 		_chooseJoinAs->start(peer, context, show, done);
+ 	};
 diff --git a/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp b/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
 +++ b/Telegram/SourceFiles/calls/group/calls_choose_join_as.cpp
-@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "calls/group/calls_choose_join_as.h"
- 
+@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/unixtime.h"
+ #include "boxes/peer_list_box.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "calls/group/calls_group_common.h"
  #include "calls/group/calls_group_menu.h"
- #include "data/data_peer.h"
-@@ -388,9 +389,29 @@ void ChooseJoinAsProcess::requestList() {
- 		};
- 		if (_request->context == Context::CreateScheduled) {
- 			showScheduleBox(std::move(info));
--		} else {
--			finish(std::move(info));
-+			return;
-+		}
-+		const auto joinContext = (_request->context == Context::Join)
-+			|| (_request->context == Context::JoinWithConfirm);
-+		if (joinContext && ::Entiny::Ghost::HidesLive(_request->peer)) {
-+			const auto self = info.joinAs;
-+			const auto guard = base::make_weak(&_request->guard);
-+			if (::Entiny::Ghost::HandleGroupCallJoin(
-+					_request->peer,
-+					{},
-+					_request->show,
-+					::Entiny::Ghost::LiveJoinRejected(_request->peer),
-+					crl::guard(guard, [=](not_null<PeerData*> as) {
-+						auto next = info;
-+						next.joinAs = as;
-+						finish(std::move(next));
-+					}),
-+					crl::guard(guard, [=] { _request = nullptr; }))) {
-+				return;
-+			}
-+			info.joinAs = self;
- 		}
-+		finish(std::move(info));
- 	}).send();
- }
- 
-@@ -436,6 +457,33 @@ void ChooseJoinAsProcess::processList(
+ #include "data/data_channel.h"
+@@ -464,6 +465,33 @@ void ChooseJoinAsProcess::processList(
  			: list.front();
  	}();
  	info.possibleJoinAs = std::move(list);
@@ -170,7 +138,7 @@ index 0000000..0000000 100644
  
  	if (_request->context == Context::CreateScheduled) {
  		showScheduleBox(std::move(info));
-@@ -451,10 +499,12 @@ void ChooseJoinAsProcess::processList(
+@@ -479,10 +507,12 @@ void ChooseJoinAsProcess::processList(
  		&& (peer->groupCall() != nullptr);
  
  	const auto askIdentity = ::Entiny::Config::AskVoiceChatIdentity.current()
@@ -188,16 +156,16 @@ diff --git a/Telegram/SourceFiles/calls/group/calls_group_call.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/group/calls_group_call.cpp
 +++ b/Telegram/SourceFiles/calls/group/calls_group_call.cpp
-@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- */
+@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "calls/group/calls_group_call.h"
  
+ #include "api/api_filter_updates.h"
 +#include "entiny/ghost/entiny_ghost.h"
- #include "calls/group/calls_group_common.h"
- #include "calls/group/calls_group_messages.h"
- #include "calls/calls_instance.h"
-@@ -1878,6 +1879,16 @@ void GroupCall::joinFail(const QString &error) {
- 		rejoin();
+ #include "api/api_send_progress.h"
+ #include "api/api_updates.h"
+ #include "apiwrap.h"
+@@ -1843,6 +1844,16 @@ void GroupCall::joinFail(const QString &error) {
+ 		checkNextJoinAction();
  		return;
  	}
 +	if (error == u"JOIN_AS_PEER_INVALID"_q
@@ -217,7 +185,7 @@ diff --git a/Telegram/SourceFiles/calls/group/calls_group_call.h b/Telegram/Sour
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/calls/group/calls_group_call.h
 +++ b/Telegram/SourceFiles/calls/group/calls_group_call.h
-@@ -243,6 +243,9 @@ public:
+@@ -253,6 +253,9 @@ public:
  	[[nodiscard]] not_null<PeerData*> joinAs() const {
  		return _joinAs.current();
  	}
@@ -231,15 +199,15 @@ diff --git a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp b/Tel
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
 +++ b/Telegram/SourceFiles/media/view/media_view_overlay_widget.cpp
-@@ -15,6 +15,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- #include "base/qt/qt_common_adapters.h"
- #include "base/timer_rpl.h"
+@@ -25,6 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "boxes/delete_messages_box.h"
+ #include "boxes/moderate_messages_box.h"
  #include "entiny/config/entiny_config.h"
 +#include "entiny/ghost/entiny_ghost.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
  #include "entiny/spoilers/entiny_spoilers.h"
-@@ -5075,6 +5076,20 @@ void OverlayWidget::displayDocument(
+@@ -5255,6 +5256,20 @@ void OverlayWidget::displayDocument(
  void OverlayWidget::displayVideoStream(
  		const std::shared_ptr<Data::GroupCall> &call,
  		anim::activation activation) {

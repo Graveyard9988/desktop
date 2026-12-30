@@ -17,7 +17,7 @@ diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -1150,6 +1150,8 @@ PRIVATE
+@@ -1332,6 +1332,8 @@ PRIVATE
      entiny/chats/entiny_input_actions.h
      entiny/chats/entiny_message_details.cpp
      entiny/chats/entiny_message_details.h
@@ -30,7 +30,7 @@ diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/la
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
 +++ b/Telegram/Resources/langs/lang.strings
-@@ -677,6 +677,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -687,6 +687,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_local_folders" = "Local folders";
  "lng_entiny_local_folders_info" = "Create folders beyond Telegram's limit. Extra folders stay on this device.";
  "lng_entiny_local_folders_manage" = "Manage local folders";
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
  "lng_entiny_conversion_progress" = "Conversion progress";
  "lng_entiny_conversion_progress_value" = "{percent}%";
  "lng_entiny_hide_hashtags" = "Hashtag suggestions";
-@@ -10201,6 +10206,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -10647,6 +10652,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  "lng_entiny_desc_crash_report" = "Show a window with the crash log to copy or open after an unexpected exit.";
  "lng_entiny_desc_crash_restart" = "Automatically restart the app if it closes unexpectedly.";
  "lng_entiny_desc_create_supergroup" = "Creates new groups immediately as supergroups instead of basic groups.";
@@ -54,15 +54,15 @@ diff --git a/Telegram/SourceFiles/core/click_handler_types.cpp b/Telegram/Source
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/core/click_handler_types.cpp
 +++ b/Telegram/SourceFiles/core/click_handler_types.cpp
-@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
- 
+@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "base/random.h"
  #include "base/unixtime.h"
  #include "entiny/chats/entiny_chats.h"
 +#include "entiny/chats/entiny_currency_lens.h"
  #include "entiny/confirm/entiny_confirm.h"
  #include "entiny/links/entiny_link_mismatch.h"
- #include "lang/lang_keys.h"
-@@ -53,6 +54,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ #include "chat_helpers/bot_command.h"
+@@ -57,6 +58,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  
  #include <QtCore/QDateTime>
  #include <QtCore/QLocale>
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
  
  namespace {
  
-@@ -533,6 +536,25 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
+@@ -538,6 +541,25 @@ void HiddenUrlClickHandler::Open(QString url, QVariant context) {
  		return;
  	}
  
@@ -101,15 +101,15 @@ diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/So
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
 +++ b/Telegram/SourceFiles/history/history_inner_widget.cpp
-@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -69,6 +69,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/chats/entiny_bookmarks.h"
 +#include "entiny/chats/entiny_currency_lens.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
- #include "history/history_item_helpers.h"
-@@ -3986,6 +3987,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
+ #include "history/view/controls/history_view_draft_options.h"
+@@ -4029,6 +4030,10 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
  			_menu.get(),
  			_controller,
  			_dragStateItem);
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/reactions/entiny_local_reactions.h"
  
-@@ -4303,7 +4304,9 @@ TextWithEntities HistoryItem::translatedTextWithLocalEntities() const {
+@@ -4379,7 +4380,9 @@ TextWithEntities HistoryItem::translatedTextWithLocalEntities() const {
  		}
  	}
  
@@ -147,7 +147,7 @@ diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/T
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 +++ b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
-@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+@@ -34,6 +34,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  #include "entiny/restrictions/entiny_protected_quote.h"
  #include "entiny/restrictions/entiny_media_resend.h"
  #include "entiny/chats/entiny_bookmarks.h"
@@ -155,7 +155,7 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_text_cleaner.h"
  #include "entiny/restrictions/entiny_restrictions.h"
  #include "entiny/saving/entiny_saving.h"
-@@ -2022,6 +2023,10 @@ void FillContextMenuItems(
+@@ -2119,6 +2120,10 @@ void FillContextMenuItems(
  			result,
  			list->controller(),
  			request.item);
@@ -165,7 +165,7 @@ index 0000000..0000000 100644
 +			request.item);
  	}
  
- 	const auto wasAmount = result->actions().size();
+ 	const auto wasAmount = result->items().size();
 diff --git a/Telegram/SourceFiles/main/main_session.cpp b/Telegram/SourceFiles/main/main_session.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/main/main_session.cpp
