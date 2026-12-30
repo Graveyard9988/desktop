@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "चैनल पोस्ट और अग्रेषित संदेशों के आगे का गोल बटन क्या करता है।";
 "lng_entiny_forward_no_quote" = "नहीं-उद्धरण आगे";
 "lng_entiny_select_all" = "सभी का चयन करें";
-"lng_entiny_shared_media_range" = "साझा मीडिया में एक श्रेणी का चयन करें";
+"lng_entiny_shared_media_range" = "चैट, विषयों और साझा मीडिया में एक श्रेणी चुनें";
 "lng_entiny_select_between" = "के बीच आइटम का चयन करें";
 "lng_entiny_no_forward_selection_cap" = "चैट और साझा मीडिया में संदेश चयन सीमा हटाएँ";
 "lng_entiny_many_accounts_title" = "अनेक खाते";

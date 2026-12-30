@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "کاری که دکمه گرد در کنار پست‌های کانال و پیام‌های فوروارد شده انجام می‌دهد.";
 "lng_entiny_forward_no_quote" = "بدون نقل قول به جلو";
 "lng_entiny_select_all" = "همه را انتخاب کنید";
-"lng_entiny_shared_media_range" = "انتخاب بازه در رسانه‌های مشترک";
+"lng_entiny_shared_media_range" = "انتخاب بازه در گفت‌وگوها، موضوع‌ها و رسانه‌های مشترک";
 "lng_entiny_select_between" = "انتخاب موارد بین دو انتخاب";
 "lng_entiny_no_forward_selection_cap" = "محدودیت انتخاب پیام را در چت‌ها و رسانه‌های مشترک حذف کنید";
 "lng_entiny_many_accounts_title" = "حساب‌های زیادی";
@@ -1152,9 +1152,9 @@
 "lng_entiny_desc_zalgo_filter" = "علامت‌های روی هم در پیام‌ها، نام‌ها، پیش‌نمایش‌ها و اعلان‌ها را بدون تغییر متن اصلی محدود می‌کند.";
 "lng_entiny_copy_markdown" = "کپی به‌صورت Markdown";
 "lng_entiny_multi_stash" = "نگهداری چند پیش‌نویس در حافظه";
-"lng_entiny_desc_multi_stash" = "Ctrl+S حداکثر سه پیش‌نویس را با پیوست‌ها در هر چت یا موضوع تا زمان خروج ذخیره می‌کند. برای انتخاب پیش نویس، روی دکمه ذخیره کلیک راست کنید.";
+"lng_entiny_desc_multi_stash" = "با Ctrl+S در هر گفت‌وگو یا موضوع تا سه پیش‌نویس همراه با پیوست‌ها را تا زمان خروج از برنامه نگه دارید. برای انتخاب پیش‌نویس روی دکمهٔ بازیابی راست‌کلیک کنید.";
 "lng_entiny_stash_full" = "سه پیش‌نویس قبلاً ذخیره شده است. ابتدا یکی را بازیابی یا حذف کنید.";
-"lng_entiny_stash_busy" = "بازیابی در یک فیلد پیام خالی";
+"lng_entiny_stash_busy" = "برای بازیابی پیش‌نویس، ابتدا کادر پیام را خالی کنید.";
 "lng_entiny_voice_effects" = "افکت‌های پیام صوتی";
 "lng_entiny_voice_original" = "صدای اصلی";
 "lng_entiny_voice_echo" = "پژواک";
@@ -1162,6 +1162,6 @@
 "lng_entiny_voice_radio" = "رادیو";
 "lng_entiny_voice_tremolo" = "لرزش صدا";
 "lng_entiny_voice_working" = "در حال پردازش پیام صوتی…";
-"lng_entiny_voice_failed" = "جلوه در دسترس نیست. صوت قبلی حفظ شد.";
+"lng_entiny_voice_failed" = "افکت اعمال نشد. صدای قبلی حفظ شد.";
 "lng_entiny_voice_hint" = "برای انتخاب افکت صدا روی پخش راست‌کلیک کنید";
-"lng_entiny_voice_effects_about" = "پیش نمایش قبل از ارسال برای انتخاب افکت یا بازیابی نسخه اصلی، روی Play کلیک راست کنید. از سرگیری ضبط باعث بازنشانی اثر می‌شود.";
+"lng_entiny_voice_effects_about" = "پیش از ارسال، پیام صوتی را گوش کنید. برای انتخاب افکت یا بازگرداندن صدای اصلی، روی پخش راست‌کلیک کنید. با ادامهٔ ضبط، افکت حذف می‌شود.";

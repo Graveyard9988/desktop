@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "Арна жазбалары мен қайта жіберілген хабарлардың жанындағы дөңгелек түйме не істейді.";
 "lng_entiny_forward_no_quote" = "Дәйексөз жоқ";
 "lng_entiny_select_all" = "Барлығын таңдаңыз";
-"lng_entiny_shared_media_range" = "Ортақ медиадағы ауқымды таңдаңыз";
+"lng_entiny_shared_media_range" = "Чаттарда, тақырыптарда және ортақ медиада аралықты таңдау";
 "lng_entiny_select_between" = "арасында элементтерді таңдаңыз";
 "lng_entiny_no_forward_selection_cap" = "Чаттарда және ортақ медиада хабарды таңдау шегін алып тастаңыз";
 "lng_entiny_many_accounts_title" = "Көптеген аккаунттар";

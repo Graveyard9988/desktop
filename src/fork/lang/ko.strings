@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "채널 게시물 및 전달된 메시지 옆에 있는 둥근 버튼의 기능입니다.";
 "lng_entiny_forward_no_quote" = "호가 없는 전달";
 "lng_entiny_select_all" = "모두 선택";
-"lng_entiny_shared_media_range" = "공유 미디어에서 범위 선택";
+"lng_entiny_shared_media_range" = "채팅, 주제 및 공유 미디어에서 범위 선택";
 "lng_entiny_select_between" = "다음 사이의 항목을 선택하세요.";
 "lng_entiny_no_forward_selection_cap" = "채팅 및 공유 미디어에서 메시지 선택 제한 제거";
 "lng_entiny_many_accounts_title" = "많은 계정";

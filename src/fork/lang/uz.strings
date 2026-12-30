@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "Kanal xabarlari va yo'naltirilgan xabarlar yonidagi dumaloq tugma nima qiladi.";
 "lng_entiny_forward_no_quote" = "Iqtibossiz";
 "lng_entiny_select_all" = "Hammasini tanlang";
-"lng_entiny_shared_media_range" = "Umumiy mediada diapazonni tanlang";
+"lng_entiny_shared_media_range" = "Chatlar, mavzular va umumiy mediada oraliqni tanlash";
 "lng_entiny_select_between" = "Orasida elementlarni tanlang";
 "lng_entiny_no_forward_selection_cap" = "Chatlarda va umumiy mediada xabarlarni tanlash chegarasini olib tashlang";
 "lng_entiny_many_accounts_title" = "Ko'p hisoblar";

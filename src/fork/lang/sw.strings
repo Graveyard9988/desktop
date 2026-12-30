@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "Kitufe cha kuzunguka kilicho karibu na machapisho ya kituo na ujumbe unaotumwa hufanya nini.";
 "lng_entiny_forward_no_quote" = "Hakuna-Quote mbele";
 "lng_entiny_select_all" = "Chagua zote";
-"lng_entiny_shared_media_range" = "Chagua masafa katika midia iliyoshirikiwa";
+"lng_entiny_shared_media_range" = "Chagua masafa katika gumzo, mada na midia iliyoshirikiwa";
 "lng_entiny_select_between" = "Chagua vitu kati ya";
 "lng_entiny_no_forward_selection_cap" = "Ondoa kikomo cha uteuzi wa ujumbe katika gumzo na midia iliyoshirikiwa";
 "lng_entiny_many_accounts_title" = "Akaunti nyingi";

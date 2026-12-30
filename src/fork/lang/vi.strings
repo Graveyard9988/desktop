@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "Nút tròn bên cạnh các bài đăng trên kênh và các tin nhắn được chuyển tiếp có tác dụng gì.";
 "lng_entiny_forward_no_quote" = "Không có trích dẫn chuyển tiếp";
 "lng_entiny_select_all" = "Chọn tất cả";
-"lng_entiny_shared_media_range" = "Chọn một phạm vi trong phương tiện được chia sẻ";
+"lng_entiny_shared_media_range" = "Chọn một khoảng trong cuộc trò chuyện, chủ đề và phương tiện được chia sẻ";
 "lng_entiny_select_between" = "Chọn các mục giữa";
 "lng_entiny_no_forward_selection_cap" = "Loại bỏ giới hạn lựa chọn tin nhắn trong cuộc trò chuyện và phương tiện chia sẻ";
 "lng_entiny_many_accounts_title" = "Nhiều tài khoản";

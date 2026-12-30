@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "চ্যানেল পোস্ট এবং ফরোয়ার্ড করা বার্তাগুলির পাশে বৃত্তাকার বোতামটি কী করে।";
 "lng_entiny_forward_no_quote" = "না-উদ্ধৃতি এগিয়ে";
 "lng_entiny_select_all" = "সব নির্বাচন করুন";
-"lng_entiny_shared_media_range" = "ভাগ করা মিডিয়াতে একটি পরিসর নির্বাচন করুন৷";
+"lng_entiny_shared_media_range" = "চ্যাট, বিষয় ও শেয়ার করা মিডিয়ায় একটি পরিসর নির্বাচন করুন";
 "lng_entiny_select_between" = "এর মধ্যে আইটেম নির্বাচন করুন";
 "lng_entiny_no_forward_selection_cap" = "চ্যাট এবং শেয়ার করা মিডিয়াতে বার্তা নির্বাচনের সীমা সরান";
 "lng_entiny_many_accounts_title" = "অনেক অ্যাকাউন্ট";

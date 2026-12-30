@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "च्यानल पोष्टहरू र फर्वार्ड गरिएका सन्देशहरूको छेउमा रहेको राउन्ड बटनले के गर्छ।";
 "lng_entiny_forward_no_quote" = "नो-कोट अगाडि";
 "lng_entiny_select_all" = "सबै चयन गर्नुहोस्";
-"lng_entiny_shared_media_range" = "साझा मिडियामा दायरा चयन गर्नुहोस्";
+"lng_entiny_shared_media_range" = "च्याट, विषय र साझा मिडियामा दायरा चयन गर्नुहोस्";
 "lng_entiny_select_between" = "बीच वस्तुहरू चयन गर्नुहोस्";
 "lng_entiny_no_forward_selection_cap" = "च्याट र साझा मिडियामा सन्देश चयन सीमा हटाउनुहोस्";
 "lng_entiny_many_accounts_title" = "धेरै खाताहरू";

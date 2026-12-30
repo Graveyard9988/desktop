@@ -475,7 +475,7 @@
 "lng_entiny_side_button_action_info" = "Kanal gönderilerinin ve iletilen mesajların yanındaki yuvarlak düğme ne işe yarar?";
 "lng_entiny_forward_no_quote" = "Alıntı Yok ileri";
 "lng_entiny_select_all" = "Tümünü seç";
-"lng_entiny_shared_media_range" = "Paylaşılan medyada bir aralık seçin";
+"lng_entiny_shared_media_range" = "Sohbetlerde, konularda ve paylaşılan medyada aralık seç";
 "lng_entiny_select_between" = "Aradaki öğeleri seç";
 "lng_entiny_no_forward_selection_cap" = "Sohbetlerde ve paylaşılan medyada mesaj seçimi sınırını kaldırın";
 "lng_entiny_many_accounts_title" = "Birçok hesap";
