@@ -2,7 +2,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const languages = ['uk', 'ru'];
+const additions = [
+	'ar', 'bn', 'ckb', 'fa', 'fil', 'hi', 'ja', 'kk', 'ko',
+	'ne', 'ps', 'sw', 'tg', 'tk', 'tr', 'ur', 'uz', 'vi',
+];
+const languages = ['uk', 'ru', ...additions];
+
+// These optional strings belong to desktop PRs #5, #7 and #8.
+// Once present in English they go through the normal checks above the unknown-key check.
+const companionKeys = new Set([
+	'lng_entiny_copy_markdown',
+	'lng_entiny_multi_stash',
+	'lng_entiny_desc_multi_stash',
+	'lng_entiny_stash_full',
+	'lng_entiny_stash_busy',
+	'lng_entiny_voice_effects',
+	'lng_entiny_voice_original',
+	'lng_entiny_voice_echo',
+	'lng_entiny_voice_robot',
+	'lng_entiny_voice_radio',
+	'lng_entiny_voice_tremolo',
+	'lng_entiny_voice_working',
+	'lng_entiny_voice_failed',
+	'lng_entiny_voice_hint',
+	'lng_entiny_voice_effects_about',
+]);
 
 function read(file) {
 	const keys = new Map();
@@ -37,7 +61,14 @@ for (const language of languages) {
 		}
 	}
 	for (const key of translated.keys()) {
-		if (!source.has(key)) {
+		if (source.has(key)) {
+			continue;
+		}
+		if (additions.includes(language) && companionKeys.has(key)) {
+			if (!translated.get(key).trim() || tags(translated.get(key))) {
+				errors.push(`${language}: invalid companion string ${key}`);
+			}
+		} else {
 			errors.push(`${language}: unknown ${key}`);
 		}
 	}
