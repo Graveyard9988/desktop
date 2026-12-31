@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:01:02 +0200
-Subject: add a hide clutter switch that skips the rating prompt shown after a call. it is off by default.
-
----
- Telegram/Resources/langs/lang.strings     | 1 +
- Telegram/SourceFiles/calls/calls_call.cpp | 6 +++++-
- 2 files changed, 6 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

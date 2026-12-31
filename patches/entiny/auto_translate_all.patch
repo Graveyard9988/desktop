@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:37 +0200
-Subject: automatically translate incoming chats.
-
----
- Telegram/Resources/langs/lang.strings             |  2 ++
- Telegram/SourceFiles/history/history.cpp          | 15 +++++++++++++++
- .../view/history_view_translate_tracker.cpp       |  6 ++++++
- 3 files changed, 23 insertions(+)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
@@ -72,8 +61,8 @@ index 0000000..0000000 100644
  	}, _lifetime);
 +	::Entiny::Config::AutoTranslateAll.changes(
 +	) | rpl::on_next([=] {
-+		if (_trackingLanguage.current()) {
-+			checkRecognized();
++		if (_tracking.current() != Tracking::None) {
++			checkRecognized({});
 +		}
 +	}, _lifetime);
  }

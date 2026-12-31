@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:39:56 +0200
-Subject: adds a switch that hides verification icons given by third party organizations, the official verified check stays.
-
----
- Telegram/Resources/langs/lang.strings                 | 1 +
- Telegram/SourceFiles/boxes/peers/verify_peers_box.cpp | 9 ++++++++-
- Telegram/SourceFiles/data/data_peer.cpp               | 4 ++++
- 3 files changed, 13 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

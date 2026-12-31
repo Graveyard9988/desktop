@@ -1,19 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Dec 2026 15:37:01 +0200
-Subject: append typed text to the previous own message through an edit, with a send separately menu item
-
----
- Telegram/SourceFiles/api/api_common.h                      | 2 ++
- Telegram/SourceFiles/apiwrap.cpp                           | 5 +++++
- Telegram/SourceFiles/history/history_item.h                | 6 ++++++
- Telegram/SourceFiles/history/history_widget.cpp            | 7 +++++++
- .../view/controls/history_view_compose_controls.cpp        | 4 ++++
- .../SourceFiles/history/view/history_view_chat_section.cpp | 4 ++++
- Telegram/SourceFiles/menu/menu_send.cpp                    | 5 +++++
- Telegram/SourceFiles/menu/menu_send_details.h              | 1 +
- 8 files changed, 34 insertions(+)
-
 diff --git a/Telegram/SourceFiles/api/api_common.h b/Telegram/SourceFiles/api/api_common.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/api/api_common.h

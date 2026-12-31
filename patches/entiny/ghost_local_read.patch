@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:14 +0200
-Subject: preserve local read state.
-
----
- Telegram/Resources/langs/lang.strings            |  2 ++
- Telegram/SourceFiles/data/data_forum_topic.cpp   |  2 ++
- Telegram/SourceFiles/data/data_histories.cpp     | 11 ++++++++++-
- Telegram/SourceFiles/data/data_replies_list.cpp  | 13 +++++++++++++
- Telegram/SourceFiles/data/data_saved_sublist.cpp |  5 +++++
- Telegram/SourceFiles/history/history.cpp         |  4 ++++
- 6 files changed, 36 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

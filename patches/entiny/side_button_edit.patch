@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 02:57:18 +0200
-Subject: add the edit action to the post side button.
-
----
- Telegram/SourceFiles/mainwidget.cpp | 8 ++++++++
- Telegram/SourceFiles/mainwidget.h   | 1 +
- 2 files changed, 9 insertions(+)
-
 diff --git a/Telegram/SourceFiles/mainwidget.cpp b/Telegram/SourceFiles/mainwidget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mainwidget.cpp

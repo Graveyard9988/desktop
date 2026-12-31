@@ -1,21 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 14:41:45 +0200
-Subject: add an AMOLED theme in place of the green night theme, make it the default on a new install, make the classic theme red and fix swapped radio colours on the theme cards
-
----
- .../Resources/entiny-amoled.tdesktop-theme    | Bin 0 -> 17324 bytes
- Telegram/Resources/langs/lang.strings         |   1 +
- Telegram/Resources/qrc/telegram/telegram.qrc  |   1 +
- Telegram/SourceFiles/core/application.cpp     |   5 +
- Telegram/SourceFiles/data/data_wall_paper.cpp |   8 +-
- Telegram/SourceFiles/storage/localstorage.cpp |   8 ++
- Telegram/SourceFiles/storage/localstorage.h   |   1 +
- .../window/themes/window_theme.cpp            |  12 ++-
- .../window/themes/window_themes_embedded.cpp  | 100 ++++++++----------
- 9 files changed, 78 insertions(+), 58 deletions(-)
- create mode 100644 Telegram/Resources/entiny-amoled.tdesktop-theme
-
 diff --git a/Telegram/Resources/entiny-amoled.tdesktop-theme b/Telegram/Resources/entiny-amoled.tdesktop-theme
 new file mode 100644
 index 0000000000000000000000000000000000000000..fe141aa6e677cbbaf60d743f9ee64c6cbab6c1c7

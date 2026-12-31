@@ -1,22 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 14:03:13 +0200
-Subject: add a ghost mode settings page with switches for read receipts, played voice messages, story and post views, typing and online status, all off by default
-
----
- Telegram/CMakeLists.txt                              |  6 ++++++
- Telegram/Resources/langs/lang.strings                |  9 +++++++++
- Telegram/SourceFiles/api/api_send_progress.cpp       |  8 +++++++-
- Telegram/SourceFiles/api/api_updates.cpp             | 12 ++++++++++--
- Telegram/SourceFiles/api/api_views.cpp               |  5 ++++-
- Telegram/SourceFiles/apiwrap.cpp                     |  9 +++++++--
- .../SourceFiles/chat_helpers/emoji_interactions.cpp  |  8 ++++++++
- Telegram/SourceFiles/data/data_histories.cpp         |  9 +++++++++
- Telegram/SourceFiles/data/data_replies_list.cpp      |  4 ++++
- Telegram/SourceFiles/data/data_saved_sublist.cpp     |  4 ++++
- Telegram/SourceFiles/data/data_stories.cpp           |  7 +++++++
- 11 files changed, 75 insertions(+), 6 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

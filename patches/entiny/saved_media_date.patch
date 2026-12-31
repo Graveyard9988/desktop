@@ -1,18 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 28 Nov 2026 15:17:44 +0200
-Subject: add a toggle that uses the media date in default names of saved files
-
----
- Telegram/CMakeLists.txt                           |  2 ++
- Telegram/Resources/langs/lang.strings             |  1 +
- Telegram/SourceFiles/data/data_document.cpp       |  2 ++
- .../SourceFiles/history/history_inner_widget.cpp  |  8 +++++++-
- .../history/view/history_view_context_menu.cpp    |  8 +++++++-
- .../media/view/media_view_overlay_widget.cpp      | 15 +++++++++++++--
- .../SourceFiles/menu/menu_item_download_files.cpp |  5 ++++-
- 7 files changed, 36 insertions(+), 5 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

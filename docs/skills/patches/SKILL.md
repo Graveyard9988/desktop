@@ -7,7 +7,7 @@ description: Create or fix entinyGram Desktop stgit patches in worktree/ with in
 
 `worktree/` is the tdesktop clone holding the stgit stack. the base commit is in `upstream-commit`.
 
-`patches/` and `series` are exports of the stack. after every stack change run `bun run export` from the root, never `stg export`, and never edit them by hand. there is no lint script. details: `docs/workflow.md`.
+`patches/`, `patches.toml` and `series` are exports of the stack. after every stack change run `bun run export` from the root, never `stg export`, and never edit them by hand. there is no lint script. details: `docs/workflow.md`.
 
 ## rules
 

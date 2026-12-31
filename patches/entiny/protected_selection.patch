@@ -1,20 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:30:29 +0200
-Subject: forward protected message selections.
-
----
- Telegram/Resources/langs/lang.strings         |  2 +-
- .../history/history_inner_widget.cpp          | 16 +++++++++---
- .../SourceFiles/history/history_widget.cpp    | 20 +++++++++-----
- .../view/history_view_context_menu.cpp        |  9 ++++++-
- .../history/view/history_view_list_widget.cpp | 26 +++++++++++++------
- .../downloads/info_downloads_provider.cpp     |  6 ++++-
- .../info_global_media_provider.cpp            |  6 ++++-
- .../info/media/info_media_list_widget.cpp     |  7 +++++
- .../info/media/info_media_provider.cpp        |  6 ++++-
- 9 files changed, 76 insertions(+), 22 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

@@ -1,26 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:00:53 +0200
-Subject: add a setting to show text and media spoilers without a click. view-once, sensitive and paid media stay covered.
-
----
- Telegram/CMakeLists.txt                               |  2 ++
- Telegram/Resources/langs/lang.strings                 |  1 +
- Telegram/SourceFiles/data/data_media_types.cpp        |  5 ++++-
- Telegram/SourceFiles/data/data_session.cpp            | 11 +++++++++++
- .../SourceFiles/history/view/history_view_element.cpp |  5 ++++-
- .../SourceFiles/history/view/history_view_reply.cpp   |  4 +++-
- .../history/view/history_view_text_helper.cpp         |  4 +++-
- .../history/view/media/history_view_document.cpp      |  5 ++++-
- .../history/view/media/history_view_gif.cpp           |  4 +++-
- .../history/view/media/history_view_photo.cpp         |  5 ++++-
- .../history/view/media/history_view_poll.cpp          |  5 +++--
- .../history/view/media/history_view_service_box.cpp   |  5 ++++-
- .../history/view/media/history_view_todo_list.cpp     |  9 +++++++--
- .../SourceFiles/info/media/info_media_provider.cpp    |  7 ++++++-
- .../media/view/media_view_overlay_widget.cpp          |  4 ++++
- 15 files changed, 63 insertions(+), 13 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

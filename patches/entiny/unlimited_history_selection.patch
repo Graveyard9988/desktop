@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 00:10:43 +0200
-Subject: lift chat history selection limits and select all loaded messages.
-
----
- Telegram/Resources/langs/lang.strings         |  3 +-
- .../history/history_inner_widget.cpp          | 42 ++++++++++++++++---
- .../history/history_inner_widget.h            |  1 +
- .../view/history_view_context_menu.cpp        |  5 +++
- .../history/view/history_view_list_widget.cpp | 35 ++++++++++++++--
- .../history/view/history_view_list_widget.h   |  3 ++
- 6 files changed, 79 insertions(+), 10 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

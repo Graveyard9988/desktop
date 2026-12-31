@@ -1,22 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:03 +0200
-Subject: add automatic chat folders.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         | 10 +++++
- Telegram/SourceFiles/api/api_chat_filters.cpp | 10 +++++
- .../api/api_chat_filters_remove_manager.cpp   |  1 +
- .../SourceFiles/boxes/choose_filter_box.cpp   |  6 +++
- .../SourceFiles/data/data_chat_filters.cpp    | 41 +++++++++++++++++++
- Telegram/SourceFiles/main/main_session.cpp    |  2 +
- .../ui/widgets/chat_filters_tabs_strip.cpp    | 24 +++++++----
- .../window/window_filters_menu.cpp            | 34 ++++++++++++---
- .../SourceFiles/window/window_peer_menu.cpp   |  1 +
- .../window/window_session_controller.cpp      |  5 ++-
- 11 files changed, 122 insertions(+), 14 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

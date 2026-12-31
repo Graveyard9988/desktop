@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Dec 2026 15:37:06 +0200
-Subject: scale the time and counters of plain messages with the configured size
-
----
- .../history/view/history_view_bottom_info.cpp | 62 ++++++++++++++-----
- .../history/view/history_view_bottom_info.h   |  3 +
- 2 files changed, 49 insertions(+), 16 deletions(-)
-
 diff --git a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp b/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_bottom_info.cpp

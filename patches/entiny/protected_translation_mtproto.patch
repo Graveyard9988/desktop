@@ -1,16 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 05:29:29 +0200
-Subject: keep protected translation on mtproto and guard delayed menu actions
-
----
- .../history/history_inner_widget.cpp          |  3 ++-
- .../view/history_view_translate_tracker.cpp   | 25 +++++++++----------
- .../view/history_view_translate_tracker.h     |  4 ++-
- .../SourceFiles/lang/translate_provider.cpp   | 12 ++++++++-
- .../SourceFiles/lang/translate_provider.h     |  4 +++
- 5 files changed, 32 insertions(+), 16 deletions(-)
-
 diff --git a/Telegram/SourceFiles/history/history_inner_widget.cpp b/Telegram/SourceFiles/history/history_inner_widget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/history_inner_widget.cpp
@@ -130,20 +117,19 @@ diff --git a/Telegram/SourceFiles/lang/translate_provider.cpp b/Telegram/SourceF
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/lang/translate_provider.cpp
 +++ b/Telegram/SourceFiles/lang/translate_provider.cpp
-@@ -55,7 +55,11 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
+@@ -55,7 +55,10 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  		not_null<Main::Session*> session,
  		bool allowExternal,
  		Fn<QString()> ref) {
 -	const auto external = allowExternal ? ExternalTranslateKey() : QString();
-+	if (!allowExternal,
-+		Fn<QString()> ref) {
++	if (!allowExternal) {
 +		return CreateMTProtoTranslateProvider(session, std::move(ref));
 +	}
 +	const auto external = ExternalTranslateKey();
  	if (!external.isEmpty()) {
  		auto allowed = [=](const TranslateProviderRequest &request) {
  			const auto peer = session->data().peerLoaded(PeerId(request.peerId));
-@@ -73,6 +77,12 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
+@@ -73,6 +76,12 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  		}
  		return CreateGoogleTranslateProvider(std::move(allowed));
  	}

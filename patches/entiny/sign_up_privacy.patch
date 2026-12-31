@@ -1,15 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:01:00 +0200
-Subject: add a switch to the settings on the login screen that asks Telegram not to notify contacts when a new number is registered. it is off by default.
-
----
- Telegram/CMakeLists.txt                          | 2 ++
- Telegram/Resources/langs/lang.strings            | 1 +
- Telegram/SourceFiles/intro/intro_signup.cpp      | 6 +++++-
- Telegram/SourceFiles/settings/settings_intro.cpp | 5 +++++
- 4 files changed, 13 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

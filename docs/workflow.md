@@ -11,10 +11,10 @@ update this section when any of it changes.
 | base | telegram desktop v7.6.0, commit in `upstream-commit` |
 | root repository | branch `master`, `origin` is `entinyGram/desktop` |
 | patch stack | 280 applied patches in `series` |
-| export | `bun run export` writes the stack to `patches/entiny/` and `series` |
+| export | `bun run export` writes the stack to `patches/entiny/`, `patches.toml` and `series` |
 | build | beta 3 was compiled for windows x64 release and started once with an empty workdir. most fork features still need testing in the app |
 
-**nothing is on github until the root repository is committed and pushed.** `worktree/` is ignored, so the stack is saved only through `patches/` and `series`. export after every stack change, then commit them.
+**nothing is on github until the root repository is committed and pushed.** `worktree/` is ignored, so the stack is saved only through `patches/`, `patches.toml` and `series`. export after every stack change, then commit them.
 
 The initial beta ends with `entiny/initial_beta_snapshot.patch`. It captures the tracked worktree changes at the time of the first export. To reproduce that export while those changes are still unstaged, run `bun run export --include-worktree`. After moving the changes into the patch stack, use the regular export.
 
@@ -41,7 +41,7 @@ The initial beta ends with `entiny/initial_beta_snapshot.patch`. It captures the
 | `src/res/brand` | logo, brand and theme generators | yes |
 | `docs/skills` | recipes | yes |
 | `scripts` | link, export, translation check, icons | yes |
-| `patches`, `series` | the exported stack and `patches/lib_ui/lib_ui.patch`, never edited by hand | yes |
+| `patches`, `patches.toml`, `series` | the exported stack and `patches/lib_ui/lib_ui.patch`, never edited by hand | yes |
 | `FEATURES.md` | user-facing feature list | yes |
 | `changelogs` | desktop release notes when available | yes |
 | `PORTING.md` | done and not done, compared with the android app | no, local only |
@@ -75,12 +75,14 @@ git remote rename origin upstream
 git checkout -b entinygram "$(tr -d '[:space:]' < ../upstream-commit)"
 git submodule update --init --recursive
 stg init
-while read -r entry; do stg import --mail --name "entiny__$(basename "$entry" .patch)" "../patches/$entry" || break; done < ../series
+bun ../scripts/import.mjs || exit 1
 git -C Telegram/lib_ui apply ../../../patches/lib_ui/lib_ui.patch
 cd ..
 bun install
 bun run setup
 ```
+
+`scripts/import.mjs` reads the ordered tables from `patches.toml` and passes each patch description, name, author and date to StGit. The export writes the owner as `Oleksii Kulinich entaytion@gmail.com` and preserves other authors.
 
 the last `git apply` puts the fork font hooks into the `lib_ui` submodule, which the stack cannot hold.
 
@@ -98,7 +100,7 @@ the last `git apply` puts the fork font hooks into the `lib_ui` submodule, which
 | 6. notes | `FEATURES.md`, `PORTING.md`, draft in `changelogs/unreleased.md` | no | `changelog` |
 | 7. patch | one feature, one patch | yes, each command that changes git or stg | `patches` |
 | 8. export | `bun run export` | no | below |
-| 9. root commit | `patches/`, `series`, fork code and docs of the same feature | yes | below |
+| 9. root commit | `patches/`, `patches.toml`, `series`, fork code and docs of the same feature | yes | below |
 | 10. push | root repository only | yes, separately | below |
 
 a build is not a step of this list. it happens only when the user asks.
@@ -140,7 +142,7 @@ run it after every `stg new`, `stg refresh`, rebase or other stack change. never
 
 | it does | detail |
 | --- | --- |
-| writes | `patches/entiny/<name>.patch` for `entiny__<name>`, and `series` in stack order |
+| writes | plain diffs in `patches/entiny/<name>.patch`, ordered author, date and message records in `patches.toml`, and the same paths in `series` for CI |
 | checks | applies the new patches to the base in a temporary index and compares the tree with the stack. on a mismatch nothing is written |
 | writes | `patches/lib_ui/lib_ui.patch`, the uncommitted diff of the `worktree/Telegram/lib_ui` submodule, checked against a temporary index. stack patches cannot hold submodule content |
 | removes | `.patch` files that are no longer in the stack |
@@ -214,5 +216,4 @@ ask the user, do not pick one yourself.
 
 | question | why it matters |
 | --- | --- |
-| author of two patches | `entiny__temporary_outdated` and `entiny__libwebp_cmake` carry the nickname in the author name. fixing it changes the stack |
 | `PORTING.md` | ignored by git on purpose, so it exists on one machine only |

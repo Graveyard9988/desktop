@@ -1,16 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:44 +0200
-Subject: remove selected messages locally.
-
----
- Telegram/CMakeLists.txt                       |  2 ++
- Telegram/Resources/langs/lang.strings         |  5 +++++
- Telegram/SourceFiles/data/data_histories.cpp  | 20 +++++++++++++++++--
- Telegram/SourceFiles/data/data_session.cpp    |  6 +++++-
- .../view/history_view_context_menu.cpp        |  5 +++++
- 5 files changed, 35 insertions(+), 3 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 01:11:05 +0200
-Subject: keep favorite stickers above the server limit in the local vault.
-
----
- Telegram/Resources/langs/lang.strings         |  2 +-
- .../SourceFiles/api/api_toggling_media.cpp    |  3 ++-
- Telegram/SourceFiles/apiwrap.cpp              |  1 +
- .../chat_helpers/stickers_list_widget.cpp     | 26 ++++++++++++-------
- .../data/stickers/data_stickers.cpp           |  3 +++
- .../SourceFiles/data/stickers/data_stickers.h |  7 +++++
- 6 files changed, 30 insertions(+), 12 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
@@ -64,7 +50,7 @@ index 0000000..0000000 100644
  
  #include "api/api_premium.h"
  #include "api/api_toggling_media.h" // Api::ToggleFavedSticker
-@@ -406,7 +408,8 @@ StickersListWidget::StickersListWidget(
+@@ -407,7 +409,8 @@ StickersListWidget::StickersListWidget(
  	} else {
  		rpl::merge(
  			Data::AmPremiumValue(&session()) | rpl::to_empty,
@@ -74,7 +60,7 @@ index 0000000..0000000 100644
  		) | rpl::on_next([=] {
  			refreshStickers();
  		}, lifetime());
-@@ -3469,7 +3472,9 @@ void StickersListWidget::removeFavedSticker(int section, int index) {
+@@ -3470,7 +3473,9 @@ void StickersListWidget::removeFavedSticker(int section, int index) {
  	clearSelection();
  	const auto &sticker = _mySets[section].stickers[index];
  	const auto document = sticker.document;
@@ -85,7 +71,7 @@ index 0000000..0000000 100644
  	Api::ToggleFavedSticker(
  		_show,
  		document,
-@@ -3979,14 +3984,13 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3980,14 +3985,13 @@ void StickersListWidget::refreshFavedStickers() {
  	clearSelection();
  	const auto &sets = session().data().stickers().sets();
  	const auto it = sets.find(Data::Stickers::FavedSetId);
@@ -104,7 +90,7 @@ index 0000000..0000000 100644
  	if (elements.empty()) {
  		return;
  	}
-@@ -3996,13 +4000,15 @@ void StickersListWidget::refreshFavedStickers() {
+@@ -3997,13 +4001,15 @@ void StickersListWidget::refreshFavedStickers() {
  		(SetFlag::Official | SetFlag::Special),
  		Lang::Hard::FavedSetTitle(),
  		shortName,

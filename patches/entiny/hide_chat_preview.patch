@@ -1,15 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:00:56 +0200
-Subject: add a setting to show the last message preview in the chat list under a spoiler, without media thumbnails. it is off by default.
-
----
- Telegram/CMakeLists.txt                       |  2 ++
- Telegram/Resources/langs/lang.strings         |  1 +
- .../dialogs/ui/dialogs_message_view.cpp       | 19 ++++++++++++++++++-
- .../dialogs/ui/dialogs_message_view.h         |  1 +
- 4 files changed, 22 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

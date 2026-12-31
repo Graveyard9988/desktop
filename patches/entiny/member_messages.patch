@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 26 Dec 2026 16:06:21 +0200
-Subject: view messages from a group member through the participant menu.
-
----
- Telegram/CMakeLists.txt                               |  1 +
- Telegram/Resources/langs/lang.strings                 |  3 +++
- .../SourceFiles/boxes/peers/edit_participants_box.cpp | 11 +++++++++++
- 3 files changed, 15 insertions(+)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

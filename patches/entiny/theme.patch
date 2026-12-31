@@ -1,20 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 11:41:35 +0200
-Subject: add red Material 3 dark and light themes based on MaterialGram, use them as the built-in night and day themes and colour the QR code centres to match
-
----
- Telegram/Resources/entiny-dark.tdesktop-theme | Bin 0 -> 17312 bytes
- .../Resources/entiny-light.tdesktop-theme     | Bin 0 -> 17848 bytes
- Telegram/Resources/qrc/telegram/telegram.qrc  |   2 +
- Telegram/SourceFiles/boxes/connection_box.cpp |   2 +-
- Telegram/SourceFiles/intro/intro_qr.cpp       |   2 +-
- .../window/themes/window_theme.cpp            |   2 +-
- .../window/themes/window_themes_embedded.cpp  |  49 +++++++-----------
- 7 files changed, 25 insertions(+), 32 deletions(-)
- create mode 100644 Telegram/Resources/entiny-dark.tdesktop-theme
- create mode 100644 Telegram/Resources/entiny-light.tdesktop-theme
-
 diff --git a/Telegram/Resources/entiny-dark.tdesktop-theme b/Telegram/Resources/entiny-dark.tdesktop-theme
 new file mode 100644
 index 0000000000000000000000000000000000000000..a31697913fc08ca4dd7f636f3bc232e34c35b35c

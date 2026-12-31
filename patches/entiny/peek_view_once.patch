@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 20:19:32 +0200
-Subject: opening view-once media that is being kept does not mark it as viewed, off by default.
-
----
- Telegram/Resources/langs/lang.strings |  1 +
- Telegram/SourceFiles/apiwrap.cpp      | 10 ++++++++++
- 2 files changed, 11 insertions(+)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

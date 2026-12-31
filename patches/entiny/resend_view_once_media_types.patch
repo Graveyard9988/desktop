@@ -1,12 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 03:54:02 +0200
-Subject: preserve voice and round video types when resending a view once copy.
-
----
- Telegram/Resources/langs/lang.strings | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

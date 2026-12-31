@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:56 +0200
-Subject: show media conversion progress.
-
----
- Telegram/CMakeLists.txt                                  | 1 +
- Telegram/Resources/langs/lang.strings                    | 3 +++
- Telegram/SourceFiles/data/data_document.cpp              | 5 ++++-
- .../history/view/media/history_view_document.cpp         | 3 +++
- .../SourceFiles/history/view/media/history_view_gif.cpp  | 9 +++++++++
- .../history/view/media/history_view_photo.cpp            | 5 +++++
- 6 files changed, 25 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
@@ -123,6 +109,15 @@ index 0000000..0000000 100644
  			}
  		}
  		p.setOpacity(1.);
+@@ -2295,7 +2304,7 @@ void Gif::drawGrouped(
+ 				? &_animation->radial
+ 				: nullptr);
+ 	} else if (!mediaEditor) {
+-		drawCornerStatus(p, context, geometry.topLeft());
++		drawCornerStatus(p, context, geometry);
+ 	}
+ }
+ 
 diff --git a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp b/Telegram/SourceFiles/history/view/media/history_view_photo.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/media/history_view_photo.cpp

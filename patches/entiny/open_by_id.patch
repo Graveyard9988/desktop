@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 28 Nov 2026 15:17:38 +0200
-Subject: add a toggle that finds loaded chats by their numeric id in search
-
----
- Telegram/CMakeLists.txt                               | 2 ++
- Telegram/Resources/langs/lang.strings                 | 1 +
- Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp | 8 ++++++++
- 3 files changed, 11 insertions(+)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

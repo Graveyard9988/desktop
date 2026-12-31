@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Dec 2026 15:36:56 +0200
-Subject: hide chosen forum topics locally and keep them out of pinned order writes
-
----
- Telegram/SourceFiles/apiwrap.cpp                 |  2 ++
- Telegram/SourceFiles/data/data_forum.cpp         |  3 ++-
- Telegram/SourceFiles/data/data_forum.h           |  3 +++
- Telegram/SourceFiles/data/data_forum_topic.cpp   | 10 +++++++++-
- Telegram/SourceFiles/data/data_session.cpp       |  8 +++++++-
- Telegram/SourceFiles/window/window_peer_menu.cpp | 15 +++++++++++++++
- 6 files changed, 38 insertions(+), 3 deletions(-)
-
 diff --git a/Telegram/SourceFiles/apiwrap.cpp b/Telegram/SourceFiles/apiwrap.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/apiwrap.cpp

@@ -1,20 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:30:41 +0200
-Subject: hide messages outside chat search results.
-
----
- Telegram/CMakeLists.txt                        |  2 ++
- Telegram/Resources/langs/lang.strings          |  2 ++
- Telegram/SourceFiles/data/data_session.cpp     | 12 ++++++++++++
- .../SourceFiles/history/history_widget.cpp     |  6 ++++++
- .../controls/history_view_compose_search.cpp   | 18 ++++++++++++++++++
- .../controls/history_view_compose_search.h     |  3 +++
- .../history/view/history_view_chat_section.cpp | 16 ++++++++++++++++
- .../history/view/history_view_element.cpp      |  5 ++++-
- .../view/history_view_pinned_section.cpp       |  6 ++++++
- 9 files changed, 69 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 02:57:20 +0200
-Subject: honor ghost read settings for delivery reports and read all actions.
-
----
- Telegram/SourceFiles/data/data_histories.cpp |  5 +++++
- Telegram/SourceFiles/menu/menu_send.cpp      | 11 +++++++++++
- 2 files changed, 16 insertions(+)
-
 diff --git a/Telegram/SourceFiles/data/data_histories.cpp b/Telegram/SourceFiles/data/data_histories.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_histories.cpp

@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Dec 2026 15:36:59 +0200
-Subject: strip location, camera and date metadata from outgoing media copies and describe support for heic, heif and avif still images.
-
----
- Telegram/Resources/langs/lang.strings         |  1 +
- .../SourceFiles/storage/localimageloader.cpp  | 24 ++++++++++++++++++-
- .../SourceFiles/storage/localimageloader.h    |  2 ++
- 3 files changed, 26 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

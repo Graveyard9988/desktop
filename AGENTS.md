@@ -11,7 +11,7 @@ entinyGram Desktop is an independent power-user fork of Telegram Desktop (`teleg
 | strings | `worktree/Telegram/Resources/langs/lang.strings`, overlays in `src/fork/lang` |
 | hooks in stock code | gated lines inside `worktree/` |
 | patch stack | `worktree/` (stgit) |
-| export, never hand-edit | `patches/`, `series`, written by `bun run export` |
+| export, never hand-edit | `patches/`, `patches.toml`, `series`, written by `bun run export` |
 | feature list | `FEATURES.md`, updated in the same change as a patch |
 | porting status | `PORTING.md`, local and ignored by git. update it in the same change as a patch |
 | release notes | `changelogs/`, see the `changelog` skill |

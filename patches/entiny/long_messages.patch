@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:58 +0200
-Subject: collapse long messages with an expand action.
-
----
- Telegram/CMakeLists.txt                           |  2 ++
- Telegram/Resources/langs/lang.strings             |  3 +++
- Telegram/SourceFiles/core/click_handler_types.cpp | 15 +++++++++++++++
- .../history/view/history_view_element.cpp         |  5 +++++
- .../history/view/history_view_element.h           | 11 ++++++++++-
- Telegram/SourceFiles/main/main_session.cpp        |  2 ++
- 6 files changed, 37 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

@@ -1,12 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 06:30:38 +0200
-Subject: anchor archive retention to authenticated server time
-
----
- Telegram/SourceFiles/mtproto/session_private.cpp | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/Telegram/SourceFiles/mtproto/session_private.cpp b/Telegram/SourceFiles/mtproto/session_private.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/mtproto/session_private.cpp

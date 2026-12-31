@@ -1,17 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:30:19 +0200
-Subject: build the plugin engine and route commands and menu actions.
-
----
- Telegram/CMakeLists.txt                        | 10 ++++++++++
- Telegram/Resources/langs/lang.strings          | 18 ++++++++++++++----
- .../SourceFiles/history/history_widget.cpp     | 17 +++++++++++++++++
- .../history/view/history_view_chat_section.cpp | 16 ++++++++++++++++
- .../history/view/history_view_context_menu.cpp |  3 +++
- .../SourceFiles/window/window_peer_menu.cpp    |  3 +++
- 6 files changed, 63 insertions(+), 4 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
@@ -89,7 +75,13 @@ index 0000000..0000000 100644
  #include "entiny/translate/entiny_ai_compose.h"
  #include "entiny/chats/entiny_input_actions.h"
  #include "entiny/premium/entiny_local_premium.h"
-@@ -6496,6 +6497,22 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+@@ -6491,11 +6492,27 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+ 	}
+ 	auto original = _field->getTextWithAppliedMarkdown();
+ 	if (::Entiny::Chats::ApplyCalculator(original)) {
+-		sendTextWithTags(std::move(original), false, options, nullptr);
++		sendTextWithTags(std::move(original), false, options, nullptr, true);
+ 		return;
  	}
  	const auto history = _history;
  	const auto reply = replyTo();
@@ -103,7 +95,7 @@ index 0000000..0000000 100644
 +						saveDraftWithTextNow();
 +					} else {
 +						const auto keep = (result.text == original.text);
-+						sendTextWithTags(std::move(result), keep, options, nullptr);
++						sendTextWithTags(std::move(result), keep, options, nullptr, true);
 +					}
 +				}
 +			}))) {
@@ -112,6 +104,15 @@ index 0000000..0000000 100644
  	if (::Entiny::DraftTranslation::InterceptSend(
  			controller(), _peer, original, crl::guard(this, [=](
  					TextWithTags translated) {
+@@ -6505,7 +6522,7 @@ void HistoryWidget::send(Api::SendOptions options, bool withAiStyle) {
+ 					return;
+ 				}
+ 				const auto keepPreview = (translated.text == original.text);
+-				sendTextWithTags(std::move(translated), keepPreview, options, nullptr);
++				sendTextWithTags(std::move(translated), keepPreview, options, nullptr, true);
+ 			}))) {
+ 		return;
+ 	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp b/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_chat_section.cpp
@@ -124,7 +125,13 @@ index 0000000..0000000 100644
  #include "entiny/chats/entiny_pinned_return.h"
  #include "entiny/confirm/entiny_confirm.h"
  #include "entiny/deleted/entiny_deleted.h"
-@@ -2676,6 +2677,21 @@ void ChatWidget::send(Api::SendOptions options) {
+@@ -2671,11 +2672,26 @@ void ChatWidget::send(Api::SendOptions options) {
+ 	}
+ 	auto original = _composeControls->getTextWithAppliedMarkdown();
+ 	if (::Entiny::Chats::ApplyCalculator(original)) {
+-		sendTextWithTags(std::move(original), false, options, nullptr);
++		sendTextWithTags(std::move(original), false, options, nullptr, true);
+ 		return;
  	}
  	const auto history = _history;
  	const auto reply = replyTo();
@@ -137,7 +144,7 @@ index 0000000..0000000 100644
 +						_composeControls->clear(true);
 +					} else {
 +						const auto keep = (result.text == original.text);
-+						sendTextWithTags(std::move(result), keep, options, nullptr);
++						sendTextWithTags(std::move(result), keep, options, nullptr, true);
 +					}
 +				}
 +			}))) {
@@ -146,6 +153,15 @@ index 0000000..0000000 100644
  	if (::Entiny::DraftTranslation::InterceptSend(
  			controller(), _peer, original, crl::guard(this, [=](
  					TextWithTags translated) {
+@@ -2685,7 +2701,7 @@ void ChatWidget::send(Api::SendOptions options) {
+ 					return;
+ 				}
+ 				const auto keepPreview = (translated.text == original.text);
+-				sendTextWithTags(std::move(translated), keepPreview, options, nullptr);
++				sendTextWithTags(std::move(translated), keepPreview, options, nullptr, true);
+ 			}))) {
+ 		return;
+ 	}
 diff --git a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp b/Telegram/SourceFiles/history/view/history_view_context_menu.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/history/view/history_view_context_menu.cpp

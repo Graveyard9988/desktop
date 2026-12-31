@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 00:16:58 +0200
-Subject: add birthday and separate account details to own profile ordering.
-
----
- Telegram/Resources/langs/lang.strings         |  2 +
- .../info/profile/info_profile_actions.cpp     | 51 ++++++++++++++++---
- 2 files changed, 46 insertions(+), 7 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

@@ -1,16 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 19:00:52 +0200
-Subject: add settings to hide reactions under messages and the reaction badge in the chat list. both are off by default.
-
----
- Telegram/Resources/langs/lang.strings                |  2 ++
- Telegram/SourceFiles/data/data_session.cpp           | 12 ++++++++++++
- Telegram/SourceFiles/dialogs/dialogs_entry.cpp       |  4 +++-
- Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp   |  4 ++++
- .../view/reactions/history_view_reactions.cpp        |  5 +++++
- 5 files changed, 26 insertions(+), 1 deletion(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

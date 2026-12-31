@@ -1,21 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:33 +0200
-Subject: send inline results without attribution.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         |  6 +++
- Telegram/SourceFiles/apiwrap.cpp              | 21 ++++++++
- .../chat_helpers/gifs_list_widget.cpp         | 40 +++++++++++---
- .../SourceFiles/history/history_widget.cpp    | 32 ++++++++---
- .../view/history_view_chat_section.cpp        | 33 ++++++++++--
- .../inline_bots/inline_bot_result.cpp         | 54 ++++++++++++++++++-
- .../inline_bots/inline_bot_result.h           | 12 +++++
- .../inline_bots/inline_bot_send_data.h        | 19 +++++++
- .../inline_bots/inline_results_inner.cpp      | 49 ++++++++++++++---
- 10 files changed, 242 insertions(+), 26 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
@@ -291,7 +273,7 @@ index 0000000..0000000 100644
  #include "storage/file_download.h"
  #include "ui/image/image.h"
  #include "ui/image/image_location_factory.h"
-@@ -416,8 +417,57 @@ not_null<HistoryItem*> Result::makeMessage(
+@@ -416,8 +417,56 @@ not_null<HistoryItem*> Result::makeMessage(
  }
  
  Data::SendError Result::getErrorOnSend(not_null<History*> history) const {
@@ -311,7 +293,6 @@ index 0000000..0000000 100644
 +
 +bool Result::entinyCanSendWithoutVia() const {
 +	return sendData
-+		&& !_game
 +		&& (_type != Type::Game)
 +		&& !dynamic_cast<internal::SendInvoice*>(sendData.get())
 +		&& !dynamic_cast<internal::SendWidget*>(sendData.get());

@@ -1,29 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 26 Dec 2026 16:05:50 +0200
-Subject: keep extra pinned chats on this device and let them be reordered within each list.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         |  2 +
- Telegram/SourceFiles/data/data_folder.cpp     |  2 +-
- Telegram/SourceFiles/data/data_session.cpp    |  2 +
- .../SourceFiles/dialogs/dialogs_entry.cpp     | 26 +++++++++-
- Telegram/SourceFiles/dialogs/dialogs_entry.h  |  4 +-
- .../dialogs/dialogs_indexed_list.cpp          | 12 ++++-
- .../dialogs/dialogs_indexed_list.h            |  2 +-
- .../dialogs/dialogs_inner_widget.cpp          | 51 ++++++++++++++++---
- .../dialogs/dialogs_inner_widget.h            |  4 ++
- .../dialogs_inner_widget_accessibility.cpp    |  4 +-
- Telegram/SourceFiles/dialogs/dialogs_list.cpp |  2 +-
- .../dialogs/dialogs_quick_action.cpp          |  4 +-
- .../SourceFiles/dialogs/dialogs_widget.cpp    |  8 +--
- .../SourceFiles/dialogs/ui/dialogs_layout.cpp | 10 ++--
- Telegram/SourceFiles/history/history.cpp      |  5 ++
- Telegram/SourceFiles/main/main_account.cpp    |  2 +
- .../SourceFiles/window/window_peer_menu.cpp   | 36 ++++++++++---
- 18 files changed, 145 insertions(+), 33 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

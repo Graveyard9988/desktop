@@ -1,15 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 21 Dec 2026 15:37:13 +0200
-Subject: paint the sender avatar next to group previews in the chat list
-
----
- .../dialogs/dialogs_inner_widget.cpp          | 56 +++++++++++++++++++
- .../dialogs/dialogs_inner_widget.h            |  1 +
- .../SourceFiles/dialogs/ui/dialogs_layout.cpp |  7 +++
- .../SourceFiles/dialogs/ui/dialogs_layout.h   |  7 +++
- 4 files changed, 71 insertions(+)
-
 diff --git a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp b/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/dialogs/dialogs_inner_widget.cpp

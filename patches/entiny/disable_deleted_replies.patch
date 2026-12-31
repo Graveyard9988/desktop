@@ -1,21 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 26 Dec 2026 16:06:06 +0200
-Subject: prevent replies and quotes to locally kept deleted messages and clear pending replies when a message is deleted.
-
----
- Telegram/Resources/langs/lang.strings         |  2 +
- Telegram/SourceFiles/api/api_sending.cpp      |  3 ++
- Telegram/SourceFiles/apiwrap.cpp              | 11 ++++-
- Telegram/SourceFiles/data/data_histories.cpp  |  1 +
- .../history/history_inner_widget.cpp          |  3 +-
- .../SourceFiles/history/history_widget.cpp    | 39 ++++++++++++++++--
- .../history_view_compose_controls.cpp         | 40 ++++++++++++++++++-
- .../view/history_view_chat_section.cpp        |  4 ++
- .../view/history_view_context_menu.cpp        |  9 +++--
- .../history/view/history_view_list_widget.cpp |  7 +++-
- 10 files changed, 107 insertions(+), 12 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

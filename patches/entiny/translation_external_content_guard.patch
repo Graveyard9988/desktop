@@ -1,31 +1,8 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 03:44:55 +0200
-Subject: keep protected messages out of external translation services.
-
----
- Telegram/SourceFiles/boxes/translate_box.cpp  | 11 ++++--
- Telegram/SourceFiles/boxes/translate_box.h    |  3 +-
- .../admin_log/history_admin_log_inner.cpp     |  8 +++-
- .../history/history_inner_widget.cpp          | 18 ++++++---
- .../history/history_inner_widget.h            |  2 +-
- .../view/history_view_context_menu.cpp        |  9 +++--
- .../history/view/history_view_list_widget.cpp | 15 ++++---
- .../history/view/history_view_list_widget.h   |  2 +-
- .../view/history_view_translate_tracker.cpp   | 26 ++++++-------
- .../view/history_view_translate_tracker.h     |  3 +-
- .../info/profile/info_profile_actions.cpp     |  1 +
- .../SourceFiles/lang/translate_provider.cpp   | 39 ++++++++++++++-----
- .../SourceFiles/lang/translate_provider.h     |  5 ++-
- .../lang/translate_url_provider.cpp           |  6 ++-
- .../SourceFiles/lang/translate_url_provider.h |  3 +-
- 15 files changed, 98 insertions(+), 53 deletions(-)
-
 diff --git a/Telegram/SourceFiles/boxes/translate_box.cpp b/Telegram/SourceFiles/boxes/translate_box.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/translate_box.cpp
 +++ b/Telegram/SourceFiles/boxes/translate_box.cpp
-@@ -453,7 +453,8 @@ void TranslateBox(
+@@ -453,12 +453,13 @@ void TranslateBox(
  		not_null<PeerData*> peer,
  		MsgId msgId,
  		TextWithEntities text,
@@ -35,6 +12,12 @@ index 0000000..0000000 100644
  	struct State {
  		State(not_null<Main::Session*> session, bool protectedSource)
  		: cloudOnly(protectedSource)
+ 		, provider(cloudOnly
+-			? CreateMTProtoTranslateProvider(session)
++			? CreateMTProtoTranslateProvider(session, nullptr)
+ 			: CreateTranslateProvider(session)) {
+ 		}
+ 
 @@ -472,7 +473,9 @@ void TranslateBox(
  		|| !Entiny::Restrictions::AllowsCopy(peer)
  		|| (item && Entiny::Restrictions::ForbidsCopy(item));
@@ -46,7 +29,7 @@ index 0000000..0000000 100644
  	if (IsServerMsgId(msgId) && state->provider->supportsMessageId()) {
  		if (const auto item = peer->owner().message(peer->id, msgId)) {
  			if (const auto page = item->richPage()) {
-@@ -515,8 +518,8 @@ void TranslateBox(
+@@ -515,11 +518,11 @@ void TranslateBox(
  				const auto item = IsServerMsgId(msgId)
  					? peer->owner().message(peer->id, msgId)
  					: nullptr;
@@ -56,7 +39,11 @@ index 0000000..0000000 100644
 +					|| (item && Entiny::Restrictions::IsCopyRestricted(item))
  					|| (IsServerMsgId(msgId) && !item)) {
  					if (!state->restrictedProvider) {
- 						state->restrictedProvider = CreateMTProtoTranslateProvider(&peer->session());
+-						state->restrictedProvider = CreateMTProtoTranslateProvider(&peer->session());
++						state->restrictedProvider = CreateMTProtoTranslateProvider(&peer->session(), nullptr);
+ 					}
+ 					chosen = state->restrictedProvider.get();
+ 					prepared.msgId = IsServerMsgId(msgId) ? msgId.bare : 0;
 diff --git a/Telegram/SourceFiles/boxes/translate_box.h b/Telegram/SourceFiles/boxes/translate_box.h
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/boxes/translate_box.h

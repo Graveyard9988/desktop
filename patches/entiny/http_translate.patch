@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:27:54 +0200
-Subject: add external translation providers and fallback.
-
----
- Telegram/CMakeLists.txt                       |  2 ++
- Telegram/Resources/langs/lang.strings         | 15 ++++++++++
- .../SourceFiles/lang/translate_provider.cpp   | 28 +++++++++++++++++--
- 3 files changed, 42 insertions(+), 3 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

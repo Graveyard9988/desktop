@@ -1,20 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:39 +0200
-Subject: display developer and supporter badges.
-
----
- Telegram/CMakeLists.txt                       |  2 ++
- Telegram/Resources/langs/lang.strings         | 11 +++++---
- Telegram/SourceFiles/data/data_peer.cpp       | 16 +++++++-----
- .../history/view/history_view_about_view.cpp  |  2 +-
- .../info/profile/info_profile_actions.cpp     |  2 +-
- .../info/profile/info_profile_badge.cpp       | 26 ++++++++++++-------
- .../info/profile/info_profile_badge.h         |  4 +++
- .../info/profile/info_profile_top_bar.cpp     |  1 +
- Telegram/SourceFiles/main/main_session.cpp    |  2 ++
- 9 files changed, 45 insertions(+), 21 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

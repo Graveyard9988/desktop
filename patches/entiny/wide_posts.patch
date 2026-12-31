@@ -1,18 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:31:04 +0200
-Subject: widen media in channel posts.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         |  2 +
- .../history/view/history_view_message.cpp     |  5 ++-
- .../view/media/history_view_document.cpp      |  7 +++-
- .../history/view/media/history_view_gif.cpp   | 17 +++++---
- .../view/media/history_view_media_grouped.cpp |  5 ++-
- .../history/view/media/history_view_photo.cpp | 41 ++++++++++++++-----
- 7 files changed, 59 insertions(+), 20 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

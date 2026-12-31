@@ -1,22 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Fri, 27 Nov 2026 13:39:51 +0200
-Subject: add a hide clutter settings page with toggles for ads, similar channels, the gift button, stories, chat list suggestions and Premium badges, all off by default
-
----
- Telegram/CMakeLists.txt                            |  6 ++++++
- Telegram/Resources/langs/lang.strings              | 14 ++++++++++++++
- Telegram/SourceFiles/api/api_peer_search.cpp       |  4 +++-
- .../data/components/sponsored_messages.cpp         |  8 ++++++--
- .../dialogs/dialogs_top_bar_suggestion.cpp         |  7 +++++--
- .../dialogs/ui/dialogs_stories_content.cpp         |  8 +++++++-
- .../SourceFiles/history/history_item_helpers.cpp   |  6 +++++-
- Telegram/SourceFiles/history/history_widget.cpp    |  2 ++
- .../controls/history_view_compose_controls.cpp     |  2 ++
- .../history/view/history_view_message.cpp          |  5 ++++-
- Telegram/SourceFiles/main/main_session.cpp         |  4 ++++
- 11 files changed, 58 insertions(+), 8 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

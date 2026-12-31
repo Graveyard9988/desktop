@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:40 +0200
-Subject: translate through a language model.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         | 11 +++++
- .../SourceFiles/lang/translate_provider.cpp   | 40 +++++++++++++++++--
- 3 files changed, 49 insertions(+), 4 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt
@@ -70,7 +59,7 @@ index 0000000..0000000 100644
  
  #include "base/options.h"
  #include "core/application.h"
-@@ -95,9 +96,36 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
+@@ -94,9 +95,36 @@ std::unique_ptr<TranslateProvider> CreateTranslateProvider(
  				|| (item && !::Entiny::Restrictions::IsCopyRestricted(item));
  		};
  		if (HasUrlTemplate(external)) {
@@ -109,7 +98,7 @@ index 0000000..0000000 100644
  	}
  	return CreateNonExternalTranslateProvider(session, std::move(ref));
  }
-@@ -107,9 +135,13 @@ std::unique_ptr<TranslateProvider> CreateNonExternalTranslateProvider(
+@@ -106,9 +134,13 @@ std::unique_ptr<TranslateProvider> CreateNonExternalTranslateProvider(
  		Fn<QString()> ref) {
  	if (Core::App().settings().usePlatformTranslation()
  		&& Platform::IsTranslateProviderAvailable()) {

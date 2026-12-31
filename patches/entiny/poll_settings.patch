@@ -1,15 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:30:21 +0200
-Subject: remember poll creation preferences.
-
----
- Telegram/CMakeLists.txt                          | 2 ++
- Telegram/Resources/langs/lang.strings            | 2 ++
- Telegram/SourceFiles/boxes/create_poll_box.cpp   | 2 ++
- Telegram/SourceFiles/window/window_peer_menu.cpp | 2 ++
- 4 files changed, 8 insertions(+)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

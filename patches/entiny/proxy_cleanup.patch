@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 28 Nov 2026 15:17:48 +0200
-Subject: add a toggle that offers deleting all unavailable proxies at once
-
----
- Telegram/Resources/langs/lang.strings         |  2 ++
- Telegram/SourceFiles/boxes/connection_box.cpp | 24 +++++++++++++++++++
- Telegram/SourceFiles/boxes/connection_box.h   |  1 +
- 3 files changed, 27 insertions(+)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

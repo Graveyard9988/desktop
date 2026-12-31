@@ -1,12 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Mon, 7 Dec 2026 03:47:24 +0200
-Subject: bind the typing menu action to its actual thread.
-
----
- Telegram/SourceFiles/window/window_peer_menu.cpp | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
 diff --git a/Telegram/SourceFiles/window/window_peer_menu.cpp b/Telegram/SourceFiles/window/window_peer_menu.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/window/window_peer_menu.cpp

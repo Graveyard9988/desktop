@@ -1,13 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:50 +0200
-Subject: offer local pins at the cloud limit.
-
----
- Telegram/Resources/langs/lang.strings            |  3 +++
- Telegram/SourceFiles/window/window_peer_menu.cpp | 13 +++++++++++++
- 2 files changed, 16 insertions(+)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

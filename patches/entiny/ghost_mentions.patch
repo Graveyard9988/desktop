@@ -1,19 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:29:19 +0200
-Subject: hide seen mentions in unread counters.
-
----
- Telegram/Resources/langs/lang.strings                      | 2 ++
- Telegram/SourceFiles/data/data_forum_topic.cpp             | 7 ++++++-
- Telegram/SourceFiles/data/data_saved_sublist.cpp           | 3 +++
- Telegram/SourceFiles/history/history.cpp                   | 7 ++++++-
- Telegram/SourceFiles/history/history_widget.cpp            | 7 +++++++
- .../SourceFiles/history/view/history_view_chat_section.cpp | 7 +++++++
- .../history/view/history_view_corner_buttons.cpp           | 4 +++-
- Telegram/SourceFiles/main/main_session.cpp                 | 2 ++
- 8 files changed, 36 insertions(+), 3 deletions(-)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings

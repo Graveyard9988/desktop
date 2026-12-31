@@ -1,18 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:27:52 +0200
-Subject: use ai for voice transcription.
-
----
- Telegram/CMakeLists.txt                        |  2 ++
- Telegram/Resources/langs/lang.strings          |  3 +++
- Telegram/SourceFiles/api/api_transcribes.cpp   |  4 ++++
- Telegram/SourceFiles/api/api_transcribes.h     | 18 ++++++++++++++++++
- .../view/history_view_transcribe_button.cpp    |  4 +++-
- .../view/media/history_view_document.cpp       |  2 ++
- .../history/view/media/history_view_gif.cpp    |  4 +++-
- 7 files changed, 35 insertions(+), 2 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

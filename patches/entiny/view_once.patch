@@ -1,15 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:30:59 +0200
-Subject: restore retained single view media.
-
----
- Telegram/SourceFiles/data/data_session.cpp    | 19 +++++++++++++++++--
- Telegram/SourceFiles/history/history.cpp      | 17 +++++++++++++----
- Telegram/SourceFiles/history/history_item.cpp |  5 +++++
- Telegram/SourceFiles/history/history_item.h   |  3 +++
- 4 files changed, 38 insertions(+), 6 deletions(-)
-
 diff --git a/Telegram/SourceFiles/data/data_session.cpp b/Telegram/SourceFiles/data/data_session.cpp
 index 0000000..0000000 100644
 --- a/Telegram/SourceFiles/data/data_session.cpp

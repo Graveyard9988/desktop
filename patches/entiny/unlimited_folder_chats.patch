@@ -1,18 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Tue, 29 Dec 2026 11:28:06 +0200
-Subject: keep extra folder members locally.
-
----
- Telegram/CMakeLists.txt                       |  2 +
- Telegram/Resources/langs/lang.strings         |  2 +
- .../SourceFiles/boxes/choose_filter_box.cpp   | 11 +++--
- .../boxes/filters/edit_filter_box.cpp         | 12 ++++--
- .../boxes/moderate_messages_box.cpp           |  5 ++-
- .../SourceFiles/data/data_chat_filters.cpp    | 43 +++++++++++++------
- .../settings/sections/settings_folders.cpp    |  8 +++-
- 7 files changed, 60 insertions(+), 23 deletions(-)
-
 diff --git a/Telegram/CMakeLists.txt b/Telegram/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/Telegram/CMakeLists.txt

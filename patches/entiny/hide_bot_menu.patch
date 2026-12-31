@@ -1,14 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Oleksii Kulinich <entaytion@gmail.com>
-Date: Sat, 28 Nov 2026 15:17:18 +0200
-Subject: add a toggle that hides the bot menu and commands button in the message field
-
----
- Telegram/Resources/langs/lang.strings                    | 1 +
- Telegram/SourceFiles/history/history_widget.cpp          | 9 +++++++++
- .../view/controls/history_view_compose_controls.cpp      | 9 +++++++++
- 3 files changed, 19 insertions(+)
-
 diff --git a/Telegram/Resources/langs/lang.strings b/Telegram/Resources/langs/lang.strings
 index 0000000..0000000 100644
 --- a/Telegram/Resources/langs/lang.strings
