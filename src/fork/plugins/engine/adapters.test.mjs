@@ -146,7 +146,49 @@ test("desktop scan patterns flag Android and unsupported APIs before execution",
 		assert.ok(patterns.some(pattern => pattern.test(sample)), sample);
 	}
 	for (const sample of ["from base_plugin import BasePlugin", "from ui.settings import Switch",
-		"self.add_hook('TL_updateNewMessage')", "inu.registerMessageAction({})"]) {
+		"self.add_hook('TL_updateNewMessage')", "self.add_hook('TL_updateEditMessage')",
+		"inu.registerMessageAction({})", "inu.info()", "inu.toSimpleDialogId(-1000000000123)",
+		"inu.ui.input({})"]) {
 		assert.ok(!patterns.some(pattern => pattern.test(sample)), sample);
 	}
+});
+
+test("inuGram info, input settings, dialog helpers and edit events", async () => {
+	const send = runtime();
+	const result = await send(load(`
+		const info = inu.info();
+		localStorage.setItem("env", info.platform + ":" + info.appVersion + ":" + inu.account().userId);
+		localStorage.setItem("simple", String(inu.toSimpleDialogId(-1000000000123)));
+		inu.registerSettings(inu.ui.settingsPage({ items: () => [
+			inu.ui.input({ text: "Prefix", value: "!", onChange: v => localStorage.setItem("prefix", v) })
+		] }));
+		inu.onMessageEdited((m, a) => localStorage.setItem("edited", m.text + ":" + m.editDate));
+	`, { userId: 42, appVersion: "7.6", layer: 234, language: "uk", header: { name: ["Test"] } }));
+	assert.equal(result.state.env, "desktop:7.6:42");
+	assert.equal(result.state.simple, "-123");
+	assert.equal(result.read, true);
+	const page = await send({ op: "settings" });
+	assert.equal(page.items[0].kind, "input");
+	assert.equal((await send({ op: "change", revision: page.revision, index: 0, value: "?" })).state.prefix, "?");
+	const edited = await send({ op: "edit", message: { ...message, message: "змінено", editDate: 200 } });
+	assert.equal(edited.state.edited, "змінено:200");
+});
+
+test("exteraGram metadata attributes and edit update hook", () => {
+	const result = python([load(`
+__id__ = "edit_test"
+__name__ = "Edit Test"
+__version__ = "1.2.3"
+from base_plugin import BasePlugin
+class EditTest(BasePlugin):
+    def on_plugin_load(self):
+        self.add_hook("TL_updateEditMessage")
+        self.set_setting("meta", f"{self.name}:{self.version}")
+    def on_update_hook(self, name, account, update):
+        self.set_setting("edited", f"{name}:{update.message.message}")
+`, { id: "edit_test" }), { op: "edit", message: { ...message, message: "updated", editDate: 201 } }, { op: "unload" }]);
+	assert.equal(result.status, 0, result.stderr);
+	const out = result.stdout.trim().split("\n").map(line => JSON.parse(line));
+	assert.equal(out[0].state.meta, "Edit Test:1.2.3");
+	assert.equal(out[1].state.edited, "TL_updateEditMessage:updated");
 });

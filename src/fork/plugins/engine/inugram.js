@@ -1,7 +1,7 @@
 (() => {
 	"use strict";
-	const actions = new Map(), listeners = new Set(), sends = new Set(), cleanup = new Set();
-	let account, grants, page, rows = [], toast = "", revision = 0;
+	const actions = new Map(), listeners = new Set(), edits = new Set(), sends = new Set(), cleanup = new Set();
+	let account, grants, envInfo, page, rows = [], toast = "", revision = 0;
 	const store = new Map();
 	const text = value => String(value?.text ?? value ?? "");
 	const dispose = fn => {
@@ -34,20 +34,38 @@
 		removeItem(k) { store.delete(String(k)); },
 		clear() { store.clear(); }
 	};
+	class PluginError extends Error {
+		constructor(code, message) {
+			super(message || code);
+			this.name = "PluginError";
+			this.code = code;
+		}
+	}
+	class RpcError extends Error {
+		constructor(code, message) {
+			super(message || String(code));
+			this.name = "RpcError";
+			this.code = code;
+			this.text = message || "";
+		}
+	}
 	class Message {
 		constructor(raw) {
 			this.raw = raw;
 			this.id = raw.id;
 			this.date = raw.date;
+			this.editDate = raw.editDate || null;
 			this.out = raw.out;
 			this.dialogId = raw.dialogId;
 			this.senderId = raw.senderId;
 			this.topicId = raw.topicId || null;
+			this.replyToMessageId = raw.replyToMessageId || null;
 			this.text = raw.message;
 			this.textWithEntities = { text: this.text, entities: [] };
 			this.isService = false;
 			Object.freeze(this);
 		}
+		toJSON() { return this.raw; }
 	}
 	const ui = {
 		toast(value) { toast = text(value); },
@@ -56,6 +74,7 @@
 		separator: label => ({ kind: "label", text: label }),
 		check: o => ({ ...o, kind: "check" }),
 		select: o => ({ ...o, kind: "select" }),
+		input: o => ({ ...o, kind: "input" }),
 		button: o => ({ ...o, kind: "button" }),
 		settingsPage: o => ({
 			...o, invalidate() { ++revision; },
@@ -63,7 +82,10 @@
 		})
 	};
 	const inu = {
-		ui, Message,
+		ui, Message, PluginError, RpcError,
+		info: () => envInfo,
+		toSimpleDialogId: id => id < -1000000000000 ? id + 1000000000000 : id,
+		toMarkedDialogId: (id, type) => type === "channel" ? -1000000000000 - Math.abs(id) : type === "chat" ? -Math.abs(id) : Math.abs(id),
 		icons: { common: name => name },
 		account(id) { return id == null || account.id === id ? account : undefined; },
 		accounts: () => [account],
@@ -85,6 +107,10 @@
 		onNewMessage(fn) {
 			if (!grants.read) throw Error("onUpdate(new_message)");
 			return register(listeners, fn);
+		},
+		onMessageEdited(fn) {
+			if (!grants.read) throw Error("onUpdate(edit_message)");
+			return register(edits, fn);
 		},
 		interceptSendMessage(filter, handler) {
 			if (!grants.command) throw Error("interceptSendMessage");
@@ -114,7 +140,23 @@
 	async function dispatch(req) {
 		switch (req.op) {
 		case "load": {
-			account = Object.freeze({ id: req.slot, previewMessage: m => m.text });
+			account = Object.freeze({
+				id: req.slot,
+				userId: req.userId || 0,
+				isCurrent: () => true,
+				previewMessage: m => m.text
+			});
+			const lang = String(req.language || "").toLowerCase();
+			envInfo = Object.freeze({
+				platform: "desktop",
+				appVersion: String(req.appVersion || ""),
+				appBuild: "",
+				apiVersion: 1,
+				layer: req.layer || 0,
+				language: lang,
+				languages: Object.freeze(lang ? [lang] : []),
+				header: Object.freeze(req.header || {})
+			});
 			grants = req.grants;
 			for (const [k, v] of Object.entries(req.state)) localStorage.setItem(k, v);
 			const ignore = () => {};
@@ -147,6 +189,9 @@
 		}
 		case "message":
 			for (const fn of listeners) await fn(new Message(req.message), account);
+			return {};
+		case "edit":
+			for (const fn of edits) await fn(new Message(req.message), account);
 			return {};
 		case "command": {
 			let value = req.text;
@@ -205,7 +250,7 @@
 		return JSON.stringify({
 			...result, api: 1, seq: req.seq, toast, settings: !!page,
 			places: [...new Set([...actions.values()].map(a => a.place))],
-			read: !!listeners.size, command: !!sends.size, state: Object.fromEntries(store)
+			read: !!(listeners.size || edits.size), command: !!sends.size, state: Object.fromEntries(store)
 		});
 	};
 })()

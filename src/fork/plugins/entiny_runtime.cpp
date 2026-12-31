@@ -1,6 +1,8 @@
 #include "entiny/plugins/entiny_runtime.h"
 
 #include "base/weak_ptr.h"
+#include "core/version.h"
+#include "data/data_changes.h"
 #include "data/data_peer.h"
 #include "data/data_session.h"
 #include "entiny/config/entiny_config.h"
@@ -9,10 +11,13 @@
 #include "entiny/vault/entiny_vault_file.h"
 #include "history/history.h"
 #include "history/history_item.h"
+#include "history/history_item_components.h"
+#include "lang/lang_instance.h"
 #include "lang/lang_keys.h"
 #include "main/main_account.h"
 #include "main/main_domain.h"
 #include "main/main_session.h"
+#include "scheme.h"
 #include "ui/boxes/single_choice_box.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/popup_menu.h"
@@ -62,6 +67,7 @@ bool CanShare(not_null<HistoryItem*> item) {
 }
 
 Json Snapshot(not_null<HistoryItem*> item) {
+	const auto edited = item->Get<HistoryMessageEdited>();
 	return {
 		{ u"_"_q, u"message"_q },
 		{ u"dialogId"_q, Marked(item->history()->peer->id) },
@@ -70,6 +76,8 @@ Json Snapshot(not_null<HistoryItem*> item) {
 		{ u"id"_q, qint64(item->id.bare) },
 		{ u"out"_q, item->out() },
 		{ u"date"_q, qint64(item->date()) },
+		{ u"editDate"_q, edited ? qint64(edited->date) : qint64(0) },
+		{ u"replyToMessageId"_q, qint64(item->replyToId().bare) },
 		{ u"message"_q, item->originalText().text.left(16384) },
 	};
 }
@@ -115,6 +123,11 @@ public:
 			{ u"id"_q, id },
 			{ u"source"_q, script.source },
 			{ u"slot"_q, slot },
+			{ u"userId"_q, qint64(session->userId().bare) },
+			{ u"appVersion"_q, QString::fromLatin1(AppVersionStr) },
+			{ u"layer"_q, int(MTP::details::kCurrentLayer) },
+			{ u"language"_q, Lang::GetInstance().id() },
+			{ u"header"_q, script.header },
 			{ u"preview"_q, script.preview },
 			{ u"grants"_q, Json{ { u"read"_q, script.read }, { u"command"_q, script.command } } },
 			{ u"state"_q, _state },
@@ -251,6 +264,19 @@ struct Store {
 				}
 			}
 		}, lifetime);
+		session->changes().messageUpdates(
+			Data::MessageUpdate::Flag::Edited
+		) | rpl::on_next([=, this](const Data::MessageUpdate &update) {
+			const auto item = update.item;
+			if (plugins.empty() || !CanShare(item) || item->originalText().text.isEmpty()) {
+				return;
+			}
+			for (const auto &[id, plugin] : plugins) {
+				if (plugin->active && plugin->read) {
+					plugin->enqueue({ { u"op"_q, u"edit"_q }, { u"message"_q, Snapshot(item) } });
+				}
+			}
+		}, lifetime);
 	}
 
 	void save() {
@@ -330,7 +356,9 @@ void SettingsPage(WeakWindow window, QPointer<Plugin> plugin) {
 			const auto kind = row.value(u"kind"_q).toString();
 			const auto value = row.value(u"value"_q);
 			auto label = Label(row.value(u"text"_q));
-			if (kind == u"check"_q) {
+			if (kind == u"label"_q) {
+				SettingsPage(window, plugin);
+			} else if (kind == u"check"_q) {
 				label = (value.toBool() ? u"[+] "_q : u"[–] "_q) + label;
 			} else if (kind == u"select"_q) {
 				label += u" · "_q + Label(row.value(u"items"_q).toArray().at(value.toInt()));
@@ -354,7 +382,9 @@ void SettingsPage(WeakWindow window, QPointer<Plugin> plugin) {
 					{ u"value"_q, value },
 				}, [=](const Json &) { SettingsPage(window, plugin); });
 			};
-			if (kind == u"check"_q) {
+			if (kind == u"label"_q) {
+				SettingsPage(window, plugin);
+			} else if (kind == u"check"_q) {
 				change(!row.value(u"value"_q).toBool());
 			} else if (kind == u"button"_q) {
 				change(QJsonValue());

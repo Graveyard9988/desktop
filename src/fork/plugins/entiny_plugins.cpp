@@ -127,7 +127,7 @@ void CheckCompatibility(Package &package) {
 		if (unsupported(uR"rx((?m)^\s*(?:from|import)\s+(?!(?:base_plugin|android_utils|client_utils|ui\.(?:settings|bulletin)|json|re|math|typing|datetime|collections|functools|string|itertools|enum|dataclasses|__future__)\b)[\w.]+)rx"_q)
 			|| unsupported(uR"rx(\b(?:hook_utils|java|jclass|jarray|jproxy|XposedHook|MethodHook|MethodReplacement|BaseHook|hook_method|hook_all_methods|find_class|invoke_method|add_file_hook|add_intent_hook|send_message|send_request|pre_request_hook|post_request_hook|on_updates_hook|get_messages_controller|get_last_fragment|SimpleSettingFactory|Custom|Slider)\b)rx"_q)
 			|| unsupported(uR"rx(__requirements__\s*=\s*(?:\[\s*['"]|['"][^'"]))rx"_q)
-			|| unsupported(uR"rx(\badd_hook\s*\(\s*['"](?!(?:TL_)?updateNew(?:Channel)?Message['"])[^'"]+)rx"_q)) {
+			|| unsupported(uR"rx(\badd_hook\s*\(\s*['"](?!(?:TL_)?update(?:New|Edit)(?:Channel)?Message['"])[^'"]+)rx"_q)) {
 			return;
 		}
 		if (unsupported(uR"rx(\b(?:__import__|exec|eval|open|(?<!\.)compile|copy_to_clipboard|get_context|get_activity|create_sub_fragment|show_with_button|show_undo|show_two_line|show_simple|run_on_queue)\s*\()rx"_q)
@@ -139,17 +139,17 @@ void CheckCompatibility(Package &package) {
 		package.read = source.contains(u"add_hook"_q);
 		package.command = source.contains(u"add_on_send_message_hook"_q);
 	} else {
-		if (unsupported(uR"rx(\binu\s*\.\s*(?:jvm|xposed|unsafe|android|fs|http|registerTextEntity|registerTranslationProvider|filterMessages|interceptUpdate|interceptRpc|onUpdate|onMessageEdited|onMessageDeleted|onAccountsChanged|onAppVisibilityChange|routines|clipboard|canvas)\b)rx"_q)
+		if (unsupported(uR"rx(\binu\s*\.\s*(?:jvm|xposed|unsafe|android|fs|http|registerTextEntity|registerTranslationProvider|filterMessages|interceptUpdate|interceptRpc|onUpdate|onMessageDeleted|onAccountsChanged|onAppVisibilityChange|routines|clipboard|canvas)\b)rx"_q)
 			|| unsupported(uR"rx(\b(?:ui\s*\.\s*(?:dialog|prompt|slider|chooser|openPage|currentScreen|pill|showPill)|invokeRpc|sendMessage|getMessages|setInterval|setTimeout|fetch|XMLHttpRequest|WebSocket|require|import)\s*\()rx"_q)) {
 			return;
 		}
-		if (unsupported(uR"rx(\binu\s*\.\s*(?!(?:ui|icons|Message|account|accounts|withCurrentAccount|onUnload|registerSettings|registerGlobalAction|registerChatAction|registerProfileAction|registerMessageAction|onNewMessage|interceptSendMessage)\b)\w+)rx"_q)
-			|| unsupported(uR"rx(\binu\s*\.\s*ui\s*\.\s*(?!(?:toast|bulletin|header|separator|check|select|button|settingsPage)\b)\w+)rx"_q)
+		if (unsupported(uR"rx(\binu\s*\.\s*(?!(?:ui|icons|info|Message|PluginError|RpcError|toSimpleDialogId|toMarkedDialogId|account|accounts|withCurrentAccount|onUnload|registerSettings|registerGlobalAction|registerChatAction|registerProfileAction|registerMessageAction|onNewMessage|onMessageEdited|interceptSendMessage)\b)\w+)rx"_q)
+			|| unsupported(uR"rx(\binu\s*\.\s*ui\s*\.\s*(?!(?:toast|bulletin|header|separator|check|select|input|button|settingsPage)\b)\w+)rx"_q)
 			|| unsupported(uR"rx((?m)^\s*(?:import|export)\s+)rx"_q)
-			|| unsupported(uR"rx(\b(?:account|inu\.account\([^)]*\))\s*\.\s*(?!(?:id|previewMessage)\b)\w+)rx"_q)) {
+			|| unsupported(uR"rx(\b(?:account|inu\.account\([^)]*\))\s*\.\s*(?!(?:id|userId|isCurrent|previewMessage)\b)\w+)rx"_q)) {
 			return;
 		}
-		if (!package.read && unsupported(uR"rx(\bonNewMessage\s*\()rx"_q)) return;
+		if (!package.read && unsupported(uR"rx(\b(?:onNewMessage|onMessageEdited)\s*\()rx"_q)) return;
 		if (!package.command && unsupported(uR"rx(\binterceptSendMessage\s*\()rx"_q)) return;
 	}
 }
@@ -181,6 +181,11 @@ std::optional<Package> Parse(const QByteArray &bytes) {
 				const auto match = matches.next();
 				const auto key = match.captured(1).toLower();
 				const auto value = match.captured(2).trimmed();
+				auto list = package.header.value(key).toArray();
+				if (list.size() < 16) {
+					list.append(value.left(200));
+					package.header.insert(key, list);
+				}
 				if (key == u"name"_q) name = value;
 				if (key == u"id"_q) package.id = value;
 				if (key == u"version"_q) package.version = value;
@@ -190,7 +195,9 @@ std::optional<Package> Parse(const QByteArray &bytes) {
 				if (key != u"grant"_q) continue;
 				for (const auto &part : value.split(u',')) {
 					const auto grant = part.simplified();
-					if (grant == u"onUpdate(new_message)"_q || grant == u"onUpdate"_q) {
+					if (grant == u"onUpdate(new_message)"_q
+						|| grant == u"onUpdate(edit_message)"_q
+						|| grant == u"onUpdate"_q) {
 						package.read = true;
 					} else if (grant == u"interceptSendMessage"_q) {
 						package.command = true;

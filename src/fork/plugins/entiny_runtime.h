@@ -4,6 +4,8 @@
 #include "ui/text/text_entity.h"
 #include "window/window_peer_menu.h"
 
+#include <QtCore/QJsonObject>
+
 class HistoryItem;
 class PeerData;
 
@@ -22,6 +24,7 @@ struct Script {
 	QByteArray bytes;
 	QString source;
 	QString unsupported;
+	QJsonObject header;
 	bool python = false;
 	bool preview = false;
 	bool read = false;

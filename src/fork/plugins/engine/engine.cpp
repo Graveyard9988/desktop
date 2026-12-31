@@ -1,4 +1,6 @@
 #include <windows.h>
+#include <fcntl.h>
+#include <io.h>
 #include <quickjs.h>
 #include <cstring>
 #include <iostream>
@@ -8,11 +10,14 @@
 namespace {
 
 int Javascript(JSRuntime *runtime, JSContext *context) {
+	_setmode(_fileno(stdin), _O_BINARY);
+	_setmode(_fileno(stdout), _O_BINARY);
 	const auto dispatch = JS_Eval(context, Inu, std::strlen(Inu),
 		"inugram.js", JS_EVAL_TYPE_GLOBAL);
 	if (JS_IsException(dispatch)) return 1;
 	auto line = std::string();
 	while (std::getline(std::cin, line)) {
+		if (!line.empty() && line.back() == '\r') line.pop_back();
 		auto input = JS_NewStringLen(context, line.data(), line.size());
 		const auto promise = JS_Call(context, dispatch, JS_UNDEFINED, 1, &input);
 		JS_FreeValue(context, input);
@@ -29,7 +34,11 @@ int Javascript(JSRuntime *runtime, JSContext *context) {
 		auto size = size_t();
 		const auto bytes = JS_ToCStringLen(context, &size, reply);
 		const auto valid = bytes && size <= 131072;
-		if (valid) std::cout.write(bytes, size) << std::endl;
+		if (valid) {
+			std::cout.write(bytes, size);
+			std::cout.put('\n');
+			std::cout.flush();
+		}
 		if (bytes) JS_FreeCString(context, bytes);
 		JS_FreeValue(context, reply);
 		JS_FreeValue(context, promise);

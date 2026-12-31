@@ -112,7 +112,10 @@ class BasePlugin:
         hooks.add("on_send_message_hook")
 
     def add_hook(self, name, match_substring=False, priority=0):
-        if match_substring or name.removeprefix("TL_") not in ("updateNewMessage", "updateNewChannelMessage"):
+        if match_substring or name.removeprefix("TL_") not in (
+            "updateNewMessage", "updateNewChannelMessage",
+            "updateEditMessage", "updateEditChannelMessage",
+        ):
             raise ValueError("hook")
         hooks.add(name)
 
@@ -214,6 +217,10 @@ def load(req):
         raise ValueError("id")
     plugin = cls()
     plugin.id = req["id"]
+    plugin.name = str(scope.get("__name__", req["id"]))
+    plugin.version = str(scope.get("__version__", ""))
+    plugin.description = str(scope.get("__description__", ""))
+    plugin.author = str(scope.get("__author__", ""))
     plugin.on_plugin_load()
 
 
@@ -240,6 +247,18 @@ class Message:
 
     def isOut(self):
         return self.messageOwner.out
+
+    def getSenderId(self):
+        return simple_dialog_id(self.messageOwner.senderId)
+
+    def getDate(self):
+        return self.messageOwner.date
+
+    def getEditDate(self):
+        return getattr(self.messageOwner, "editDate", 0) or 0
+
+    def getReplyToMsgId(self):
+        return getattr(self.messageOwner, "replyToMessageId", 0) or 0
 
 
 def dispatch(req):
@@ -277,6 +296,13 @@ def dispatch(req):
     elif op == "message":
         raw = req["message"]
         name = "updateNewChannelMessage" if raw["dialogId"] < -10**12 else "updateNewMessage"
+        for hook in (name, "TL_" + name):
+            if hook in hooks:
+                update = types.SimpleNamespace(message=types.SimpleNamespace(**raw))
+                plugin.on_update_hook(hook, slot, update)
+    elif op == "edit":
+        raw = req["message"]
+        name = "updateEditChannelMessage" if raw["dialogId"] < -10**12 else "updateEditMessage"
         for hook in (name, "TL_" + name):
             if hook in hooks:
                 update = types.SimpleNamespace(message=types.SimpleNamespace(**raw))
