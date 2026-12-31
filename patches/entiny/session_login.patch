@@ -72,7 +72,7 @@ index 0000000..0000000 100644
  	account().destroyStaleAuthorizationKeys();
  	goNext<QrWidget>();
  }
-@@ -48,5 +57,94 @@ void StartWidget::setInnerFocus() {
+@@ -48,5 +57,96 @@ void StartWidget::setInnerFocus() {
  	_nextButtonFocusRequests.fire({});
  }
  
@@ -116,10 +116,12 @@ index 0000000..0000000 100644
 +		_tdata->widthValue(),
 +		_authKey->widthValue()
 +	) | rpl::on_next([=](QSize size, int bot, int tdata, int key) {
++		// entiny: keep room below Intro::Widget's _changeLanguage link
 +		const auto top = contentTop()
 +			+ st::introNextTop
 +			+ st::introNextButton.height
-+			+ st::introLinkTop;
++			+ st::introLinkTop
++			+ 2 * _botToken->height();
 +		_botToken->moveToLeft((size.width() - bot) / 2, top);
 +		_tdata->moveToLeft(
 +			(size.width() - tdata) / 2,
