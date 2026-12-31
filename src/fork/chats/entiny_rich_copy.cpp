@@ -79,7 +79,11 @@ namespace {
 		|| !serialized.value) {
 		return SendText(session, item, std::move(action));
 	}
-	return session->api().sendRichMessage(page, *serialized.value, std::move(action));
+	return session->api().sendRichMessage(
+		page,
+		Iv::FlattenRichPageSummary(page),
+		*serialized.value,
+		std::move(action));
 }
 
 [[nodiscard]] FullMsgId SendMedia(

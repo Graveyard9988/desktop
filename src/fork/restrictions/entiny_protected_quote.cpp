@@ -2,6 +2,7 @@
 #include "data/data_file_origin.h"
 
 #include "api/api_common.h"
+#include "api/api_media.h"
 #include "apiwrap.h"
 #include "core/file_location.h"
 #include "data/data_changes.h"
@@ -385,7 +386,8 @@ void SendPrepared(
 				part.waveform,
 				part.duration,
 				part.round,
-				nullptr,
+				{},
+				{},
 				action);
 			if (!part.caption.text.isEmpty()) {
 				auto message = Api::MessageToSend(action);

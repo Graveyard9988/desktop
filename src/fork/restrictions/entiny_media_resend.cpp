@@ -2,6 +2,7 @@
 
 #include "api/api_common.h"
 #include "api/api_sending.h"
+#include "api/api_media.h"
 #include "apiwrap.h"
 #include "core/file_location.h"
 #include "data/data_chat_participant_status.h"
@@ -248,7 +249,7 @@ bool SendViewOnce(
 			auto &api = strong->session().api();
 			auto action = ResendAction(thread);
 			if (voice || round) {
-				api.sendVoiceMessage(bytes, waveform, duration, round, nullptr, action);
+				api.sendVoiceMessage(bytes, waveform, duration, round, {}, {}, action);
 			} else {
 				api.sendFile(bytes, type, action);
 			}

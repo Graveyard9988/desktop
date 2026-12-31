@@ -92,8 +92,7 @@ void SendBatch(
 		[=](mtpRequestId) { finish(true); },
 		[=](const QString &error, mtpRequestId) {
 			finish(error == u"MESSAGE_NOT_MODIFIED"_q);
-		},
-		false);
+		});
 }
 
 }

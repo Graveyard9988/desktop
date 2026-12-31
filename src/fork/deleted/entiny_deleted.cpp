@@ -196,6 +196,7 @@ void ForgetKept(not_null<HistoryItem*> item) {
 		MTPMessageReplyHeader(),
 		MTP_int(record.date),
 		MTP_string(record.text.text),
+		MTPVector<MTPTranscriptionTimestamp>(),
 		MTP_messageMediaEmpty(),
 		MTPReplyMarkup(),
 		Api::EntitiesToMTP(

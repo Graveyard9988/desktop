@@ -8,7 +8,9 @@
 #include "lang/lang_keys.h"
 #include "lang/lang_tag.h"
 #include "ui/painter.h"
+#include "ui/text/format_values.h"
 #include "ui/text/custom_emoji_helper.h"
+#include "ui/painter.h"
 #include "ui/text/format_values.h"
 #include "styles/style_basic.h"
 #include "styles/style_chat.h"
@@ -111,7 +113,7 @@ bool HidesGreetingSticker() {
 	return Config::HideGreetingSticker.current();
 }
 
-void DrawMediaSize(Painter &p, const QRect &geometry, const PhotoData *photo) {
+void DrawMediaSize(QPainter &p, const QRect &geometry, const PhotoData *photo) {
 	if (!Config::ShowMediaSize.current() || geometry.width() < 96) {
 		return;
 	}

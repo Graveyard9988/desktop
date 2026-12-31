@@ -27,7 +27,7 @@ struct Part {
 
 struct Plan {
 	std::vector<Part> replies;
-	bool silent = false;
+	std::optional<bool> silent;
 };
 
 [[nodiscard]] bool Atomic(EntityType type) {
@@ -227,7 +227,8 @@ void Split(
 	if (ends.size() < 2) {
 		return;
 	}
-	auto plan = Plan{ .silent = action.options.silent };
+	auto plan = Plan();
+	plan.silent = action.options.silent;
 	auto start = ends.front();
 	for (auto i = 1; i != int(ends.size()); ++i) {
 		auto part = Slice(caption, start, ends[i]);

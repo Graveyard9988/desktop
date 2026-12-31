@@ -149,7 +149,7 @@ bool RunSideButtonAction(
 	}
 	case SideAction::Translate: {
 		const auto text = item->originalText();
-		if (!item->isRegular() || text.empty() || Ui::SkipTranslate(text)) {
+		if (!item->isRegular() || text.empty() || Ui::SkipTranslate(&history->session(), text)) {
 			return false;
 		}
 		controller->show(Box(

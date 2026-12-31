@@ -165,12 +165,9 @@ struct OpenedTdata {
 		const QByteArray &passcode) {
 	auto opened = OpenedTdata();
 	Storage::details::FileReadDescriptor file;
-	auto dataName = QString(cDataFile());
+	auto dataName = u"data"_q;
 	if (!ReadKeyFile(file, path, dataName)) {
-		dataName = u"data"_q;
-		if (dataName == cDataFile() || !ReadKeyFile(file, path, dataName)) {
-			return opened;
-		}
+		return opened;
 	}
 	opened.dataName = dataName;
 	auto openSalt = QByteArray();

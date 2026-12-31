@@ -215,7 +215,7 @@ void AddAction(
 		bool protectedSource) {
 	if (protectedSource
 		|| text.text.isEmpty()
-		|| Ui::SkipTranslate(text)
+		|| Ui::SkipTranslate(&item->history()->session(), text)
 		|| ConfiguredKeys().size() < 2) {
 		return;
 	}

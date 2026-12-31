@@ -88,7 +88,7 @@ template <typename Payload>
 
 template <typename Payload>
 void PaintMediaConversionProgress(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &paint,
 		HistoryView::Context context,
 		not_null<const HistoryItem*> item,

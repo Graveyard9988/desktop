@@ -21,20 +21,23 @@
 
 namespace Entiny::Chats {
 
+namespace detail {
+struct TransferSample {
+	const void *data = nullptr;
+	bool uploading = false;
+	qint64 total = 0;
+	qint64 offset = 0;
+	crl::time time = 0;
+	QString speed;
+};
+}
+
 inline QString TransferSpeed(
 		const void *data,
 		bool uploading,
 		qint64 ready,
 		qint64 total) {
-	struct Sample {
-		const void *data = nullptr;
-		bool uploading = false;
-		qint64 total = 0;
-		qint64 offset = 0;
-		crl::time time = 0;
-		QString speed;
-	};
-	static auto samples = std::array<Sample, 32>();
+	static auto samples = std::array<detail::TransferSample, 32>();
 	const auto now = crl::now();
 	auto slot = samples.begin();
 	for (auto i = samples.begin(); i != samples.end(); ++i) {
@@ -115,7 +118,7 @@ template <typename Payload>
 
 template <typename Payload>
 void PaintMediaTransferProgress(
-		Painter &p,
+		QPainter &p,
 		const Ui::ChatPaintContext &paint,
 		HistoryView::Context context,
 		not_null<const HistoryItem*> item,

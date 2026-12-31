@@ -132,7 +132,7 @@ public:
 			QImage::Format_ARGB32_Premultiplied);
 		image.setDevicePixelRatio(dpr);
 		image.fill(Qt::transparent);
-		auto p = Painter(&image);
+		auto p = QPainter(&image);
 		paintShot(p, QRect(0, 0, width, height));
 		return image;
 	}
@@ -144,7 +144,7 @@ public:
 
 protected:
 	void paintEvent(QPaintEvent *e) override {
-		auto p = Painter(this);
+		auto p = QPainter(this);
 		paintShot(p, e->rect());
 	}
 
@@ -190,7 +190,7 @@ private:
 		resize(width, std::max(height, kPadding * 2));
 	}
 
-	void paintShot(Painter &p, QRect clip) const {
+	void paintShot(QPainter &p, QRect clip) const {
 		Window::SectionWidget::PaintBackground(
 			p,
 			_theme.get(),

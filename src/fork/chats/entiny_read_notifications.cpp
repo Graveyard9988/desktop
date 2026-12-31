@@ -14,6 +14,7 @@
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
 #include "ui/widgets/menu/menu_add_action_callback.h"
+#include "ui/widgets/menu/menu_item_base.h"
 #include "window/window_session_controller.h"
 #include "styles/style_menu_icons.h"
 
