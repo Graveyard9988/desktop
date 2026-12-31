@@ -44,7 +44,25 @@
 namespace Entiny::Badges {
 namespace {
 
-constexpr auto kEndpoint = "https://entaytion.is-a.dev/api/entinygram/badges";
+constexpr auto kEndpoint = "https://entiny-api.pages.dev/api/entinygram/badges";
+
+enum class HolderKind : uchar {
+	Any,
+	User,
+	Chat,
+};
+
+struct HolderKey {
+	BareId id = 0;
+	HolderKind kind = HolderKind::Any;
+
+	friend inline bool operator<(HolderKey a, HolderKey b) {
+		return (a.id != b.id) ? (a.id < b.id) : (a.kind < b.kind);
+	}
+	friend inline bool operator==(HolderKey a, HolderKey b) {
+		return (a.id == b.id) && (a.kind == b.kind);
+	}
+};
 
 struct Badge {
 	QString slug;
@@ -59,10 +77,10 @@ struct Ticket {
 };
 
 struct Registry {
-	std::map<BareId, Badge> holders;
-	std::map<BareId, Ticket> tickets;
+	std::map<HolderKey, Badge> holders;
+	std::map<HolderKey, Ticket> tickets;
 	std::vector<BareId> known;
-	std::map<BareId, std::unique_ptr<Ui::BotVerifyDetails>> details;
+	std::map<HolderKey, std::unique_ptr<Ui::BotVerifyDetails>> details;
 	QString etag;
 	QByteArray body;
 	bool loaded = false;
@@ -131,10 +149,31 @@ struct Registry {
 	return (bare <= PeerId::kChatTypeMask) ? bare : 0;
 }
 
+[[nodiscard]] HolderKind ParseKind(const QJsonValue &value) {
+	const auto kind = value.toString();
+	if (kind == u"user"_q) {
+		return HolderKind::User;
+	}
+	if (kind == u"chat"_q || kind == u"channel"_q || kind == u"group"_q) {
+		return HolderKind::Chat;
+	}
+	return HolderKind::Any;
+}
+
+template <typename Map>
+[[nodiscard]] auto Lookup(const Map &map, not_null<const PeerData*> peer) {
+	const auto id = Bare(peer->id);
+	const auto kind = peer->isUser() ? HolderKind::User : HolderKind::Chat;
+	if (const auto i = map.find(HolderKey{ id, kind }); i != map.end()) {
+		return i;
+	}
+	return map.find(HolderKey{ id, HolderKind::Any });
+}
+
 [[nodiscard]] bool Parse(
 		const QByteArray &body,
-		std::map<BareId, Badge> &holders,
-		std::map<BareId, Ticket> &tickets) {
+		std::map<HolderKey, Badge> &holders,
+		std::map<HolderKey, Ticket> &tickets) {
 	const auto document = QJsonDocument::fromJson(body);
 	if (!document.isObject()) {
 		return false;
@@ -159,8 +198,8 @@ struct Registry {
 		};
 	}
 	const auto holdersJson = root.value(u"holders"_q).toArray();
-	auto parsed = std::map<BareId, Badge>();
-	auto numbered = std::map<BareId, Ticket>();
+	auto parsed = std::map<HolderKey, Badge>();
+	auto numbered = std::map<HolderKey, Ticket>();
 	for (const auto &entry : holdersJson) {
 		const auto object = entry.toObject();
 		const auto id = HolderId(object.value(u"id"_q));
@@ -168,10 +207,11 @@ struct Registry {
 		if (!id || i == bySlug.end()) {
 			continue;
 		}
-		parsed[id] = i->second;
+		const auto key = HolderKey{ id, ParseKind(object.value(u"kind"_q)) };
+		parsed[key] = i->second;
 		const auto number = object.value(u"number"_q).toInt();
 		if (number > 0) {
-			numbered[id] = Ticket{
+			numbered[key] = Ticket{
 				.number = number,
 				.since = object.value(u"since"_q).toInteger(),
 			};
@@ -188,7 +228,7 @@ struct Registry {
 void RebuildDetails() {
 	auto &registry = Get();
 	registry.details.clear();
-	for (const auto &[id, badge] : registry.holders) {
+	for (const auto &[key, badge] : registry.holders) {
 		if (!badge.emojiId) {
 			continue;
 		}
@@ -199,7 +239,7 @@ void RebuildDetails() {
 		details->description = TextWithEntities{
 			description.isEmpty() ? title : description,
 		};
-		registry.details.emplace(id, std::move(details));
+		registry.details.emplace(key, std::move(details));
 	}
 }
 
@@ -211,9 +251,11 @@ void RefreshPeers() {
 		}
 		auto touch = [&](PeerId peerId) {
 			if (const auto peer = session->data().peerLoaded(peerId)) {
+				// entiny: dialogs and top bar repaint badges on EmojiStatus, not VerifyInfo
 				session->changes().peerUpdated(
 					peer,
-					Data::PeerUpdate::Flag::VerifyInfo);
+					Data::PeerUpdate::Flag::VerifyInfo
+						| Data::PeerUpdate::Flag::EmojiStatus);
 			}
 		};
 		for (const auto id : Get().known) {
@@ -225,23 +267,23 @@ void RefreshPeers() {
 }
 
 void Publish(
-		std::map<BareId, Badge> holders,
-		std::map<BareId, Ticket> tickets,
+		std::map<HolderKey, Badge> holders,
+		std::map<HolderKey, Ticket> tickets,
 		QByteArray body,
 		QString etag) {
 	auto &registry = Get();
-	for (const auto &[id, badge] : registry.holders) {
-		if (std::find(registry.known.begin(), registry.known.end(), id)
+	for (const auto &[key, badge] : registry.holders) {
+		if (std::find(registry.known.begin(), registry.known.end(), key.id)
 			== registry.known.end()) {
-			registry.known.push_back(id);
+			registry.known.push_back(key.id);
 		}
 	}
 	registry.holders = std::move(holders);
 	registry.tickets = std::move(tickets);
-	for (const auto &[id, badge] : registry.holders) {
-		if (std::find(registry.known.begin(), registry.known.end(), id)
+	for (const auto &[key, badge] : registry.holders) {
+		if (std::find(registry.known.begin(), registry.known.end(), key.id)
 			== registry.known.end()) {
-			registry.known.push_back(id);
+			registry.known.push_back(key.id);
 		}
 	}
 	registry.body = std::move(body);
@@ -275,8 +317,8 @@ void LoadCache() {
 	}
 	const auto object = document.object();
 	const auto body = object.value(u"body"_q).toString().toUtf8();
-	auto holders = std::map<BareId, Badge>();
-	auto tickets = std::map<BareId, Ticket>();
+	auto holders = std::map<HolderKey, Badge>();
+	auto tickets = std::map<HolderKey, Ticket>();
 	if (!Parse(body, holders, tickets)) {
 		return;
 	}
@@ -284,8 +326,11 @@ void LoadCache() {
 	registry.holders = std::move(holders);
 	registry.tickets = std::move(tickets);
 	registry.known.clear();
-	for (const auto &[id, badge] : registry.holders) {
-		registry.known.push_back(id);
+	for (const auto &[key, badge] : registry.holders) {
+		if (std::find(registry.known.begin(), registry.known.end(), key.id)
+			== registry.known.end()) {
+			registry.known.push_back(key.id);
+		}
 	}
 	registry.body = body;
 	registry.etag = object.value(u"etag"_q).toString();
@@ -338,8 +383,8 @@ void Fetch() {
 				return;
 			}
 			const auto body = reply->readAll();
-			auto holders = std::map<BareId, Badge>();
-			auto tickets = std::map<BareId, Ticket>();
+			auto holders = std::map<HolderKey, Badge>();
+			auto tickets = std::map<HolderKey, Ticket>();
 			if (!Parse(body, holders, tickets)) {
 				return;
 			}
@@ -365,7 +410,7 @@ void Ensure() {
 	}
 	Ensure();
 	const auto &holders = Get().holders;
-	const auto i = holders.find(Bare(peer->id));
+	const auto i = Lookup(holders, peer);
 	return (i == holders.end()) ? nullptr : &i->second;
 }
 
@@ -399,7 +444,7 @@ Ui::BotVerifyDetails *Details(not_null<const PeerData*> peer) {
 		return nullptr;
 	}
 	const auto &details = Get().details;
-	const auto i = details.find(Bare(peer->id));
+	const auto i = Lookup(details, peer);
 	return (i == details.end()) ? nullptr : i->second.get();
 }
 
@@ -435,7 +480,7 @@ void Show(not_null<PeerData*> peer) {
 		});
 		return;
 	}
-	const auto i = Get().tickets.find(Bare(peer->id));
+	const auto i = Lookup(Get().tickets, peer);
 	const auto ticket = (i == Get().tickets.end())
 		? std::optional<Ticket>()
 		: i->second;
